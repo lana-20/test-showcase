@@ -1,6 +1,6 @@
 # test-showcase
 
-**Live site: https://lana-20.github.io/test-showcase** · [All reports](https://lana-20.github.io/test-showcase/reports/)
+**Live site: https://lana-20.github.io/test-showcase** · [All reports](https://lana-20.github.io/test-showcase/reports/) · [Demo web app](https://lana-20.github.io/test-showcase/demo/)
 
 Seven small, real test suites. Each one has its own CI, runs from one script, and publishes an Allure report with history to GitHub Pages.
 
@@ -21,7 +21,8 @@ Extra legs:
 - **Kubernetes (kind):** the Playwright image runs as a Job against the demo app's in-cluster Service on every run ([k8s/](k8s/)).
   The Selenium BiDi suite runs the same way, as a Job, against a Selenium Grid (hub plus Chrome, Firefox and Edge
   nodes) deployed in its own kind cluster.
-- **Kernel cloud browsers** (nightly): Playwright over CDP and Vibium over WebDriver BiDi, against the public copy of the demo app at `/demo/`.
+- **Kernel cloud browsers** (nightly): Playwright over CDP and Vibium over WebDriver BiDi, against the [public copy of the demo app](https://lana-20.github.io/test-showcase/demo/)
+  ([catalog](https://lana-20.github.io/test-showcase/demo/catalog.html), [board](https://lana-20.github.io/test-showcase/demo/board.html)).
 - **Firebase Test Lab** (nightly): a Robo crawl of ApiDemos on one real physical phone and one virtual device. Google is shutting Test Lab down on 2027-09-30; see SETUP.md.
 
 The Kernel and Firebase legs show "ready, pending account" until their keys exist. Free open-source programs from
@@ -31,7 +32,7 @@ device clouds are written up, but not applied for, in [docs/cloud-oss-programs.m
 
 ```
 suites/<suite>/          the tests (page/screen objects, fixtures, Allure steps)
-demo-app/                Tidepool: a tiny web app the web suites test (served locally; /lab needs Basic auth)
+demo-app/                Tidepool: a tiny web app the web suites test (public copy at /demo/ on the live site; /lab needs Basic auth, so it runs locally only)
 ci/run-<suite>.sh        the one entry point every CI calls
 ci/lib/status.py         writes out/status/<suite>.json (counts, time, where it ran, run URL)
 docker/                  one image per container-friendly suite, published to GHCR
