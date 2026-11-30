@@ -35,6 +35,13 @@ def mobium(installed_apk, request):
     cli = Mobium()
     with allure.step("Start the test's Mobium session"):
         cli.run("session", "start")
+        # A CI emulator sometimes raises "<app> isn't responding" (Close app / Wait) over
+        # the app; the Pixel Launcher did over ApiDemos. This rule presses Wait wherever
+        # an action or a wait meets that dialog, and carries on. No test is retried.
+        # "responding" alone, because newer Android writes "isn’t" with a typographic
+        # apostrophe. The .NET suite declares the same rule (DeviceSession.cs).
+        cli.run("dialogs", "--clear")
+        cli.run("dialogs", "--when", "responding", "--press", "Wait")
     try:
         yield cli
         rep = getattr(request.node, "rep_call", None)
