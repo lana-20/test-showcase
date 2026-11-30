@@ -5,6 +5,8 @@ screen reports its own outcome on a line of text, and Mobium waits on its own
 
 from __future__ import annotations
 
+import time
+
 import allure
 
 from mobium_cli import Mobium
@@ -40,8 +42,24 @@ class HomeScreen(Screen):
             self.cli.run("wait", self.READY)
         return self
 
-    def elements(self) -> list[dict]:
-        return self.cli.run("map")["elements"]
+    # The buttons of Android's "<app> isn't responding" dialog. The session's
+    # dialog rule presses Wait during actions and waits, but map only reads,
+    # so a map taken as the dialog appears shows these two buttons alone.
+    NOT_RESPONDING = {"Close app", "Wait"}
+
+    def elements(self, timeout_s: float = 30) -> list[dict]:
+        """Maps the home screen. If the map caught the not-responding dialog,
+        waits for the home screen (which lets the dialog rule press Wait) and
+        maps again. Any other screen is returned as read."""
+        deadline = time.monotonic() + timeout_s
+        while True:
+            self.cli.run("wait", self.READY)
+            elements = self.cli.run("map")["elements"]
+            labels = {e.get("label") for e in elements}
+            if labels != self.NOT_RESPONDING or time.monotonic() > deadline:
+                return elements
+            with allure.step("The map caught the not-responding dialog; wait for the home screen"):
+                pass
 
     def open(self, screen: str) -> None:
         """Open a demo by its key: login, form, dialogs, feed."""
