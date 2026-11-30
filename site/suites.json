@@ -53,6 +53,12 @@
           "pending": "Kernel: ready, pending account",
           "about": "The same tests in a Kernel cloud browser over CDP, against the public copy of the demo app. Runs nightly."
         }
+      ],
+      "group": "web",
+      "highlights": [
+        "Page objects own every locator: roles, labels and test ids",
+        "A browser context per test; tests run in parallel and never sleep",
+        "The same image also runs as a Kubernetes Job on kind"
       ]
     },
     {
@@ -77,6 +83,12 @@
           "pending": "Kernel: ready, pending account",
           "about": "The same tests in a Kernel cloud browser over WebDriver BiDi (Vibium speaks W3C protocols, not CDP). Runs nightly."
         }
+      ],
+      "group": "web",
+      "highlights": [
+        "Vibium's WebDriver BiDi client, driven from pytest",
+        "Page objects and a browser context per test, in parallel with pytest-xdist",
+        "Vibium waits for each element; text that changes later is polled in the browser"
       ]
     },
     {
@@ -103,6 +115,12 @@
           "pending": "Firebase Test Lab: ready, pending account",
           "about": "A nightly Robo crawl of the same MobiumApp APK on one real physical Android phone and one virtual device."
         }
+      ],
+      "group": "mobile",
+      "highlights": [
+        "JUnit 6 and Appium's UiAutomator2 driver on an Android emulator",
+        "Screen objects with explicit waits, and a fresh session per test",
+        "Runs in a real Jenkins pipeline, Jenkinsfile Runner on GitHub Actions"
       ]
     },
     {
@@ -118,7 +136,13 @@
       ],
       "targetCi": "azure-pipelines",
       "image": "ghcr.io/lana-20/test-showcase-vibium-mcp",
-      "workflow": "showcase.yml"
+      "workflow": "showcase.yml",
+      "group": "agent",
+      "highlights": [
+        "Starts vibium mcp over stdio with the official Python MCP SDK",
+        "Checks the handshake, the tool catalog and error results",
+        "Drives the demo app through page objects over tool calls"
+      ]
     },
     {
       "id": "mobium",
@@ -134,7 +158,13 @@
       ],
       "targetCi": "circleci",
       "image": null,
-      "workflow": "showcase.yml"
+      "workflow": "showcase.yml",
+      "group": "mobile",
+      "highlights": [
+        "Mobium's Python client drives MobiumApp on an Android emulator",
+        "Each check reads the outcome the app reports about itself",
+        "Screenshot, screen map and raw hierarchy attached on failure"
+      ]
     },
     {
       "id": "selenium-bidi",
@@ -153,7 +183,13 @@
       ],
       "targetCi": "kubernetes",
       "image": "ghcr.io/lana-20/test-showcase-selenium-bidi",
-      "workflow": "showcase.yml"
+      "workflow": "showcase.yml",
+      "group": "web",
+      "highlights": [
+        "Chrome, Firefox and Edge in parallel on a Selenium Grid in Kubernetes",
+        "Tests react to the browser's own log, network and script events",
+        "Mocked, failed and held requests check error and loading states"
+      ]
     },
     {
       "id": "mobium-dotnet",
@@ -173,7 +209,13 @@
       ],
       "targetCi": "github-actions",
       "image": null,
-      "workflow": "showcase.yml"
+      "workflow": "showcase.yml",
+      "group": "mobile",
+      "highlights": [
+        "The same scenarios under NUnit, xUnit and MSTest",
+        "Runner-native fixtures and data-driven tests in each",
+        "Three result sets merged into one Allure report"
+      ]
     },
     {
       "id": "browser-cli",
@@ -191,7 +233,13 @@
       "targetCi": "github-actions",
       "image": null,
       "noImage": "None: runs on the GitHub runner, with both CLIs pinned in npm",
-      "workflow": "showcase.yml"
+      "workflow": "showcase.yml",
+      "group": "agent",
+      "highlights": [
+        "Test code drives playwright-cli and the vibium CLI, with no model",
+        "Each scenario passes as shipped and fails on a planted bug",
+        "Control tests prove each planted bug breaks the intended test"
+      ]
     },
     {
       "id": "playwright-mcp",
@@ -209,7 +257,13 @@
       "targetCi": "github-actions",
       "image": null,
       "noImage": "None: runs on the GitHub runner, with the pinned server from npm",
-      "workflow": "showcase.yml"
+      "workflow": "showcase.yml",
+      "group": "agent",
+      "highlights": [
+        "Tests @playwright/mcp the way an agent host uses it",
+        "Elements by role and name from accessibility snapshots, acted on by ref",
+        "An old ref is refused after a navigation; each call reports the code it ran"
+      ]
     },
     {
       "id": "selenium-mcp",
@@ -227,7 +281,13 @@
       "targetCi": "github-actions",
       "image": null,
       "noImage": "None: runs on the GitHub runner, with the pinned server from npm",
-      "workflow": "showcase.yml"
+      "workflow": "showcase.yml",
+      "group": "agent",
+      "highlights": [
+        "Tests a community Selenium MCP server; Selenium publishes none",
+        "WebDriver locator strategies, waits inside each call, error results",
+        "A server and a Chrome session per test, in parallel"
+      ]
     },
     {
       "id": "appium-mcp",
@@ -246,7 +306,13 @@
       "targetCi": "github-actions",
       "image": null,
       "noImage": "None: runs on the emulator host",
-      "workflow": "showcase.yml"
+      "workflow": "showcase.yml",
+      "group": "agent",
+      "highlights": [
+        "Tests appium-mcp and its embedded UiAutomator2 driver",
+        "Protocol tests: sessions, locator strategies, JSON-RPC errors",
+        "Explicit waits around tool calls that do not wait on their own"
+      ]
     },
     {
       "id": "mobium-mcp",
@@ -264,7 +330,13 @@
       "targetCi": "github-actions",
       "image": null,
       "noImage": "None: runs on the emulator host",
-      "workflow": "showcase.yml"
+      "workflow": "showcase.yml",
+      "group": "agent",
+      "highlights": [
+        "Tests mobium mcp against MobiumApp on an Android emulator",
+        "Protocol tests: idempotent app_set, read-only mode, errors with a remedy",
+        "Screen objects over tool calls, waiting with app_wait_for"
+      ]
     },
     {
       "id": "mobium-cli",
@@ -282,7 +354,30 @@
       "targetCi": "github-actions",
       "image": null,
       "noImage": "None: runs on the emulator host",
-      "workflow": "showcase.yml"
+      "workflow": "showcase.yml",
+      "group": "agent",
+      "highlights": [
+        "The mobium command line, run with --json from pytest",
+        "A session started and ended per test, then checked as closed",
+        "A missing element exits non-zero with the code no_such_element"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "web",
+      "title": "Web automation",
+      "about": "Browser tests through three different drivers, against a small demo app this repo serves."
+    },
+    {
+      "id": "mobile",
+      "title": "Mobile automation",
+      "about": "Android tests on an emulator, against MobiumApp, an app built to report its own outcomes."
+    },
+    {
+      "id": "agent",
+      "title": "Agent tooling",
+      "about": "The MCP servers and command lines AI agents use, tested like APIs by plain test code."
     }
   ]
 }
