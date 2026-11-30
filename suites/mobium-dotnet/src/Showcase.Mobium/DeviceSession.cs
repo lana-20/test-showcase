@@ -40,6 +40,7 @@ public sealed class DeviceSession : IDisposable
 
     static Device Connect()
     {
+        Steps.Run("Wait for the device to be online and booted", () => Adb.WaitUntilReady());
         var builder = Device.Builder()
             .Platform("android")
             // Well above the longest Until.Timeout used here; a call that runs

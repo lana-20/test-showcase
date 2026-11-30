@@ -3,11 +3,39 @@ using System.Diagnostics;
 namespace Showcase.Mobium;
 
 /// <summary>
-/// adb for the two things Mobium leaves to the platform here: opening an
-/// activity by its class name, and listing installed packages in a sanity check.
+/// adb for what Mobium leaves to the platform here: opening an activity by its
+/// class name, listing installed packages in a sanity check, and waiting for
+/// the device before a session.
 /// </summary>
 public static class Adb
 {
+    /// <summary>
+    /// A precondition before each session, not a retry: the device is online
+    /// and Android has finished booting. A CI emulator can be offline for a
+    /// moment between sessions. A device that drops mid-test still fails it.
+    /// </summary>
+    public static void WaitUntilReady(TimeSpan? timeout = null)
+    {
+        var deadline = DateTime.UtcNow + (timeout ?? TimeSpan.FromMinutes(2));
+        var last = "not checked yet";
+        while (true)
+        {
+            try
+            {
+                if (Run("get-state").Trim() == "device" && Run("shell", "getprop", "sys.boot_completed").Trim() == "1")
+                    return;
+                last = "online but not finished booting";
+            }
+            catch (Exception e) when (e is InvalidOperationException or TimeoutException)
+            {
+                last = e.Message;
+            }
+            if (DateTime.UtcNow > deadline)
+                throw new InvalidOperationException($"device not ready after {(timeout ?? TimeSpan.FromMinutes(2)).TotalSeconds:0} s: {last}");
+            Thread.Sleep(500);
+        }
+    }
+
     public static string Run(params string[] args)
     {
         var info = new ProcessStartInfo("adb")

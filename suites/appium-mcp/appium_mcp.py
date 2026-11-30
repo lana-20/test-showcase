@@ -49,6 +49,18 @@ def wait_for_device(timeout_s: int = 120) -> None:
         assert boot.stdout.strip() == "1", f"{SERIAL} is online but not booted: {boot.stdout!r}"
 
 
+async def answer_not_responding(client: McpClient) -> None:
+    """A CI emulator sometimes raises "<app> isn't responding" (Close app /
+    Wait) over the app. Appium has no dialog rules, so each session answers it
+    once, as it starts: if it is up, press Wait. No test is retried, and a
+    dialog that appears mid-test still fails that test."""
+    with allure.step("Answer an \"isn't responding\" dialog if one is up"):
+        found = await client.call("appium_find_element", strategy="id", selector="android:id/aerr_wait")
+        if not found.is_error:
+            element = found.text.split("elementId '", 1)[1].split("'", 1)[0]
+            await client.ok("appium_gesture", action="tap", elementUUID=element)
+
+
 @contextlib.asynccontextmanager
 async def appium_mcp(open_session: bool = True) -> AsyncIterator[McpClient]:
     """One server and one Appium session for one test; both end with the block."""
@@ -63,6 +75,7 @@ async def appium_mcp(open_session: bool = True) -> AsyncIterator[McpClient]:
                 await client.ok("select_device", platform="android", deviceUdid=SERIAL)
                 await client.ok("appium_session_management", action="create", platform="android",
                                 capabilities=capabilities())
+            await answer_not_responding(client)
         try:
             yield client
         finally:
