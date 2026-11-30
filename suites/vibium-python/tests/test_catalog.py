@@ -32,7 +32,6 @@ def test_reserve_devices(catalog):
     catalog.add_to_cart("Pixel 8")
     catalog.add_to_cart("iPad Air")
     catalog.wait_text("cart-count", "2")
-    with allure.step("Reserve the devices"):
-        catalog.page.find(role="button", text="Reserve devices").click()
+    catalog.reserve()
     catalog.wait_text("confirmation", "Reserved 2 devices.")
     catalog.wait_text("cart-count", "0")

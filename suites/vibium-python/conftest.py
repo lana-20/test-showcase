@@ -1,5 +1,9 @@
-"""Fixtures: a local copy of the demo app, one headless browser per session,
-and a fresh browser context (clean storage) per test."""
+"""Fixtures. Tests are atomic and run in parallel (pytest-xdist):
+
+- base_url: a local copy of the demo app, one per worker process.
+- bro: one headless browser per worker process; no test talks to it.
+- vibe: the test's own browser session. A new browser context (its own
+  cookies and storage) starts before the test and quits after it."""
 
 from __future__ import annotations
 
@@ -45,8 +49,9 @@ def bro():
 
 @pytest.fixture
 def vibe(bro, request):
-    context = bro.new_context()
-    page = context.new_page()
+    with allure.step("Start the test's browser session (a new browser context)"):
+        context = bro.new_context()
+        page = context.new_page()
     yield page
     failed = getattr(request.node, "rep_call", None)
     if failed is not None and failed.failed:
@@ -57,7 +62,8 @@ def vibe(bro, request):
         except Exception as exc:  # the browser may be the thing that failed
             allure.attach(repr(exc), name="screenshot unavailable",
                           attachment_type=allure.attachment_type.TEXT)
-    context.close()
+    with allure.step("Quit the test's browser session"):
+        context.close()
 
 
 @pytest.hookimpl(hookwrapper=True, tryfirst=True)

@@ -6,7 +6,7 @@ cd "$SUITE_DIR"
 # Use the vibium binary that ships with the pinned wheel, not a developer build.
 unset VIBIUM_BIN_PATH
 PY="${PYTHON:-python3}"
-"$PY" -c "import vibium" 2>/dev/null || "$PY" -m pip install -q -r requirements.txt
+"$PY" -c "import vibium, xdist" 2>/dev/null || "$PY" -m pip install -q -r requirements.txt
 log "Running Vibium Python suite"
 set +e
 "$PY" -m pytest --alluredir="$RESULTS" --clean-alluredir

@@ -76,9 +76,11 @@ async def vibium_mcp() -> AsyncIterator[VibiumMCP]:
     # so settings such as VIBIUM_CHROME_ARGS (set in the CI image) reach Vibium.
     params = StdioServerParameters(command=find_vibium_bin(), args=args, env=dict(os.environ))
     allure.dynamic.parameter("server", "vibium " + " ".join(args))
+    # Start: this test's own server process and browser.
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:
-            init = await session.initialize()
+            with allure.step("Start the test's MCP session (server, handshake)"):
+                init = await session.initialize()
             client = VibiumMCP(session, init.server_info)
             try:
                 yield client
@@ -92,5 +94,7 @@ async def vibium_mcp() -> AsyncIterator[VibiumMCP]:
                                           attachment_type=allure.attachment_type.PNG)
                 raise
             finally:
-                with contextlib.suppress(Exception):
-                    await session.call_tool("browser_stop", {})
+                # Quit: stop the browser; leaving the block ends the server process.
+                with allure.step("Quit the test's MCP session (browser_stop, server exits)"):
+                    with contextlib.suppress(Exception):
+                        await session.call_tool("browser_stop", {})
