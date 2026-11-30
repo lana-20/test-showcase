@@ -42,24 +42,23 @@ class HomeScreen(Screen):
             self.cli.run("wait", self.READY)
         return self
 
-    # The buttons of Android's "<app> isn't responding" dialog. The session's
-    # dialog rule presses Wait during actions and waits, but map only reads,
-    # so a map taken as the dialog appears shows these two buttons alone.
-    NOT_RESPONDING = {"Close app", "Wait"}
+    # Android's "<app> isn't responding" dialog. The session's dialog rule
+    # presses Wait when an action or a wait meets it, but a wait for the app
+    # succeeds under the dialog and map only reads, so a map can show the
+    # dialog alone. Then press its Wait button here and map again.
+    NOT_RESPONDING_WAIT = "android:id/aerr_wait"
 
     def elements(self, timeout_s: float = 30) -> list[dict]:
-        """Maps the home screen. If the map caught the not-responding dialog,
-        waits for the home screen (which lets the dialog rule press Wait) and
-        maps again. Any other screen is returned as read."""
+        """Maps the home screen, answering a not-responding dialog the map shows."""
         deadline = time.monotonic() + timeout_s
         while True:
-            self.cli.run("wait", self.READY)
             elements = self.cli.run("map")["elements"]
-            labels = {e.get("label") for e in elements}
-            if labels != self.NOT_RESPONDING or time.monotonic() > deadline:
+            ids = {e.get("locator", {}).get("value") for e in elements}
+            if self.NOT_RESPONDING_WAIT not in ids or time.monotonic() > deadline:
                 return elements
-            with allure.step("The map caught the not-responding dialog; wait for the home screen"):
-                pass
+            with allure.step("The map shows an \"isn't responding\" dialog: press Wait"):
+                self.cli.run("tap", f"testid={self.NOT_RESPONDING_WAIT}")
+                self.cli.run("wait", self.READY)
 
     def open(self, screen: str) -> None:
         """Open a demo by its key: login, form, dialogs, feed."""
