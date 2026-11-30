@@ -1,7 +1,7 @@
 # Mobium · C# (.NET): one suite, three runners
 
 The same Mobium device tests, written once in C# and run under the three main .NET test runners:
-**NUnit**, **xUnit** and **MSTest**. They drive Appium's ApiDemos app on an Android 15 emulator through
+**NUnit**, **xUnit** and **MSTest**. They drive [MobiumApp](https://github.com/mobiumdev/mobium-app) on an Android 15 emulator through
 [Mobium's .NET client](https://github.com/mobiumdev/mobium/tree/v0.1.0-rc1/clients/dotnet).
 
 ```
@@ -18,26 +18,20 @@ project asserts on that in its own runner's style, so the runner is the only dif
 Every device call is an Allure step, and nothing sleeps: Mobium re-resolves and scrolls to each target, and
 every check is a `WaitFor` with an `Until` condition.
 
-## The scenarios (15 test cases per runner)
+## The scenarios (16 test cases per runner)
 
 | Scenario | Cases |
 |---|---|
-| The session is on an Android emulator, with ApiDemos installed | 1 |
-| The home map lists a category, and every element has an `@e` ref | 3 (inline data) |
-| A tap scrolls to rows below the fold (Views → Controls → Light Theme) | 1 |
-| A category opens its list | 3 (shared data source) |
-| Fill replaces a field's value instead of appending | 2 (inline data) |
-| Set and unset a checkbox, confirmed by `Until.Checked` / `Until.Unchecked` | 1 |
-| `MapDiff` reports what a tap on a toggle changed | 1 |
-| An alert dialog is read and answered | 1 |
+| The session is on an Android emulator, with MobiumApp installed | 1 |
+| The home map lists a demo, and every element has an `@e` ref | 3 (inline data) |
+| A demo opens its screen | 4 (shared data source) |
+| A sign-in reports its outcome: a wrong password's error, a right one's welcome | 2 (inline data) |
+| Form controls report their state on the app's `formState` line | 1 |
+| `map_diff` reports the checkbox a tap changed | 1 |
+| A two-button dialog is read with `alert`, and the app reports the button that answered it | 1 |
+| A tap scrolls to a row on the feed's next page, which loads as the list scrolls | 1 |
 | A missing element is refused with `NoSuchElementException` | 1 |
-| A screenshot is a PNG (and is attached) | 1 |
-
-On failure, each runner attaches a screenshot and the screen map (`Map()`) to the Allure test.
-
-The session declares one dialog rule (`AddDialogRule("responding", "Wait")`). CI emulators sometimes raise a
-system "isn't responding" dialog over the app, and Mobium's actions and waits answer it where it appears,
-instead of the test failing or being retried.
+| A screenshot is a PNG | 1 |
 
 ## How the runners compare
 
@@ -92,14 +86,14 @@ Needs the .NET 10 SDK, an Android emulator or device (`adb devices`), and Mobium
 
 ```sh
 ci/android/install-mobium.sh                 # pinned v0.1.0-rc1 release, checksum-verified (Linux)
-ci/run-mobium-dotnet.sh                      # fetches ApiDemos and the client, builds, runs all three
+ci/run-mobium-dotnet.sh                      # fetches MobiumApp and the client, builds, runs all three
 ```
 
 One runner, or one category, by hand:
 
 ```sh
 suites/mobium-dotnet/fetch-client.sh
-export APP_PATH=$PWD/apps/ApiDemos-debug.apk  # from ci/android/fetch-apk.sh
+export APP_PATH=$PWD/apps/MobiumApp-android.apk  # from ci/android/fetch-apk.sh
 cd suites/mobium-dotnet
 dotnet test tests/Showcase.Mobium.NUnit --filter TestCategory=smoke
 dotnet test tests/Showcase.Mobium.Xunit --filter Category=smoke

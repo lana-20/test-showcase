@@ -14,38 +14,30 @@ public sealed class HomeTests : MobiumTest
         {
             Assert.That(facts.Platform, Is.EqualTo("android"));
             Assert.That(facts.EmulatorListed, Is.True, "no Android emulator in mobium devices");
-            Assert.That(facts.AppInstalled, Is.True, "ApiDemos is not installed");
+            Assert.That(facts.AppInstalled, Is.True, "MobiumApp is not installed");
         });
     }
 
-    [TestCase("Animation")]
-    [TestCase("App")]
-    [TestCase("Content")]
+    [TestCase("Login Demo")]
+    [TestCase("Form Demo")]
+    [TestCase("Dialog Demo")]
     [Category("smoke")]
-    public void Map_lists_a_home_category_with_refs(string category)
+    public void Map_lists_a_demo_with_refs(string demo)
     {
         var elements = Scenarios.MapHome(Device);
 
-        Assert.That(elements.Select(e => e.Label), Has.Some.StartsWith(category));
+        Assert.That(elements.Select(e => e.Label), Has.Member(demo));
         Assert.That(elements.Select(e => e.Ref), Is.All.Match("^@e[0-9]+$"));
     }
 
-    [Test]
-    public void Tap_scrolls_to_off_screen_rows()
+    static IEnumerable<TestCaseData> Demos() =>
+        ScenarioData.Demos.Select(d => new TestCaseData(d.Key, d.Ready).SetArgDisplayNames(d.Key, d.Ready));
+
+    [TestCaseSource(nameof(Demos))]
+    public void Demo_opens_its_screen(string key, string ready)
     {
-        var edit = Scenarios.TapThroughToControls(Device);
+        var element = Scenarios.OpenDemo(Device, key, ready);
 
-        Assert.That(edit.Ref, Does.StartWith("@e"));
-    }
-
-    static IEnumerable<TestCaseData> Categories() =>
-        ScenarioData.Categories.Select(c => new TestCaseData(c.Category, c.Row).SetArgDisplayNames(c.Category, c.Row));
-
-    [TestCaseSource(nameof(Categories))]
-    public void Category_opens_its_list(string category, string row)
-    {
-        var element = Scenarios.OpenCategory(Device, category, row);
-
-        Assert.That(element.Label, Is.EqualTo(row));
+        Assert.That(element.Ref, Does.StartWith("@e"));
     }
 }
