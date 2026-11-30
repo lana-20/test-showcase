@@ -79,6 +79,25 @@ class McpClient:
 @contextlib.asynccontextmanager
 async def mcp_session(command: str, args: list[str], *, screenshot_tool: str,
                       stop_tool: Optional[str] = None) -> AsyncIterator[McpClient]:
+    """See _mcp_session. The SDK's task group wraps an error from the test in
+    an ExceptionGroup (two, nested); this re-raises the one error inside, so the report
+    shows the real failure."""
+    try:
+        async with _mcp_session(command, args, screenshot_tool=screenshot_tool, stop_tool=stop_tool) as client:
+            yield client
+    except BaseExceptionGroup as group:
+        # The transport and the session each have a task group, so groups nest.
+        inner: BaseException = group
+        while isinstance(inner, BaseExceptionGroup) and len(inner.exceptions) == 1:
+            inner = inner.exceptions[0]
+        if inner is group:
+            raise
+        raise inner from None
+
+
+@contextlib.asynccontextmanager
+async def _mcp_session(command: str, args: list[str], *, screenshot_tool: str,
+                       stop_tool: Optional[str] = None) -> AsyncIterator[McpClient]:
     """Start one MCP server for one test, and quit it when the block ends.
 
     On a failure, a screenshot is taken through the same session with

@@ -12,6 +12,8 @@ import contextlib
 import json
 import os
 import pathlib
+import shutil
+import subprocess
 from typing import AsyncIterator
 
 import allure
@@ -36,6 +38,17 @@ def capabilities() -> str:
     })
 
 
+def wait_for_device(timeout_s: int = 120) -> None:
+    """A precondition, not a retry: the emulator is online and booted before a
+    session is created. A device that drops mid-test still fails the test."""
+    adb = shutil.which("adb") or "adb"
+    with allure.step(f"Wait for {SERIAL} to be online and booted"):
+        subprocess.run([adb, "-s", SERIAL, "wait-for-device"], check=True, timeout=timeout_s)
+        boot = subprocess.run([adb, "-s", SERIAL, "shell", "getprop", "sys.boot_completed"],
+                              capture_output=True, text=True, timeout=30)
+        assert boot.stdout.strip() == "1", f"{SERIAL} is online but not booted: {boot.stdout!r}"
+
+
 @contextlib.asynccontextmanager
 async def appium_mcp(open_session: bool = True) -> AsyncIterator[McpClient]:
     """One server and one Appium session for one test; both end with the block."""
@@ -46,6 +59,7 @@ async def appium_mcp(open_session: bool = True) -> AsyncIterator[McpClient]:
     async with mcp_session(node, [str(SERVER)], screenshot_tool="appium_screenshot") as client:
         if open_session:
             with allure.step(f"Start the test's Appium session on {SERIAL}"):
+                wait_for_device()
                 await client.ok("select_device", platform="android", deviceUdid=SERIAL)
                 await client.ok("appium_session_management", action="create", platform="android",
                                 capabilities=capabilities())
