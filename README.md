@@ -208,15 +208,20 @@ npx allure-commandline@2.46.2 serve out/allure-results/playwright
 
 ## Good practice the suites show
 
-- Page or screen objects own every locator: roles, labels, test ids and resource ids. No brittle XPath.
+- Page or screen objects own every locator and action: roles, labels, test ids and resource ids. No brittle XPath, and
+  no raw locator in a test. Tests that check a tool's own contract (Vibium MCP's protocol tests) call the tool
+  directly, because the tool is what they test.
 - No sleeps. Playwright uses web-first assertions. Vibium uses its own actionability waits plus `wait_for_function`. Appium uses explicit `WebDriverWait`s. Mobium uses `wait_for`. Selenium BiDi waits on the browser's own events (log, network, browsing context) and `WebDriverWait`. The demo app adds random delays on purpose.
-- A fresh state for every test: a new browser context, a fresh app launch, or a direct activity start.
+- A clear session start and quit for every test. Web: a new browser context (Playwright, Vibium), a new WebDriver
+  session (Selenium BiDi), or a new MCP server (Vibium MCP). Android: a new Appium or Mobium session with ApiDemos
+  launched fresh; the app is installed once per run. The start and the quit are steps in each Allure test.
 - Allure steps on every action, plus a screenshot (and page source or screen map) on failure.
 - Pinned versions everywhere: npm and pip packages, Maven and Gradle artifacts, the Maven and Gradle Wrappers (Gradle's distribution checksum-verified), Docker base images (the Jenkins runner by digest), GitHub Actions, the emulator image, and the ApiDemos and Mobium downloads (both checksum-verified).
 - No retries, so a flaky test shows up as flaky.
-- Atomic tests that run in parallel: each one has its own browser context or agent session, workspace and output folder,
-  and depends on no other test or order. The agentic suite also fails any agent command that reaches past its own
-  browser session.
+- Atomic tests: each owns its session, data, workspace and output folder, and depends on no other test or order.
+  The web suites run in parallel (Playwright workers, pytest-xdist, JUnit concurrent mode). The Android suites take
+  turns because one emulator runs one app in front. The agentic suite also fails any agent command that reaches past
+  its own browser session.
 - An agent's answer is never the oracle. Planted bugs, the real test runner and file diffs decide.
 
 ## License

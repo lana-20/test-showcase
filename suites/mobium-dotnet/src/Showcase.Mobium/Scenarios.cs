@@ -111,8 +111,7 @@ public static class Scenarios
     /// <summary>Taps something that is not there. Mobium refuses with NoSuchElementException.</summary>
     public static void TapMissingElement(DeviceSession s)
     {
-        s.LaunchFresh();
-        s.Tap("testid=noSuchButton");
+        s.LaunchFresh().TapMissingButton();
     }
 
     public static byte[] Screenshot(DeviceSession s)

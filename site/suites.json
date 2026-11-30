@@ -30,7 +30,7 @@
       "id": "playwright",
       "title": "Playwright",
       "proves": "Page objects, fixtures and web-first assertions keep a UI suite fast and free of sleeps.",
-      "description": "Tests sign in, manage tasks and search a device catalog in the Tidepool demo app, which CI serves from this repo. Page objects own the locators (roles, labels, test ids). Fixtures give every test a fresh browser context and a signed-in user. Assertions retry until the app settles, so the app's random delays never need a sleep. On a failure, Allure gets the screenshot and the trace. The same image also runs as a Kubernetes Job on a kind cluster.",
+      "description": "Tests sign in, manage tasks and search a device catalog in the Tidepool demo app, which CI serves from this repo. Page objects own the locators (roles, labels, test ids). Every test is atomic and they run in parallel: fixtures start each test's own browser context, sign a user in, and close the context after the test. Assertions retry until the app settles, so the app's random delays never need a sleep. On a failure, Allure gets the screenshot and the trace. The same image also runs as a Kubernetes Job on a kind cluster.",
       "tags": [
         "TypeScript",
         "@playwright/test",
@@ -59,7 +59,7 @@
       "id": "vibium-python",
       "title": "Vibium · Python client",
       "proves": "The same flows on Vibium's WebDriver BiDi client, with explicit waits instead of sleeps.",
-      "description": "Pytest tests cover the same app through Vibium's sync Python API. Elements are found by label, role, placeholder and test id. Vibium waits for an element before it acts on it. Text that changes later is checked with wait_for_function polling in the browser. Every test gets its own browser context, and a pytest hook attaches a screenshot and the URL to Allure on failure. One test works around a client-side redirect that page.go() reports as a canceled navigation; the comment in the test says why.",
+      "description": "Pytest tests cover the same app through Vibium's sync Python API. Elements are found by label, role, placeholder and test id. Vibium waits for an element before it acts on it. Text that changes later is checked with wait_for_function polling in the browser. Page objects own every locator and action. Every test is atomic and they run in parallel with pytest-xdist: a fixture starts each test's own browser context and quits it after, and a pytest hook attaches a screenshot and the URL to Allure on failure. One page object method works around a client-side redirect that page.go() reports as a canceled navigation; its comment says why.",
       "tags": [
         "Python",
         "pytest + Vibium 26.11",
@@ -83,7 +83,7 @@
       "id": "appium-java",
       "title": "Appium · Java",
       "proves": "Native Android UI automation in Java on an emulator, run by a real Jenkins pipeline.",
-      "description": "JUnit tests drive Appium's ApiDemos app on an Android 15 emulator through the UiAutomator2 driver. They cover list navigation with UiScrollable, text input, checkboxes, radio groups, toggles, disabled state, alert dialogs and an appending log view. Screen objects use resource ids and explicit WebDriverWaits, and each test opens its screen directly with mobile: startActivity. A JUnit extension owns the session and attaches a screenshot and the page source on failure. The build is Gradle with the Kotlin DSL. The declarative Jenkinsfile runs in Jenkinsfile Runner, a throwaway Jenkins, and calls ./gradlew test through the Gradle Wrapper, with Gradle and every dependency already baked into its image. The emulator and the Appium server run on the host.",
+      "description": "JUnit tests drive Appium's ApiDemos app on an Android 15 emulator through the UiAutomator2 driver. They cover list navigation with UiScrollable, text input, checkboxes, radio groups, toggles, disabled state, alert dialogs and an appending log view. Screen objects use resource ids and explicit WebDriverWaits, and each test opens its screen directly with mobile: startActivity. A JUnit extension starts a new Appium session before each test and quits it after, so every test is atomic, and attaches a screenshot and the page source on failure. The tests take turns on the one emulator. The build is Gradle with the Kotlin DSL. The declarative Jenkinsfile runs in Jenkinsfile Runner, a throwaway Jenkins, and calls ./gradlew test through the Gradle Wrapper, with Gradle and every dependency already baked into its image. The emulator and the Appium server run on the host.",
       "tags": [
         "Java 21",
         "JUnit 6 + Appium java-client",
@@ -108,7 +108,7 @@
       "id": "vibium-mcp",
       "title": "Vibium · MCP server",
       "proves": "An agent's tool layer can be tested like an API: handshake, schemas, calls and error results.",
-      "description": "Tests start vibium mcp over stdio with the official Python MCP SDK, the way an agent host does. They check the handshake and the tool catalog with its input schemas. Then they drive the demo app with tool calls: navigate, fill, click, wait_for_text, map with @refs, set and is_set, evaluate and screenshot. They also check that a failing or unknown tool comes back as an error result and the session keeps working after it. Each tool call is an Allure step with its arguments and result attached.",
+      "description": "Tests start vibium mcp over stdio with the official Python MCP SDK, the way an agent host does. They check the handshake and the tool catalog with its input schemas. Then they drive the demo app with tool calls: navigate, fill, click, wait_for_text, map with @refs, set and is_set, evaluate and screenshot. In those tests, page objects own every selector and tool call. Every test starts its own server and browser and quits both when it ends, so the tests run in parallel. They also check that a failing or unknown tool comes back as an error result and the session keeps working after it. Each tool call is an Allure step with its arguments and result attached.",
       "tags": [
         "Python",
         "MCP SDK + pytest-asyncio",
@@ -123,7 +123,7 @@
       "id": "mobium",
       "title": "Mobium",
       "proves": "Mobium's map → ref → act loop drives a real Android app and does its own scrolling and waiting.",
-      "description": "Pytest tests use the Mobium Python client and the pinned v0.1.0-rc1 binary to drive ApiDemos on an Android 15 emulator. They map the screen to @refs, tap rows below the fold (Mobium scrolls to them), fill and replace field values, and set and unset a checkbox with confirmation. They also read map_diff after a tap, answer an alert dialog, and expect a missing element to be refused with a named error. Every client call is an Allure step. On failure, the screenshot and the screen map are attached.",
+      "description": "Pytest tests use the Mobium Python client and the pinned v0.1.0-rc1 binary to drive ApiDemos on an Android 15 emulator. Screen objects own every locator. Every test starts its own Mobium session, finds ApiDemos launched fresh, and quits its session when it ends; the tests take turns on the one emulator. They map the screen to @refs, tap rows below the fold (Mobium scrolls to them), fill and replace field values, and set and unset a checkbox with confirmation. They also read map_diff after a tap, answer an alert dialog, and expect a missing element to be refused with a named error. Every client call is an Allure step. On failure, the screenshot and the screen map are attached.",
       "tags": [
         "Python",
         "Mobium client + pytest",
@@ -157,7 +157,7 @@
       "id": "mobium-dotnet",
       "title": "Mobium · C# (.NET)",
       "proves": "The same device tests under NUnit, xUnit and MSTest, with shared scenarios, runner-native fixtures and data-driven tests.",
-      "description": "C# tests drive ApiDemos on an Android 15 emulator through Mobium's .NET client, built from the same pinned v0.1.0-rc1 release as the binary. One shared library holds the screen objects, the device session helper and ten scenarios as plain methods. Three test projects call those scenarios, so the runner is the only difference: NUnit with a [SetUpFixture], [TestCase] and [TestCaseSource], and constraint asserts; xUnit with a collection fixture, IAsyncLifetime, [Theory] with [InlineData] and [MemberData], and parallel runs turned off for the single device; MSTest with [AssemblyInitialize], [DataRow] and [DynamicData]. The scenarios wait with Mobium's WaitFor and never sleep. A failing test gets a screenshot and the screen map. All three result sets are merged into one Allure report, grouped by runner.",
+      "description": "C# tests drive ApiDemos on an Android 15 emulator through Mobium's .NET client, built from the same pinned v0.1.0-rc1 release as the binary. One shared library holds the screen objects, the device session helper and ten scenarios as plain methods. Three test projects call those scenarios, so the runner is the only difference: Every test starts its own Mobium session and quits it when it ends, in each runner's own way: NUnit [SetUp] and [TearDown], with a [SetUpFixture] that installs the app once, [TestCase], [TestCaseSource] and constraint asserts; xUnit with a collection fixture (IAsyncLifetime) that installs the app once, [Theory] with [InlineData] and [MemberData], and parallel runs turned off for the single device; MSTest with [AssemblyInitialize], [DataRow] and [DynamicData]. The scenarios wait with Mobium's WaitFor and never sleep. A failing test gets a screenshot and the screen map. All three result sets are merged into one Allure report, grouped by runner.",
       "tags": [
         "C#",
         ".NET 10",

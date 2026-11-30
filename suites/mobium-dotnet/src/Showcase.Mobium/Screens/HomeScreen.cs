@@ -16,6 +16,9 @@ public sealed class HomeScreen(DeviceSession session)
         return this;
     }
 
+    /// <summary>Taps a button ApiDemos does not have, to see how Mobium refuses it.</summary>
+    public void TapMissingButton() => session.Tap("testid=noSuchButton");
+
     public Element Expect(string label) =>
         session.WaitFor(Row(label)) ?? throw new InvalidOperationException($"no element for {label}");
 }
