@@ -1,8 +1,8 @@
-// Controls for the oracle itself, with no agent. The scripted Playwright
+// Controls for the planted variants themselves. The scripted Playwright
 // suite (suites/playwright) runs against every variant of the demo app. The
 // app as shipped must pass everything, and each planted bug or UI change must
 // break exactly the tests it is meant to break. A planted bug that breaks
-// nothing would let an agent that says "pass" to everything look right.
+// nothing would let a check that can never fail look right.
 // The controls run in parallel and share nothing: each has its own output
 // folder, and every scripted test gets a fresh browser context.
 import { execFileSync } from "node:child_process";
@@ -36,7 +36,7 @@ function outcomes(report: any): Map<string, string> {
 
 for (const variant of VARIANT_NAMES) {
   test(`scripted suite on "${variant}" fails exactly ${MUST_FAIL[variant].length ? MUST_FAIL[variant].map((t) => `"${t}"`).join(", ") : "nothing"}`, async ({}, testInfo) => {
-    await epic("Controls (no agent)");
+    await epic("Controls");
     await feature("Planted variants");
     await parameter("variant", variant);
     let json: string;

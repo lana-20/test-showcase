@@ -173,24 +173,22 @@
       "workflow": "showcase.yml"
     },
     {
-      "id": "playwright-agentic",
-      "title": "Playwright → agentic · Claude Code",
-      "proves": "An existing Playwright suite turned agentic: Claude Code tests, writes and heals Playwright tests, and every verdict is checked by something that does not trust the agent.",
-      "description": "Claude Code runs headless (claude -p) on the Claude subscription, not an API key. As a manual tester, it gets a plain-English test case and drives a real browser through a CLI: playwright-cli and the vibium CLI, each case on both. Every case runs blind twice, on the app as shipped and on a variant with a planted bug, under random paths, so a pass and a fail must both be earned. The harness also checks that the agent really opened, looked at and used the page, and touched only its own browser session. Playwright's own Test Agents (init-agents --loop claude) work on a private copy of the scripted suite. The generator turns each plain-English case into a spec that must follow the suite's page object model: it calls the page objects through the suite's fixtures, never a raw locator on the page. The real runner must pass that spec on the app as shipped and fail it on the planted bug. The healer fixes a renamed button in the page object without touching an assertion. Faced with a real bug, it must not rewrite the expected text to match the bug. Control tests run the scripted suite on every variant first, to prove each planted bug breaks exactly the test it should. Tests are atomic and run in parallel. A fixture starts each test's own browser session before the test and quits it after, then checks that nothing of it is still running. Each Claude Code session runs in its own process group and is quit the same way, MCP server and browsers included. Runs nightly and on demand.",
+      "id": "browser-cli",
+      "title": "Browser CLIs · playwright-cli and vibium",
+      "proves": "The browser CLIs coding agents use, tested without a model: the same scenarios through playwright-cli and the vibium CLI, each shown to catch a planted bug.",
+      "description": "Test code drives the Tidepool demo app through two browser CLIs, the commands a coding agent would type, with no model involved. Page objects name each element once, by role and accessible name and by CSS. With playwright-cli, they find it in a fresh accessibility snapshot and act on its ref. With the vibium CLI, they pass the CSS selector. Each scenario (reserving devices, a case-insensitive search, refusing a duplicate task) runs on both CLIs twice. On the app as shipped it must pass. On a variant with a planted bug, served under a random path, it must fail at exactly the check that bug breaks. Control tests run the scripted Playwright suite against every variant, to prove each planted bug breaks exactly the test it should. Checks poll the page with expect.poll, never sleep. Tests are atomic and run in parallel: a fixture starts each test's own CLI session before the test, quits it after, and checks that nothing of it is still running. Every CLI command is an Allure step with the command and its output attached.",
       "tags": [
         "TypeScript",
-        "Claude Code (claude -p)",
+        "@playwright/test",
         "playwright-cli",
         "vibium CLI",
-        "Playwright Test Agents",
+        "Chromium · Chrome for Testing",
         "allure-playwright"
       ],
       "targetCi": "github-actions",
       "image": null,
-      "workflow": "showcase.yml",
-      "optional": true,
-      "pending": "ready, pending a Claude Code token (nightly)",
-      "noImage": "None: runs on the GitHub runner, with Claude Code installed from npm"
+      "noImage": "None: runs on the GitHub runner, with both CLIs pinned in npm",
+      "workflow": "showcase.yml"
     },
     {
       "id": "playwright-mcp",

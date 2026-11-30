@@ -1,7 +1,7 @@
 {
-  "name": "showcase-playwright-agentic",
+  "name": "showcase-browser-cli",
   "private": true,
-  "description": "Claude Code agents on top of the Playwright suite: tester, generator and healer, each checked by an oracle",
+  "description": "playwright-cli and the vibium CLI driven by test code, no model, against the demo app and its planted bugs",
   "scripts": {
     "test": "playwright test"
   },

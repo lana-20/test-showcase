@@ -7,7 +7,7 @@ import { loadVariants } from "./variants.mjs";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const port = Number(process.argv[2] ?? process.env.PORT ?? 8080);
-// Planted-bug variants for the agentic suite, only when asked for (variants.mjs).
+// Planted-bug variants for the browser CLI suite, only when asked for (variants.mjs).
 const variants = loadVariants(root, process.env.TIDEPOOL_VARIANTS);
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
 

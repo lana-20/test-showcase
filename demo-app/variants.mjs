@@ -1,5 +1,5 @@
-// Variants of the demo app for the agentic suite: planted bugs and one
-// harmless UI change, served under opaque paths so an agent cannot tell
+// Variants of the demo app for the browser CLI suite: planted bugs and one
+// harmless UI change, served under opaque paths so a test cannot tell
 // from the URL which variant it is testing.
 //
 //   TIDEPOOL_VARIANTS='{"k3j9":"clean","a8d2":"confirm-count"}' node serve.mjs

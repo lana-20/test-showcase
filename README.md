@@ -13,7 +13,7 @@ Nine small, real test suites. Each one has its own CI, runs from one script, and
 | 5 | Mobium | Python, Mobium client, pytest, allure-pytest | ApiDemos on an Android 15 emulator | CircleCI |
 | 6 | Selenium WebDriver BiDi | Java 21, Selenium 4.54, JUnit 5, allure-junit5, Maven | Demo web app on Chrome, Firefox and Edge (WebDriver BiDi) | Selenium Grid on Kubernetes (kind), from GitHub Actions |
 | 7 | Mobium · C# (.NET) | C#, .NET 10, Mobium .NET client, NUnit, xUnit and MSTest, Allure | ApiDemos on an Android 15 emulator | GitHub Actions (all three runners in one job) |
-| 8 | Playwright → agentic | TypeScript, Claude Code (`claude -p`), playwright-cli, vibium CLI, Playwright Test Agents, allure-playwright | Demo web app and its planted-bug variants (Chromium, Chrome for Testing) | GitHub Actions, nightly, on the Claude subscription |
+| 8 | Browser CLIs | TypeScript, `@playwright/test`, playwright-cli, vibium CLI, allure-playwright | Demo web app and its planted-bug variants (Chromium, Chrome for Testing) | GitHub Actions |
 | 9 | Playwright · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@playwright/mcp` over stdio, driving the demo app (Chromium) | GitHub Actions |
 
 Until an external CI account is connected, that suite runs on GitHub Actions from the same script and image. The page says so ("Ran on: GitHub Actions · GitLab CI pipeline ready") and never shows a CI that did not produce the report. [SETUP.md](SETUP.md) covers connecting each account.
@@ -35,7 +35,7 @@ device clouds are written up, but not applied for, in [docs/cloud-oss-programs.m
 ```
 suites/<suite>/          the tests (page/screen objects, fixtures, Allure steps)
 demo-app/                Tidepool: a tiny web app the web suites test (public copy at /demo/ on the live site; /lab needs Basic auth, so it runs locally only)
-demo-app/variants.mjs    planted bugs and one UI change, served under random paths for the agentic suite only
+demo-app/variants.mjs    planted bugs and one UI change, served under random paths for the browser CLI suite only
 ci/run-<suite>.sh        the one entry point every CI calls
 suites/mcp-common/       the MCP client both MCP server suites use (Allure steps for every tool call)
 ci/lib/status.py         writes out/status/<suite>.json (counts, time, where it ran, run URL)
@@ -185,33 +185,25 @@ docker pull ghcr.io/lana-20/test-showcase-playwright:latest && docker tag ghcr.i
 ci/k8s-run.sh                           # results in /tmp/k8s-out
 ```
 
-### Playwright → agentic (Claude Code)
+### Browser CLIs (playwright-cli and vibium)
 
-Claude Code runs headless on your Claude subscription. Sign in once with `claude`, and the run script unsets
-`ANTHROPIC_API_KEY`, so it never bills an API key. No API key is needed.
+Test code drives the demo app through the two CLIs, with no model involved. Both CLIs are pinned in
+`suites/browser-cli/package.json`.
 
 ```sh
 (cd suites/playwright && npm ci && npx playwright install chromium)
-cd suites/playwright-agentic && npm ci && npx playwright-cli install-browser chromium && npx vibium install && cd ../..
-AGENT_WORKERS=4 ci/run-playwright-agentic.sh
+cd suites/browser-cli && npm ci && npx playwright-cli install-browser chromium && npx vibium install && cd ../..
+ci/run-browser-cli.sh
 ```
 
-What the 22 tests check, and how each verdict is checked without trusting the agent:
+| Tests | What they show |
+|---|---|
+| CLI scenarios (12) | Three scenarios through playwright-cli and the vibium CLI. Each passes on the app as shipped and fails at exactly the check its planted bug breaks. |
+| Controls (5) | The scripted Playwright suite passes on the app as shipped and fails exactly the intended test on each planted variant. |
 
-| Tests | Agent | Oracle |
-|---|---|---|
-| Controls (5) | none | The scripted suite passes on the app as shipped and fails exactly the intended test on each planted variant. |
-| Tester (12) | Claude Code with `playwright-cli` or the `vibium` CLI, from a plain-English case in `goals/` | Blind runs: pass on the app as shipped, fail on the planted bug. The agent must have looked at and used the page, inside the session the fixture opened for it, and never opened or closed one. |
-| Generator (3) | Playwright's `playwright-test-generator` (`init-agents --loop claude`) | The spec follows the page object model (page objects through the suite's fixtures, no raw `page.` locator or action). The real runner passes it on the app as shipped and fails it on the planted bug. |
-| Healer (2) | Playwright's `playwright-test-healer` | UI change: page object fixed, spec untouched, healed suite still catches a real bug. Real bug: the expected text survives; the test passes or is parked with `test.fixme`. |
-
-Each test has a clear start and quit (`tests/fixtures.ts`). The `browserSession` fixture starts the test's own
-CLI session before the test, quits it after, and fails if anything of it is still running. The `workspace` fixture
-gives the generator or healer a private copy of the scripted suite and removes it after a pass. Each Claude Code
-session runs in its own process group, which is ended and checked when the session finishes.
-
-`AGENT_DRIVERS=playwright-cli` or `AGENT_DRIVERS=vibium` limits the tester to one CLI. `AGENT_MODEL` picks the model
-(default `sonnet`).
+The planted bugs and one UI change live in `demo-app/variants.mjs`, served under random paths. Each test has a clear
+start and quit (`tests/fixtures.ts`). The `browserSession` fixture starts the test's own CLI session before the test,
+quits it after, and fails if anything of it is still running.
 
 ### View a report
 
@@ -233,9 +225,8 @@ npx allure-commandline@2.46.2 serve out/allure-results/playwright
 - No retries, so a flaky test shows up as flaky.
 - Atomic tests: each owns its session, data, workspace and output folder, and depends on no other test or order.
   The web suites run in parallel (Playwright workers, pytest-xdist, JUnit concurrent mode). The Android suites take
-  turns because one emulator runs one app in front. The agentic suite also fails any agent command that reaches past
-  its own browser session.
-- An agent's answer is never the oracle. Planted bugs, the real test runner and file diffs decide.
+  turns because one emulator runs one app in front.
+- Every check is shown to be able to fail: the browser CLI scenarios and the control tests run against planted bugs.
 
 ## License
 

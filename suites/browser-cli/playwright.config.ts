@@ -1,18 +1,18 @@
 import { defineConfig } from "@playwright/test";
 import { ORIGIN, PORT, ensureTokens } from "./lib/variants";
 
-// This config runs the harness, not a browser: every test starts a Claude
-// Code agent, then checks what it did with something that does not trust it
-// (the real test runner, a diff, a planted bug).
+// Tests drive a browser through a CLI (playwright-cli, the vibium CLI), each
+// in its own session, against the demo app and its planted-bug variants. The
+// control tests run the scripted Playwright suite against the same variants.
 ensureTokens();
 
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: 0, // an agent that is right two times in three should show as flaky
-  workers: Number(process.env.AGENT_WORKERS ?? 2),
-  timeout: 10 * 60_000,
+  retries: 0, // a flaky test should show up as flaky
+  workers: process.env.CI ? 2 : 4,
+  timeout: 2 * 60_000,
   reporter: [
     ["list"],
     ["allure-playwright", {
@@ -20,9 +20,8 @@ export default defineConfig({
       detail: true,
       suiteTitle: false,
       environmentInfo: {
-        Suite: "Playwright · agentic",
-        Agent: `Claude Code (claude -p), model ${process.env.AGENT_MODEL ?? "sonnet"}`,
-        Auth: "Claude subscription (no API key)",
+        Suite: "Browser CLIs",
+        Drivers: "playwright-cli, vibium CLI",
         Node: process.version,
       },
     }],
