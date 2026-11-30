@@ -6,27 +6,35 @@
   <title>Test Reports · Lana Begunova</title>
   <meta name="description" content="Index of the latest Allure reports for Lana Begunova's six test suites.">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="../styles.css">
   <style>
-    .rhead { padding: 40px 0 8px; }
-    .rhead h1 { margin: 6px 0 4px; font-size: clamp(1.8rem, 4vw, 2.4rem); }
+    .rhead { padding-block: 48px 8px; max-width: 72ch; }
+    .rhead .kicker { margin: 24px 0 8px; }
+    .rhead h1 { margin: 0; font-size: var(--step-3); line-height: 1.2; letter-spacing: -.015em; }
+    .rhead .sec-intro { margin-top: 10px; }
     .rlist { list-style: none; padding: 0; margin: 24px 0 56px; display: grid; gap: 14px; }
-    .ritem { --accent: var(--link); display: grid; gap: 6px 18px; grid-template-columns: 1fr; align-items: center;
-      background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--accent);
-      border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+    .ritem { --g: var(--accent); display: grid; gap: 6px 18px; grid-template-columns: 1fr; align-items: center;
+      background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--g);
+      border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
     @media (min-width: 760px) { .ritem { grid-template-columns: 1.3fr 1.4fr auto; } }
-    .ritem h2 { margin: 0; font-size: 1.1rem; }
+    .ritem h2 { margin: 0; font-size: var(--step-1); line-height: 1.3; }
     .ritem p { margin: 2px 0 0; color: var(--muted); font-size: .92rem; }
-    .ritem .counts { margin: 0; }
-    .open { font-weight: 700; white-space: nowrap; }
+    .counts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .ritem > * { min-width: 0; }
+    .open { font-weight: 600; }
+    @media (min-width: 760px) { .open { white-space: nowrap; } }
   </style>
 </head>
 <body>
   <main class="wrap">
     <header class="rhead">
       <a href="../">← Back to the showcase</a>
+      <p class="kicker">Allure</p>
       <h1>Test reports</h1>
-      <p class="muted">The latest Allure report for each suite, with trends across runs. Each report opens with its suite name in the title.</p>
+      <p class="sec-intro">The latest Allure report for each suite, with trends across runs. Each report opens with its suite name in the title.</p>
     </header>
     <ul class="rlist" id="rlist"></ul>
   </main>
@@ -37,8 +45,8 @@
       if (!cfg) return;
       const entries = [];
       for (const s of cfg.suites) {
-        entries.push({ id: s.id, accent: s.id, title: s.title, sub: s.proves });
-        for (const x of s.extra || []) entries.push({ id: x.id, accent: s.id, title: x.label, sub: x.about || "", optional: x.optional, pending: x.pending });
+        entries.push({ id: s.id, accent: s.group, title: s.title, sub: s.proves });
+        for (const x of s.extra || []) entries.push({ id: x.id, accent: s.group, title: x.label, sub: x.about || "", optional: x.optional, pending: x.pending });
       }
       const list = document.getElementById("rlist");
       const available = new Set((await get("../data/status/index.json")) || []);
@@ -46,7 +54,7 @@
         const st = available.has(e.id) ? await get(`../data/status/${e.id}.json`) : null;
         if (!st && e.optional) {
           const li = document.createElement("li"); li.className = "ritem";
-          li.style.setProperty("--accent", `var(--a-${e.accent})`);
+          li.style.setProperty("--g", `var(--g-${e.accent}, var(--accent))`);
           const h = document.createElement("h2"); h.textContent = e.title;
           const p = document.createElement("p"); p.textContent = e.pending || "Not run yet.";
           const d = document.createElement("div"); d.append(h, p); li.append(d); list.append(li);
@@ -54,7 +62,7 @@
         }
         const li = document.createElement("li");
         li.className = "ritem";
-        li.style.setProperty("--accent", `var(--a-${e.accent})`);
+        li.style.setProperty("--g", `var(--g-${e.accent}, var(--accent))`);
         const head = document.createElement("div");
         const h = document.createElement("h2"); h.textContent = e.title;
         const p = document.createElement("p"); p.textContent = e.sub;
@@ -65,7 +73,7 @@
         if (st) {
           badge.className = `badge ${st.outcome}`;
           badge.textContent = { passed: "Passing", failed: "Failing", error: "No results" }[st.outcome] || st.outcome;
-          const c = document.createElement("span"); c.className = "count";
+          const c = document.createElement("span"); c.className = "tally";
           c.textContent = `${st.passed} passed · ${st.failed + (st.broken || 0)} failed · ${st.skipped} skipped`;
           counts.append(badge, c);
           const meta = document.createElement("p");
