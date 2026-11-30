@@ -28,6 +28,10 @@
   --a-mobium-dotnet: #3f3cbb;
   --a-browser-cli: #8a4b00;
   --a-playwright-mcp: #2d6a1f;
+  --a-selenium-mcp: #0b6b63;
+  --a-appium-mcp: #8a3f00;
+  --a-mobium-mcp: #8e1f52;
+  --a-mobium-cli: #6a2a7a;
   color-scheme: light;
 }
 
@@ -57,6 +61,10 @@
     --a-mobium-dotnet: #a3a8ff;
     --a-browser-cli: #f0b35c;
     --a-playwright-mcp: #8fd16f;
+    --a-selenium-mcp: #5fd3c6;
+    --a-appium-mcp: #ffb870;
+    --a-mobium-mcp: #ff9cc8;
+    --a-mobium-cli: #d9a3ff;
     color-scheme: dark;
   }
 }
@@ -64,7 +72,7 @@
   --bg: #0f1216; --surface: #161a20; --surface-2: #1d222a; --fg: #e9edf2; --fg-2: #c3cad3; --muted: #9aa5b2;
   --line: #2b323c; --link: #79b8ff; --pass: #5fd27f; --fail: #ff8a7a; --skip: #f0c060; --hero-bg: #0d1a26;
   --hero-ink: #d7e9fb; --wave-ink: 160, 205, 245; --shadow: 0 1px 2px rgba(0, 0, 0, .4);
-  --a-playwright: #5cd17c; --a-vibium-python: #b79dff; --a-appium-java: #ffad5c; --a-vibium-mcp: #6db6ff; --a-mobium: #ff8cbd; --a-selenium-bidi: #4fd1c1; --a-mobium-dotnet: #a3a8ff; --a-browser-cli: #f0b35c; --a-playwright-mcp: #8fd16f;
+  --a-playwright: #5cd17c; --a-vibium-python: #b79dff; --a-appium-java: #ffad5c; --a-vibium-mcp: #6db6ff; --a-mobium: #ff8cbd; --a-selenium-bidi: #4fd1c1; --a-mobium-dotnet: #a3a8ff; --a-browser-cli: #f0b35c; --a-playwright-mcp: #8fd16f; --a-selenium-mcp: #5fd3c6; --a-appium-mcp: #ffb870; --a-mobium-mcp: #ff9cc8; --a-mobium-cli: #d9a3ff;
   color-scheme: dark;
 }
 

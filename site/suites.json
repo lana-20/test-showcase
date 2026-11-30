@@ -207,6 +207,76 @@
       "image": null,
       "noImage": "None: runs on the GitHub runner, with the pinned server from npm",
       "workflow": "showcase.yml"
+    },
+    {
+      "id": "selenium-mcp",
+      "title": "Selenium · MCP server",
+      "proves": "A Selenium MCP server tested like an API, the way an agent host uses it: WebDriver locator strategies, waits inside each call, and error results that keep the session alive.",
+      "description": "Tests start @angiejones/mcp-selenium, a community server (the Selenium project publishes none), over stdio with the official Python MCP SDK, through the same client as the other MCP suites. They check the handshake, the tool catalog with its input schemas, and that elements are found by a WebDriver locator strategy (id, css, xpath, name, tag, class) and a value. A missing element comes back as an error result after its timeout, and the session keeps working. Browsing tests sign in, add and complete a task, and search the catalog. Page objects own every locator and tool call, and wait for text inside the browser with a promise that WebDriver awaits, never a sleep. Every test starts its own server and Chrome session and quits both, so the tests run in parallel with pytest-xdist. Each tool call is an Allure step with its arguments and result attached.",
+      "tags": [
+        "Python",
+        "MCP SDK + pytest-asyncio",
+        "@angiejones/mcp-selenium",
+        "MCP stdio → Chrome",
+        "pytest-xdist",
+        "allure-pytest"
+      ],
+      "targetCi": "github-actions",
+      "image": null,
+      "noImage": "None: runs on the GitHub runner, with the pinned server from npm",
+      "workflow": "showcase.yml"
+    },
+    {
+      "id": "appium-mcp",
+      "title": "Appium · MCP server",
+      "proves": "Appium's MCP server driving a real Android app on an emulator, tested like an API: sessions, locator strategies, gestures and error results.",
+      "description": "Tests start appium-mcp over stdio with the official Python MCP SDK, through the same client as the other MCP suites, and drive ApiDemos on an Android 15 emulator. The UiAutomator2 driver runs inside the server, so there is no separate Appium server. Each test selects the emulator, creates its own Appium session (capabilities travel as a JSON string) and deletes it at the end, and the tests take turns on the one emulator. Protocol tests check the handshake, the catalog and its locator strategies, that one session is open per test, that a missing element is an error result while the session keeps working, and that an unknown tool is refused at the JSON-RPC level, as the MCP spec suggests. App tests read the home list, scroll to Views and type into a field, and answer an alert dialog. Screen objects own every locator and tool call; because finding an element does not wait, they wait explicitly, like WebDriverWait. The suite pins @opentelemetry/api, which appium-mcp 2.1.1 imports but lists only as optional. Only the emulator is ever selected, and the iOS preparation tools are never called.",
+      "tags": [
+        "Python",
+        "MCP SDK + pytest-asyncio",
+        "appium-mcp",
+        "UiAutomator2 (embedded)",
+        "Android emulator · API 35",
+        "allure-pytest"
+      ],
+      "targetCi": "github-actions",
+      "image": null,
+      "noImage": "None: runs on the emulator host",
+      "workflow": "showcase.yml"
+    },
+    {
+      "id": "mobium-mcp",
+      "title": "Mobium · MCP server",
+      "proves": "Mobium's MCP server driving a real Android app on an emulator, tested like an API: map and @refs, waits, permissions and error results with a remedy.",
+      "description": "Tests start mobium mcp, from the pinned v0.1.0-rc1 release, over stdio with the official Python MCP SDK, through the same client as the other MCP suites, and drive ApiDemos on an Android 15 emulator. Each test opens its own Mobium session and ends it, which puts back anything the session changed; the tests take turns on the one emulator, and ApiDemos is installed once per run. Protocol tests check the handshake and the catalog, that app_set is idempotent and takes the state to reach, that a server started with --read-only refuses even to start a session and names the flag, that a missing element is an error result that says what to do next, and that a screenshot is a PNG. App tests map the home screen to @refs, tap rows below the fold (Mobium scrolls to them), fill and replace a field value, set and clear a checkbox, and answer an alert dialog. Screen objects own every locator and tool call, and wait with app_wait_for, never a sleep.",
+      "tags": [
+        "Python",
+        "MCP SDK + pytest-asyncio",
+        "mobium mcp",
+        "Android emulator · API 35",
+        "allure-pytest"
+      ],
+      "targetCi": "github-actions",
+      "image": null,
+      "noImage": "None: runs on the emulator host",
+      "workflow": "showcase.yml"
+    },
+    {
+      "id": "mobium-cli",
+      "title": "Mobium · CLI",
+      "proves": "Mobium's command line driving a real Android app, the commands a person or a coding agent types, run by test code with no model involved.",
+      "description": "Pytest tests run the mobium command line, from the pinned v0.1.0-rc1 release, with --json, against ApiDemos on an Android 15 emulator. Every test starts its own session with mobium session start, ends it with mobium session end, and checks that session status lists none open; the tests take turns on the one emulator, and ApiDemos is installed once per run. They map the home screen to @refs, tap rows below the fold, fill and replace a field value, set and unset a checkbox, answer an alert dialog, and write a screenshot. A missing element exits non-zero with the error code no_such_element. Screen objects own every locator and command, and wait with mobium wait, never a sleep. Every command is an Allure step with the command line and its JSON output attached.",
+      "tags": [
+        "Python",
+        "pytest",
+        "mobium CLI (--json)",
+        "Android emulator · API 35",
+        "allure-pytest"
+      ],
+      "targetCi": "github-actions",
+      "image": null,
+      "noImage": "None: runs on the emulator host",
+      "workflow": "showcase.yml"
     }
   ]
 }

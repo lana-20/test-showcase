@@ -2,7 +2,7 @@
 
 **Live site: https://lana-20.github.io/test-showcase** · [All reports](https://lana-20.github.io/test-showcase/reports/) · [Demo web app](https://lana-20.github.io/test-showcase/demo/)
 
-Nine small, real test suites. Each one has its own CI, runs from one script, and publishes an Allure report with history to GitHub Pages.
+Thirteen small, real test suites. Each one has its own CI, runs from one script, and publishes an Allure report with history to GitHub Pages.
 
 | # | Suite | Stack | Target | CI |
 |---|---|---|---|---|
@@ -15,6 +15,10 @@ Nine small, real test suites. Each one has its own CI, runs from one script, and
 | 7 | Mobium · C# (.NET) | C#, .NET 10, Mobium .NET client, NUnit, xUnit and MSTest, Allure | ApiDemos on an Android 15 emulator | GitHub Actions (all three runners in one job) |
 | 8 | Browser CLIs | TypeScript, `@playwright/test`, playwright-cli, vibium CLI, allure-playwright | Demo web app and its planted-bug variants (Chromium, Chrome for Testing) | GitHub Actions |
 | 9 | Playwright · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@playwright/mcp` over stdio, driving the demo app (Chromium) | GitHub Actions |
+| 10 | Selenium · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@angiejones/mcp-selenium` over stdio, driving the demo app (Chrome) | GitHub Actions |
+| 11 | Appium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `appium-mcp` over stdio, ApiDemos on an Android 15 emulator | GitHub Actions |
+| 12 | Mobium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `mobium mcp` over stdio, ApiDemos on an Android 15 emulator | GitHub Actions |
+| 13 | Mobium · CLI | Python, pytest, allure-pytest | `mobium --json` commands, ApiDemos on an Android 15 emulator | GitHub Actions |
 
 Until an external CI account is connected, that suite runs on GitHub Actions from the same script and image. The page says so ("Ran on: GitHub Actions · GitLab CI pipeline ready") and never shows a CI that did not produce the report. [SETUP.md](SETUP.md) covers connecting each account.
 
@@ -37,7 +41,7 @@ suites/<suite>/          the tests (page/screen objects, fixtures, Allure steps)
 demo-app/                Tidepool: a tiny web app the web suites test (public copy at /demo/ on the live site; /lab needs Basic auth, so it runs locally only)
 demo-app/variants.mjs    planted bugs and one UI change, served under random paths for the browser CLI suite only
 ci/run-<suite>.sh        the one entry point every CI calls
-suites/mcp-common/       the MCP client both MCP server suites use (Allure steps for every tool call)
+suites/mcp-common/       the MCP client every MCP server suite uses (Allure steps for every tool call)
 ci/lib/status.py         writes out/status/<suite>.json (counts, time, where it ran, run URL)
 docker/                  one image per container-friendly suite, published to GHCR
 Jenkinsfile              Appium Java pipeline (runs in ci/jenkins/Dockerfile)
@@ -104,6 +108,34 @@ ci/run-playwright-mcp.sh
 
 It uses the same MCP client as Vibium MCP (`suites/mcp-common/`). Playwright MCP finds elements by ref from
 `browser_snapshot`, so the page objects take a fresh snapshot and pick the element by role and accessible name.
+
+### Selenium MCP
+
+```sh
+(cd suites/selenium-mcp && npm ci)
+pip install -r suites/selenium-mcp/requirements.txt
+ci/run-selenium-mcp.sh                  # Selenium Manager finds Chrome and its driver
+```
+
+`@angiejones/mcp-selenium` is a community server; the Selenium project publishes none. Selenium and Appium have no
+command line that acts on a page or an app (Selenium Manager and `appium` set up browsers, drivers and servers), so
+their MCP servers are their only agent-facing surface here.
+
+### Appium MCP, Mobium MCP and Mobium CLI (Android)
+
+Each needs a booted Android emulator. Every command and server targets `ANDROID_SERIAL` (default `emulator-5554`),
+never another device. Run one suite at a time on an emulator: Appium's UiAutomator2 server is newer than the one the
+pinned Mobium installs, so after an Appium run, remove it (`adb uninstall io.appium.uiautomator2.server` and
+`io.appium.uiautomator2.server.test`) before a Mobium run. CI gives each suite its own emulator.
+
+```sh
+(cd suites/appium-mcp && npm ci)        # appium-mcp needs Node 24.22 or later (NODE_BIN can point at one)
+pip install -r suites/appium-mcp/requirements.txt -r suites/mobium-mcp/requirements.txt -r suites/mobium-cli/requirements.txt
+ci/run-appium-mcp.sh
+ci/android/install-mobium.sh            # the pinned Mobium release, checksum-verified
+ci/run-mobium-mcp.sh
+ci/run-mobium-cli.sh
+```
 
 ### Appium Java
 
@@ -214,12 +246,15 @@ npx allure-commandline@2.46.2 serve out/allure-results/playwright
 ## Good practice the suites show
 
 - Page or screen objects own every locator and action: roles, labels, test ids and resource ids. No brittle XPath, and
-  no raw locator in a test. Tests that check a tool's own contract (Vibium MCP's protocol tests) call the tool
+  no raw locator in a test. Tests that check a tool's own contract (the MCP suites' protocol tests) call the tool
   directly, because the tool is what they test.
-- No sleeps. Playwright uses web-first assertions. Vibium uses its own actionability waits plus `wait_for_function`. Appium uses explicit `WebDriverWait`s. Mobium uses `wait_for`. Selenium BiDi waits on the browser's own events (log, network, browsing context) and `WebDriverWait`. The demo app adds random delays on purpose.
+- No sleeps. Playwright uses web-first assertions. Vibium uses its own actionability waits plus `wait_for_function`. Appium uses explicit `WebDriverWait`s. Mobium uses `wait_for`. Selenium BiDi waits on the browser's own events (log, network, browsing context) and `WebDriverWait`. The demo app adds random delays on purpose. The MCP and CLI suites wait the way each tool offers: Mobium's `wait`, Playwright MCP's
+  `browser_wait_for`, a promise WebDriver awaits for Selenium MCP. `appium_find_element` does not wait, so Appium MCP's
+  screen objects ask again until a deadline, like WebDriverWait.
 - A clear session start and quit for every test. Web: a new browser context (Playwright, Vibium), a new WebDriver
-  session (Selenium BiDi), or a new MCP server (Vibium MCP). Android: a new Appium or Mobium session with ApiDemos
-  launched fresh; the app is installed once per run. The start and the quit are steps in each Allure test.
+  session (Selenium BiDi), a new CLI session, or a new MCP server and its browser (the MCP suites). Android: a new
+  Appium or Mobium session (through a client, an MCP server or the CLI) with ApiDemos launched fresh; the app is
+  installed once per run. The start and the quit are steps in each Allure test.
 - Allure steps on every action, plus a screenshot (and page source or screen map) on failure.
 - Pinned versions everywhere: npm and pip packages, Maven and Gradle artifacts, the Maven and Gradle Wrappers (Gradle's distribution checksum-verified), Docker base images (the Jenkins runner by digest), GitHub Actions, the emulator image, and the ApiDemos and Mobium downloads (both checksum-verified).
 - No retries, so a flaky test shows up as flaky.

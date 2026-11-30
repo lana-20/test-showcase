@@ -1,0 +1,48 @@
+"""Starts `mobium mcp` (the pinned Mobium release) for one test, through the
+shared MCP client (suites/mcp-common), and opens a Mobium session on the
+Android emulator. Only the emulator is targeted (ANDROID_SERIAL, default
+emulator-5554)."""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import os
+import pathlib
+from typing import AsyncIterator
+
+import allure
+
+from showcase_mcp import McpClient, mcp_session
+
+MOBIUM = os.environ.get("MOBIUM_BIN", "mobium")
+SERIAL = os.environ.get("ANDROID_SERIAL", "emulator-5554")
+APK = pathlib.Path(os.environ.get("APP_PATH", "apps/ApiDemos-debug.apk")).resolve()
+PACKAGE = "io.appium.android.apis"
+
+
+@contextlib.asynccontextmanager
+async def mobium_mcp(*flags: str, open_session: bool = True) -> AsyncIterator[McpClient]:
+    """One server and one Mobium session for one test; both end with the block.
+    `flags` go to `mobium mcp`, for example --read-only."""
+    async with mcp_session(MOBIUM, ["mcp", "--device", SERIAL, *flags], screenshot_tool="app_screenshot") as client:
+        if open_session:
+            with allure.step(f"Start the test's Mobium session on {SERIAL}"):
+                await client.ok("app_session", action="start")
+        try:
+            yield client
+        finally:
+            if open_session:
+                with allure.step("Quit the test's Mobium session"):
+                    await client.call("app_session", action="end")
+
+
+def install_apidemos() -> None:
+    """Install ApiDemos once per run, from a short MCP session of its own."""
+    assert APK.exists(), f"ApiDemos APK not found at {APK}; set APP_PATH"
+
+    async def install():
+        async with mobium_mcp() as mcp:
+            await mcp.ok("app_install", path=str(APK))
+
+    asyncio.run(install())
