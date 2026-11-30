@@ -144,10 +144,23 @@ class FeedScreen(Screen):
     STATE = rid("feedState")
 
     async def tap_row(self, n: int) -> None:
-        """A row below the fold, on a page not loaded yet: scroll until it is there."""
+        """A row below the fold, on a page not loaded yet. scroll_to_element
+        stops at the end of the rows loaded so far ("page source did not
+        change"), while the next page is still 2.5 s away, so it is asked
+        again until the row is there, like find()."""
+        row = rid(f"feedRow{n}")
         with allure.step(f"Scroll to row {n} and tap it"):
-            await self.scroll_to(rid(f"feedRow{n}"))
-            await self.tap(rid(f"feedRow{n}"))
+            deadline = time.monotonic() + WAIT_S
+            while True:
+                strategy, selector = row
+                scrolled = await self.mcp.call("appium_gesture", action="scroll_to_element", strategy=strategy,
+                                               selector=selector, direction="down")
+                if not scrolled.is_error:
+                    break
+                if time.monotonic() > deadline:
+                    raise AssertionError(f"row {n} not reached in {WAIT_S}s: {scrolled.text}")
+                await asyncio.sleep(POLL_S)
+            await self.tap(row)
 
     async def expect_tapped(self, n: int) -> None:
         await self.wait_text(self.STATE, f"tapped: Row {n}")
