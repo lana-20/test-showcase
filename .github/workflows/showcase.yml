@@ -179,6 +179,11 @@ jobs:
           npx playwright-cli install-browser chromium   # playwright-cli pins its own Playwright
           npx vibium install                            # Chrome for Testing
       - run: ci/run-browser-cli.sh
+        env:
+          # Chrome's own sandbox needs unprivileged user namespaces, which Ubuntu 24.04
+          # runners block; Chrome for Testing then exits at launch. The Vibium image
+          # (docker/vibium.Dockerfile) sets the same.
+          VIBIUM_CHROME_ARGS: --no-sandbox
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with: { name: results-browser-cli, path: out/, if-no-files-found: warn, retention-days: 14 }
