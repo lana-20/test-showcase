@@ -225,7 +225,7 @@ jobs:
         with: { node-version: "24" }
       - uses: actions/setup-python@v7.1.0
         with: { python-version: "3.12" }
-      - name: Install the suite and fetch ApiDemos
+      - name: Install the suite and fetch MobiumApp
         run: |
           (cd suites/appium-mcp && npm ci --no-audit --no-fund)   # appium-mcp needs Node 24.22+
           pip install -r suites/appium-mcp/requirements.txt
@@ -257,7 +257,7 @@ jobs:
         with: { node-version: "24" }
       - uses: actions/setup-python@v7.1.0
         with: { python-version: "3.12" }
-      - name: Install the suite and fetch ApiDemos
+      - name: Install the suite and fetch MobiumApp
         run: |
           ci/android/install-mobium.sh
           pip install -r suites/mobium-mcp/requirements.txt
@@ -289,7 +289,7 @@ jobs:
         with: { node-version: "24" }
       - uses: actions/setup-python@v7.1.0
         with: { python-version: "3.12" }
-      - name: Install the suite and fetch ApiDemos
+      - name: Install the suite and fetch MobiumApp
         run: |
           ci/android/install-mobium.sh
           pip install -r suites/mobium-cli/requirements.txt
@@ -398,7 +398,7 @@ jobs:
         run: |
           npm install -g appium@4.0.1
           appium driver install uiautomator2@10.4.0
-      - name: Download ApiDemos
+      - name: Download MobiumApp
         run: ci/android/fetch-apk.sh
       - name: Pull the Jenkins runner image
         run: docker pull "$REGISTRY/test-showcase-jenkins-runner:$TAG"
@@ -471,7 +471,7 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('suites/mobium-dotnet/Directory.Packages.props', 'suites/mobium-dotnet/**/*.csproj') }}
           restore-keys: nuget-${{ runner.os }}-
-      - name: Install Mobium (pinned release), fetch its .NET client and ApiDemos, build
+      - name: Install Mobium (pinned release), fetch its .NET client and MobiumApp, build
         run: |
           ci/android/install-mobium.sh
           ci/android/fetch-apk.sh
@@ -565,7 +565,7 @@ jobs:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
       - uses: google-github-actions/setup-gcloud@v3.0.1
         if: steps.cfg.outputs.on == 'true'
-      - name: Robo crawl of ApiDemos (one physical, one virtual device)
+      - name: Robo crawl of MobiumApp (one physical, one virtual device)
         if: steps.cfg.outputs.on == 'true'
         run: |
           gcloud config set project "$GCP_PROJECT"

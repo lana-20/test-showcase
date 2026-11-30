@@ -39,7 +39,7 @@ async def test_read_only_server_refuses_to_act():
     """--read-only lets an agent look but not act. Even starting a session is
     acting, so the refusal names the flag that set it."""
     async with mobium_mcp("--read-only", open_session=False) as mcp:
-        for name, args in (("app_session", {"action": "start"}), ("app_tap", {"target": 'text="Animation"'})):
+        for name, args in (("app_session", {"action": "start"}), ("app_tap", {"target": 'text="Login Demo"'})):
             refused = await mcp.call(name, **args)
             assert refused.is_error, f"{name} was allowed"
             assert "only reading" in refused.text and "--read-only" in refused.text, refused.text

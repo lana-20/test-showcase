@@ -22,6 +22,6 @@ trap 'sudo chown -R "$(id -u):$(id -g)" "$REPO/out" "$REPO/suites/appium-java" 2
 # from the host is mounted for them.
 docker run --rm --network host \
   -v "$REPO:/workspace" -v "$REPO:$REPO" \
-  -e APP_PATH="$REPO/apps/ApiDemos-debug.apk" \
+  -e APP_PATH="$REPO/apps/MobiumApp-android.apk" \
   -e HOST_CI_NAME="GitHub Actions" -e HOST_RUN_URL="${RUN_URL:-}" -e GIT_COMMIT="${GITHUB_SHA:-}" \
   "${JENKINS_IMAGE:?set JENKINS_IMAGE}"     # the launcher runs /workspace/Jenkinsfile

@@ -3,15 +3,18 @@ package showcase.appium.pages;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.android.AndroidDriver;
 import io.qameta.allure.Allure;
-import java.util.Map;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import showcase.appium.support.Config;
-import showcase.appium.support.DriverFactory;
 
-/** Shared helpers: explicit waits only, never sleeps. */
+/**
+ * Shared helpers: explicit waits only, never sleeps. MobiumApp's testIDs reach
+ * Android as bare resource-ids ("loginBtn"), which AppiumBy.id does not find
+ * (it looks for "package:id/loginBtn"), so elements are found with
+ * UiAutomator's resourceId().
+ */
 public abstract class Screen {
     protected final AndroidDriver driver;
     protected final WebDriverWait wait;
@@ -21,8 +24,8 @@ public abstract class Screen {
         this.wait = new WebDriverWait(driver, Config.explicitWait());
     }
 
-    protected static By id(String resourceId) {
-        return AppiumBy.id(DriverFactory.APP_PACKAGE + ":id/" + resourceId);
+    protected static By rid(String resourceId) {
+        return AppiumBy.androidUIAutomator("new UiSelector().resourceId(\"" + resourceId + "\")");
     }
 
     protected WebElement visible(By locator) {
@@ -33,22 +36,19 @@ public abstract class Screen {
         return wait.until(ExpectedConditions.elementToBeClickable(locator));
     }
 
-    /** Open an activity directly, the fast and deterministic way into a screen. */
-    protected void startActivity(String activity) {
-        Allure.step("Start activity " + activity, () ->
-                driver.executeScript("mobile: startActivity", Map.of(
-                        "intent", DriverFactory.APP_PACKAGE + "/" + activity,
-                        "wait", true,
-                        "stop", true)));
+    protected String textOf(By locator) {
+        return visible(locator).getText();
     }
 
-    /** Scroll a list until an item with this exact text is on screen, then tap it. */
-    protected void tapListItem(String text) {
-        Allure.step("Tap list item \"" + text + "\"", () -> {
-            By item = AppiumBy.androidUIAutomator(
-                    "new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView("
-                            + "new UiSelector().text(\"" + text + "\"))");
-            clickable(item).click();
-        });
+    /** Wait until the element's text contains {@code text}: an app reports its outcome a moment later. */
+    protected void waitForText(By locator, String text) {
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(locator, text));
+    }
+
+    /** Scroll the list {@code listId} until the element with this resource-id is on screen, then tap it. */
+    protected void scrollToAndTap(String listId, String resourceId, String what) {
+        Allure.step("Tap " + what, () -> clickable(AppiumBy.androidUIAutomator(
+                "new UiScrollable(new UiSelector().resourceId(\"" + listId + "\")).scrollIntoView("
+                        + "new UiSelector().resourceId(\"" + resourceId + "\"))")).click());
     }
 }

@@ -1,5 +1,5 @@
 # Mobium on CircleCI: an Android machine image boots an emulator, and the
-# Mobium Python client drives ApiDemos on it. The emulator needs KVM, which
+# Mobium Python client drives MobiumApp on it. The emulator needs KVM, which
 # CircleCI's Android machine images have (GitLab's hosted runners do not).
 # Runs on pushes to main and on a nightly scheduled pipeline (set it up in
 # Project Settings > Triggers; see SETUP.md).

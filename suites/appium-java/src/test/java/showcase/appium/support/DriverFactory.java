@@ -6,7 +6,7 @@ import java.net.URI;
 import java.time.Duration;
 
 public final class DriverFactory {
-    public static final String APP_PACKAGE = "io.appium.android.apis";
+    public static final String APP_PACKAGE = "dev.mobium.mobiumapp";
 
     private DriverFactory() {}
 
@@ -14,7 +14,7 @@ public final class DriverFactory {
         UiAutomator2Options options = new UiAutomator2Options()
                 .setApp(Config.appPath())
                 .setAppPackage(APP_PACKAGE)
-                .setAppActivity(".ApiDemos")
+                .setAppActivity(".MainActivity")
                 .setAutoGrantPermissions(true)
                 .setNewCommandTimeout(Duration.ofSeconds(120))
                 .setUiautomator2ServerInstallTimeout(Duration.ofSeconds(120))

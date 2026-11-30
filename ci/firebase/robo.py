@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Nightly Robo crawl of ApiDemos on Firebase Test Lab: one real physical
+"""Nightly Robo crawl of MobiumApp on Firebase Test Lab: one real physical
 device and one virtual device, turned into Allure results.
 
-    python3 ci/firebase/robo.py --apk apps/ApiDemos-debug.apk
+    python3 ci/firebase/robo.py --apk apps/MobiumApp-android.apk
 
 Needs an authenticated gcloud (see SETUP.md). Spark (no-cost) plan quota is
 5 physical and 10 virtual runs a day; this uses one of each per night.
@@ -26,7 +26,7 @@ import time
 import uuid
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-MIN_API = 26  # ApiDemos minSdkVersion
+MIN_API = 24  # MobiumApp minSdkVersion
 
 
 def gcloud(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -65,7 +65,7 @@ def allure_status(outcome: str) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--apk", default=str(REPO / "apps" / "ApiDemos-debug.apk"))
+    ap.add_argument("--apk", default=str(REPO / "apps" / "MobiumApp-android.apk"))
     ap.add_argument("--timeout", default="5m")
     args = ap.parse_args()
 
@@ -128,7 +128,7 @@ def main() -> int:
             "stage": "finished",
             "start": start,
             "stop": stop,
-            "labels": [{"name": "epic", "value": "ApiDemos on Android"},
+            "labels": [{"name": "epic", "value": "MobiumApp on Android"},
                        {"name": "feature", "value": "Firebase Test Lab Robo"},
                        {"name": "suite", "value": "Firebase Test Lab"},
                        {"name": "host", "value": m["id"]}],

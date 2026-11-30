@@ -10,7 +10,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 /**
  * A CI emulator sometimes raises "<app> isn't responding" (Close app / Wait)
  * over the app under test; on GitHub Actions it was the Pixel Launcher, over
- * ApiDemos. Appium has no dialog rules, so each session answers it once, as it
+ * MobiumApp. Appium has no dialog rules, so each session answers it once, as it
  * starts: if the dialog is up, press Wait and wait for it to go. No test is
  * retried, and a dialog that appears mid-test still fails that test.
  */

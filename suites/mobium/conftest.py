@@ -1,8 +1,8 @@
 """Fixtures. Every test is atomic: it starts its own Mobium session, finds
-ApiDemos freshly launched, and quits its session when it ends.
+MobiumApp freshly launched, and quits its session when it ends.
 
 The tests take turns, because one emulator runs one app in front: they are
-independent, but not run at the same time. ApiDemos is installed once per run,
+independent, but not run at the same time. MobiumApp is installed once per run,
 from a short session of its own."""
 
 from __future__ import annotations
@@ -16,9 +16,9 @@ import allure
 import pytest
 from mobium import start
 
-from screens.apidemos import PACKAGE, AlertDialogsScreen, ControlsScreen, HomeScreen
+from screens.mobiumapp import PACKAGE, DialogScreen, FeedScreen, FormScreen, HomeScreen, LoginScreen
 
-APK = pathlib.Path(os.environ.get("APP_PATH", "apps/ApiDemos-debug.apk")).resolve()
+APK = pathlib.Path(os.environ.get("APP_PATH", "apps/MobiumApp-android.apk")).resolve()
 
 
 def adb(*args: str) -> str:
@@ -52,7 +52,7 @@ class StepDevice:
 def _start_session():
     d = start(platform="android", device=os.environ.get("ANDROID_SERIAL"), call_timeout=300)
     # A CI emulator sometimes raises "<app> isn't responding" (Close app / Wait) over
-    # the app; the Pixel Launcher did over ApiDemos. This rule presses Wait wherever
+    # the app; the Pixel Launcher did on CI. This rule presses Wait wherever
     # an action or a wait meets that dialog, and carries on. No test is retried.
     # "responding" alone, because newer Android writes "isn’t" with a typographic
     # apostrophe. The .NET suite declares the same rule (DeviceSession.cs).
@@ -63,8 +63,8 @@ def _start_session():
 
 @pytest.fixture(scope="session")
 def installed_apk():
-    """Install ApiDemos once per run, then quit that session."""
-    assert APK.exists(), f"ApiDemos APK not found at {APK}; set APP_PATH"
+    """Install MobiumApp once per run, then quit that session."""
+    assert APK.exists(), f"MobiumApp APK not found at {APK}; set APP_PATH"
     with allure.step(f"Prepare the device: install {APK.name}"):
         d = _start_session()
         try:
@@ -100,21 +100,36 @@ def device(installed_apk, request):
 
 @pytest.fixture
 def home(device):
-    """ApiDemos, launched fresh for this test, on its home screen."""
-    with allure.step("Launch ApiDemos fresh"):
+    """MobiumApp, launched fresh for this test, on its home screen."""
+    with allure.step("Launch MobiumApp fresh"):
         device.terminate(PACKAGE)
         device.launch(PACKAGE)
-    return HomeScreen(device, adb).wait_shown()
+    return HomeScreen(device).wait_shown()
+
+
+def _open(home, key, screen):
+    home.open(key)
+    return screen(home.device).wait_shown()
 
 
 @pytest.fixture
-def controls(home):
-    return ControlsScreen(home.device, adb).open()
+def login(home):
+    return _open(home, "login", LoginScreen)
 
 
 @pytest.fixture
-def alerts(home):
-    return AlertDialogsScreen(home.device, adb).open()
+def form(home):
+    return _open(home, "form", FormScreen)
+
+
+@pytest.fixture
+def dialogs(home):
+    return _open(home, "dialogs", DialogScreen)
+
+
+@pytest.fixture
+def feed(home):
+    return _open(home, "feed", FeedScreen)
 
 
 @pytest.hookimpl(hookwrapper=True, tryfirst=True)
