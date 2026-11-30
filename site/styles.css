@@ -105,6 +105,29 @@ a:hover { text-decoration-thickness: 2px; }
   content: ""; position: absolute; inset: -40px -80px; z-index: -1;
   background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--hero-bg) 45%, transparent 100%);
 }
+/* Headshot in a ring that picks up the suit and tie colors, with a soft glow. */
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.portrait {
+  --ring-a: #5aa9e6; --ring-b: #8b6fd6; --ring-c: #d6337f;
+  position: relative; width: clamp(128px, 22vw, 168px); aspect-ratio: 1; max-width: 100%;
+  margin: 0 auto 22px; border-radius: 50%; padding: 4px;
+  background: conic-gradient(from var(--spin), var(--ring-a), var(--ring-b), var(--ring-c), var(--ring-b), var(--ring-a));
+  box-shadow: 0 0 22px color-mix(in srgb, var(--ring-b) 55%, transparent),
+              0 0 48px color-mix(in srgb, var(--ring-a) 35%, transparent);
+  animation: spin 14s linear infinite;
+}
+.portrait::before {
+  /* the outer halo, blurred from the same ring colors */
+  content: ""; position: absolute; inset: -6px; z-index: -1; border-radius: 50%;
+  background: inherit; filter: blur(16px); opacity: .55;
+}
+.portrait img {
+  display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+  border: 3px solid var(--hero-bg); background: #fff;
+}
+@keyframes spin { to { --spin: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .portrait { animation: none; } }
+
 .eyebrow { font: 600 .8rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; margin: 0 0 14px; }
 .hero h1 { font-size: var(--step-4); font-weight: 700; line-height: 1.05; margin: 0; letter-spacing: -.025em; }
 .role { font-size: var(--step-1); font-weight: 500; margin: 12px 0 0; }
