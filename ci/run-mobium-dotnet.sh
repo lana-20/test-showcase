@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The same Mobium scenarios in C#, under NUnit, xUnit and MSTest, driving
-# MobiumApp on a booted Android emulator. The three runners take turns on the
-# one device; their Allure results are merged into one report, labeled by runner.
+# MobiumApp on a booted Android emulator. On CI each runner is a shard: its own
+# job and emulator, at the same time. Run alone, the three take turns on the one
+# device. Either way their results are merged into one report, labeled by runner.
 SUITE=mobium-dotnet
 source "$(dirname "$0")/lib/common.sh"
 cd "$SUITE_DIR"
@@ -36,16 +37,27 @@ run_tests() {   # run_tests <Runner label> <project suffix>
   set -e
   [ $rc -eq 0 ] || code=$rc
 }
-run_tests NUnit NUnit
-run_tests xUnit Xunit
-run_tests MSTest MSTest
+# Sharded by runner on CI: each job runs one runner on its own emulator, named
+# by SHOWCASE_SHARD_LABEL, and the report job merges the three result sets.
+# Unsharded, the three take turns on the one device.
+declare -A PROJECT=([NUnit]=NUnit [xUnit]=Xunit [MSTest]=MSTest)
+RUNNERS=(NUnit xUnit MSTest)
+if [ -n "${SHOWCASE_SHARD_LABEL:-}" ]; then
+  [ -n "${PROJECT[$SHOWCASE_SHARD_LABEL]:-}" ] || { echo "unknown runner: $SHOWCASE_SHARD_LABEL" >&2; exit 2; }
+  RUNNERS=("$SHOWCASE_SHARD_LABEL")
+fi
+SPECS=()
+for runner in "${RUNNERS[@]}"; do
+  run_tests "$runner" "${PROJECT[$runner]}"
+  SPECS+=("$runner=$RAW/$runner")
+done
 
-log "Merge the three result sets into one report"
+log "Merge the result sets into one report"
 python3 merge_results.py --out "$RESULTS" --counts "$RAW/runners.json" \
   --environment "Runtime=.NET $(dotnet --version | cut -d. -f1-2)" \
   --environment "Runners=NUnit, xUnit, MSTest" \
   --environment "Mobium=${MOBIUM_VERSION:-v0.1.0-rc1}" \
-  NUnit="$RAW/NUnit" xUnit="$RAW/xUnit" MSTest="$RAW/MSTest"
+  "${SPECS[@]}"
 
 python3 "$REPO/ci/lib/status.py" --suite "$RESULTS_NAME" --results "$RESULTS" \
   --out "$STATUS_FILE" --exit-code "$code" || true

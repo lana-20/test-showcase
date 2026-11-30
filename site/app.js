@@ -102,7 +102,10 @@
     if (status || !suite.optional) {
       actions.append(el("a", { class: "report", href: `reports/${suite.id}/`, text: "Open Allure report" }));
     }
+    if (status?.merged_html) actions.append(el("a", { href: status.merged_html, text: "Merged HTML report" }));
     if (status?.ran_on?.url) actions.append(el("a", { href: status.ran_on.url, text: "CI run log" }));
+
+    if (suite.sharding) node.querySelector(".check").insertBefore(shardBox(suite, status), actions);
 
     const extraList = node.querySelector(".extra");
     (suite.extra || []).forEach((x, i) => {
@@ -117,6 +120,21 @@
       extraList.append(el("li", {}, row, x.about ? el("span", { class: "muted", text: x.about }) : null));
     });
     return node;
+  }
+
+  // How a sharded suite was split, and how each shard did.
+  function shardBox(suite, status) {
+    const box = el("div", { class: "shards" }, el("p", { class: "shards-note", text: suite.sharding }));
+    const shards = status?.shards || [];
+    if (shards.length) {
+      box.append(el("ul", { class: "shard-list", "aria-label": "Shards" }, ...shards.map((sh) => el("li", {
+        class: sh.outcome === "passed" ? "ok" : "bad",
+        title: sh.label ? `Shard ${sh.index} of ${sh.of}: ${sh.label}` : `Shard ${sh.index} of ${sh.of}`,
+      }, el("span", { class: "shard-name", text: sh.label ?? `${sh.index}/${sh.of}` }),
+      el("span", { text: `${sh.passed}/${sh.total}` }),
+      sh.duration_ms != null ? el("span", { class: "muted", text: duration(sh.duration_ms) }) : null))));
+    }
+    return box;
   }
 
   function scoreboard(all) {
