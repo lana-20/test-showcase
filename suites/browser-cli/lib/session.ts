@@ -7,9 +7,9 @@
 // own way: playwright-cli acts on refs from its accessibility snapshot, so an
 // element is found by role and accessible name; the vibium CLI takes a CSS
 // selector.
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, openSync, closeSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { expect } from "@playwright/test";
 import { attachment, step } from "allure-js-commons";
@@ -48,6 +48,12 @@ export abstract class BrowserSession {
   protected abstract startArgs(url: string): string[];
   protected abstract quitArgs(): string[][];
   abstract isRunning(): boolean;
+  /** Runs before the first command, e.g. to start a daemon that logs to `dir`. */
+  protected async prepare(): Promise<void> {}
+  /** Runs after the quit commands, e.g. to wait for that daemon to exit. */
+  protected async finish(): Promise<void> {}
+  /** A log the session wrote, attached to a failing test. */
+  log(): { name: string; text: string } | null { return null; }
 
   abstract goto(url: string): Promise<void>;
   abstract click(t: Target): Promise<void>;
@@ -59,6 +65,7 @@ export abstract class BrowserSession {
   async start(url: string): Promise<void> {
     mkdirSync(this.dir, { recursive: true });
     await step(`Start ${this.driver} session ${this.name} at ${url}`, async () => {
+      await this.prepare();
       execFileSync(join(BIN, this.driver), this.startArgs(url), { cwd: this.dir, timeout: 60_000 });
       expect(this.isRunning(), "session is running").toBe(true);
     });
@@ -69,6 +76,7 @@ export abstract class BrowserSession {
       for (const args of this.quitArgs()) {
         spawnSync(join(BIN, this.driver), args, { cwd: this.dir, timeout: 60_000 });
       }
+      await this.finish();
       expect(this.isRunning(), "nothing of the session is left running").toBe(false);
     });
   }
@@ -112,6 +120,32 @@ export class PlaywrightCliSession extends BrowserSession {
 
 export class VibiumSession extends BrowserSession {
   readonly driver = "vibium" as const;
+  private daemon?: ChildProcess;
+  private get logPath() { return join(this.dir, "vibium-daemon.log"); }
+
+  /** The session's daemon runs in the foreground with --verbose, logging to the test's own folder. */
+  protected async prepare() {
+    const fd = openSync(this.logPath, "a");
+    this.daemon = spawn(join(BIN, this.driver),
+      ["--headless", "--verbose", "--session", this.name, "daemon", "start", "--foreground"],
+      { cwd: this.dir, stdio: ["ignore", fd, fd] });
+    closeSync(fd);
+    await expect.poll(() => this.isRunning(), { message: "vibium daemon is up", timeout: 15_000 }).toBe(true);
+  }
+
+  protected async finish() {
+    const d = this.daemon;
+    if (d && d.exitCode === null && d.signalCode === null) {
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(() => { d.kill("SIGKILL"); resolve(); }, 10_000);
+        d.once("exit", () => { clearTimeout(timer); resolve(); });
+      });
+    }
+  }
+
+  log() {
+    return existsSync(this.logPath) ? { name: "vibium daemon log", text: readFileSync(this.logPath, "utf8") } : null;
+  }
 
   protected startArgs(url: string) { return ["--headless", "--session", this.name, "go", url]; }
   // `stop` ends the browser; the session's daemon would otherwise idle for 30 minutes.

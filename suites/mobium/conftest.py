@@ -80,6 +80,9 @@ def device(installed_apk, request):
                               attachment_type=allure.attachment_type.PNG)
                 allure.attach("\n".join(str(e) for e in d.map()), name="map on failure",
                               attachment_type=allure.attachment_type.TEXT)
+                # The raw hierarchy shows every window, including one Mobium may read as a dialog.
+                allure.attach(str(d.source()), name="raw hierarchy on failure",
+                              attachment_type=allure.attachment_type.XML)
             except Exception as exc:
                 allure.attach(repr(exc), name="screenshot unavailable", attachment_type=allure.attachment_type.TEXT)
     finally:

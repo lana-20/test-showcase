@@ -184,9 +184,15 @@ jobs:
           # runners block; Chrome for Testing then exits at launch. The Vibium image
           # (docker/vibium.Dockerfile) sets the same.
           VIBIUM_CHROME_ARGS: --no-sandbox
+      - name: On failure, keep the kernel log (a killed or crashed Chrome shows there)
+        if: failure()
+        run: sudo dmesg --ctime | tail -200 > suites/browser-cli/test-results/dmesg.txt || true
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with: { name: results-browser-cli, path: out/, if-no-files-found: warn, retention-days: 14 }
+      - uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with: { name: browser-cli-test-folders, path: suites/browser-cli/test-results/, if-no-files-found: ignore, retention-days: 14 }
 
   selenium-mcp:
     name: Selenium MCP · GitHub Actions

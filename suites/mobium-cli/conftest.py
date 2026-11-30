@@ -41,6 +41,9 @@ def mobium(installed_apk, request):
         if rep is not None and rep.failed:
             shot = request.node.path.parent / f".failure-{request.node.name}.png"
             try:
+                # The raw hierarchy shows every window, including one Mobium may read as a dialog.
+                allure.attach(cli.run("source").get("source", ""), name="raw hierarchy on failure",
+                              attachment_type=allure.attachment_type.XML)
                 cli.run("screenshot", "-o", str(shot))
                 allure.attach.file(str(shot), name="screenshot on failure", attachment_type=allure.attachment_type.PNG)
             except Exception as exc:

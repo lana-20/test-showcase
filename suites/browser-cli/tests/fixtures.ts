@@ -3,6 +3,7 @@
 // test's own, started on its variant of the app before the test and quit
 // after it, then checked that nothing of it is still running.
 import { test as base } from "@playwright/test";
+import { attachment } from "allure-js-commons";
 import { BrowserSession, sessionFor, type DriverId } from "../lib/session";
 import { variantUrl, type Variant } from "../lib/variants";
 
@@ -20,6 +21,8 @@ export const test = base.extend<Options & Fixtures>({
       await use(session);
     } finally {
       await session.quit();
+      const log = session.log();
+      if (log && testInfo.status !== testInfo.expectedStatus) await attachment(log.name, log.text, "text/plain");
     }
   },
 });
