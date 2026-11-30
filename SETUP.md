@@ -11,6 +11,7 @@ Everything here is free. Nothing in this guide needs a credit card, except where
 | Mobium | CircleCI | runs on GitHub Actions | CircleCI account, project followed | `CIRCLECI_TOKEN` | then `MOBIUM_CI=circleci` |
 | Playwright and Vibium on Kernel | Kernel cloud browsers | "ready, pending account" | Kernel account and API key | `KERNEL_API_KEY` | — |
 | Real-device Robo | Firebase Test Lab | "ready, pending account" | Firebase project (Spark plan) | `GCP_SA_KEY` (only if you skip keyless auth) | `GCP_PROJECT`, `GCP_WIF_PROVIDER`, `GCP_SERVICE_ACCOUNT` |
+| Playwright → agentic | GitHub Actions, nightly | "ready, pending a Claude Code token" | a Claude Code token from your Pro or Max subscription | `CLAUDE_CODE_OAUTH_TOKEN` | — |
 
 **Secrets: you set them yourself, in your own terminal.** `gh secret set NAME -R lana-20/test-showcase` asks for the
 value without echoing it. Never paste a token into a chat, an issue, a file or a commit. Variables are not secret:
@@ -214,7 +215,23 @@ The Spark plan (no card) allows 10 virtual-device and 5 physical-device runs a d
 
 ---
 
-## 6. When you're done, tell me
+## 6. Claude Code → the agentic Playwright suite
+
+The agents run on your Claude subscription. No API key is involved, and no per-token billing.
+
+1. On your own machine, run `claude setup-token`. It opens a browser to sign in and prints a long-lived token
+   for your subscription.
+2. Run `gh secret set CLAUDE_CODE_OAUTH_TOKEN -R lana-20/test-showcase` and paste the token at the prompt.
+
+What runs: nightly (and on a manual run), 17 short Claude Code sessions, two at a time, on Sonnet. Five more
+tests run the scripted suite with no agent. A local run takes about 2 minutes with four in parallel. The sessions
+count toward the subscription's usage limits like any other Claude Code use. To use less, set
+`AGENT_DRIVERS=playwright-cli` in the job, which skips the six vibium cases. `ANTHROPIC_API_KEY` is unset in the
+run script, so a stray key can't switch it to API billing.
+
+---
+
+## 7. When you're done, tell me
 
 Send a short note per service, with **no tokens**:
 
@@ -223,6 +240,7 @@ Send a short note per service, with **no tokens**:
 - "CircleCI done, read-only project token set (or: had to use a personal token)."
 - "Kernel key set."
 - "Firebase done, option A or B."
+- "Claude Code token set."
 
 I will run the workflow and check that each suite really ran on its own CI, then switch the variables and labels,
 and confirm the cards on the live page.

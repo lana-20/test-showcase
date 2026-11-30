@@ -10,6 +10,7 @@
 #   Mobium          CircleCI         when vars.MOBIUM_CI == 'circleci'
 #   Mobium .NET     GitHub Actions   (NUnit, xUnit and MSTest in turn on one emulator)
 #   Selenium BiDi   Selenium Grid on Kubernetes (kind), in this workflow
+#   Playwright agentic  GitHub Actions, nightly, once CLAUDE_CODE_OAUTH_TOKEN exists
 # Until then, the suite runs here, from the same script and image, and the
 # page says so.
 name: Showcase
@@ -403,6 +404,44 @@ jobs:
         if: always() && steps.cfg.outputs.on == 'true'
         with: { name: results-firebase-robo, path: out/, if-no-files-found: ignore, retention-days: 30 }
 
+  # ---------- Agents: Claude Code on the Claude subscription, no API key ----------
+  # Nightly or on demand only, to stay inside the subscription's usage limits.
+  # CLAUDE_CODE_OAUTH_TOKEN comes from `claude setup-token` (SETUP.md).
+  playwright-agentic:
+    name: Playwright · agentic (Claude Code)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Check for the Claude Code token
+        id: key
+        run: |
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then echo "on=true" >> "$GITHUB_OUTPUT"
+          else echo "CLAUDE_CODE_OAUTH_TOKEN is not set: the agentic suite is ready, pending account."; fi
+      - uses: actions/setup-node@v7.1.0
+        if: steps.key.outputs.on == 'true'
+        with: { node-version: "24" }
+      - name: Install Claude Code, both suites, and their browsers
+        if: steps.key.outputs.on == 'true'
+        run: |
+          npm install -g @anthropic-ai/claude-code@2.1.332
+          (cd suites/playwright && npm ci --no-audit --no-fund)
+          cd suites/playwright-agentic
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium   # the scripted suite and the test MCP server
+          npx playwright-cli install-browser chromium   # playwright-cli pins its own Playwright
+          npx vibium install                            # Chrome for Testing
+      - name: Run the agentic suite
+        if: steps.key.outputs.on == 'true'
+        env: { AGENT_WORKERS: "2" }
+        run: ci/run-playwright-agentic.sh
+      - uses: actions/upload-artifact@v7.0.2
+        if: always() && steps.key.outputs.on == 'true'
+        with: { name: results-playwright-agentic, path: out/, if-no-files-found: ignore, retention-days: 30 }
+
   # ---------- Mirror to GitLab (pull mirroring is a paid GitLab feature) ----------
   gitlab-mirror:
     name: Mirror main to GitLab
@@ -423,7 +462,7 @@ jobs:
   # ---------- Reports and Pages ----------
   report:
     name: Allure reports and site
-    needs: [playwright, vibium-python, vibium-mcp, kubernetes, selenium-bidi, appium-jenkins, mobium, mobium-dotnet, kernel, firebase-robo]
+    needs: [playwright, vibium-python, vibium-mcp, kubernetes, selenium-bidi, appium-jenkins, mobium, mobium-dotnet, kernel, firebase-robo, playwright-agentic]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -452,7 +491,7 @@ jobs:
       - name: Reuse the last nightly cloud results when they did not run now
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ci/carry_over.sh collected playwright-kernel vibium-python-kernel firebase-robo
+        run: ci/carry_over.sh collected playwright-kernel vibium-python-kernel firebase-robo playwright-agentic
       - uses: actions/setup-java@v6.3.0
         with: { distribution: temurin, java-version: "21" }
       - name: Install Allure 2 commandline

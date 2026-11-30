@@ -3,9 +3,12 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadVariants } from "./variants.mjs";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const port = Number(process.argv[2] ?? process.env.PORT ?? 8080);
+// Planted-bug variants for the agentic suite, only when asked for (variants.mjs).
+const variants = loadVariants(root, process.env.TIDEPOOL_VARIANTS);
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
 
 // One route behind HTTP Basic auth, for tests of browser-level authentication.
@@ -30,10 +33,12 @@ function lab(req, res) {
 createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
   if (path === LAB_PATH) { lab(req, res); return; }
-  const file = join(root, path === "/" ? "index.html" : path);
+  const variant = variants.match(path);
+  const rel = variant ? variant[1] : path;
+  const file = join(root, rel === "/" ? "index.html" : rel);
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   try {
-    const body = await readFile(file);
+    const body = (variant && variants.patchedFile(variant[0], file.slice(root.length))) ?? await readFile(file);
     res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
     res.end(body);
   } catch {

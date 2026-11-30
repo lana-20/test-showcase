@@ -171,6 +171,26 @@
       "targetCi": "github-actions",
       "image": null,
       "workflow": "showcase.yml"
+    },
+    {
+      "id": "playwright-agentic",
+      "title": "Playwright → agentic · Claude Code",
+      "proves": "An existing Playwright suite turned agentic: Claude Code tests, writes and heals Playwright tests, and every verdict is checked by something that does not trust the agent.",
+      "description": "Claude Code runs headless (claude -p) on the Claude subscription, not an API key. As a manual tester, it gets a plain-English test case and drives a real browser through a CLI: playwright-cli and the vibium CLI, each case on both. Every case runs blind twice, on the app as shipped and on a variant with a planted bug, under random paths, so a pass and a fail must both be earned. The harness also checks that the agent really opened, looked at and used the page, and touched only its own browser session. Playwright's own Test Agents (init-agents --loop claude) work on a private copy of the scripted suite. The generator turns each plain-English case into a spec, and the real runner must pass it on the app as shipped and fail it on the planted bug. The healer fixes a renamed button in the page object without touching an assertion. Faced with a real bug, it must not rewrite the expected text to match the bug. Control tests run the scripted suite on every variant first, to prove each planted bug breaks exactly the test it should. Tests are atomic and run in parallel, each with its own browser session, workspace and output folder. Runs nightly and on demand.",
+      "tags": [
+        "TypeScript",
+        "Claude Code (claude -p)",
+        "playwright-cli",
+        "vibium CLI",
+        "Playwright Test Agents",
+        "allure-playwright"
+      ],
+      "targetCi": "github-actions",
+      "image": null,
+      "workflow": "showcase.yml",
+      "optional": true,
+      "pending": "ready, pending a Claude Code token (nightly)",
+      "noImage": "None: runs on the GitHub runner, with Claude Code installed from npm"
     }
   ]
 }

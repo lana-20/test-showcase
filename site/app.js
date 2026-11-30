@@ -48,7 +48,7 @@
   // "ready" until a run there actually produced the report.
   function ranOn(status, suite, ci) {
     const target = ci[suite.targetCi]?.name ?? suite.targetCi;
-    if (!status) return { text: "No run yet", note: `${target} pipeline ready`, short: null };
+    if (!status) return { text: "No run yet", note: suite.pending ?? `${target} pipeline ready`, short: null };
     const actual = status.ran_on || { id: "unknown", name: "Unknown" };
     const onTarget = actual.id === suite.targetCi;
     return {
@@ -171,7 +171,8 @@
         where.note ? el("span", { class: "muted", text: ` · ${where.note}` }) : null);
       const imageNode = status?.image
         ? el("code", { text: status.image })
-        : suite.image ? el("code", { text: suite.image }) : el("span", { class: "muted", text: "None: runs on the emulator host" });
+        : suite.image ? el("code", { text: suite.image })
+          : el("span", { class: "muted", text: suite.noImage ?? "None: runs on the emulator host" });
       metaRows(card.querySelector(".meta"), [
         ["Ran on", ranOnNode],
         ["Last run", status ? document.createTextNode(when(status.finished_at)) : document.createTextNode("not yet")],
@@ -186,13 +187,21 @@
       const rerun = card.querySelector(".rerun");
       rerun.href = `${REPO}/actions/workflows/${suite.workflow}`;
       rerun.title = "Opens the workflow on GitHub. Only the repository owner can start a run.";
-      terminalRun(card, suite, status, reportUrl);
+      if (!status && suite.optional) {
+        // Waiting on an account: no report exists yet, so offer no link to one.
+        card.querySelector(".run").hidden = true;
+        reportLink.hidden = true;
+      } else {
+        terminalRun(card, suite, status, reportUrl);
+      }
       extraRuns(card, suite, extras[i]);
       list.append(card);
 
       const target = config.ci[suite.targetCi]?.name ?? suite.targetCi;
       const li = el("li", {}, el("b", { text: target }),
-        el("span", { text: where.onTarget ? `${suite.title}` : `${suite.title} (ready; runs on ${where.short ?? "GitHub Actions"} for now)` }));
+        el("span", { text: where.onTarget ? `${suite.title}`
+          : !status && suite.pending ? `${suite.title} (${suite.pending})`
+          : `${suite.title} (ready; runs on ${where.short ?? "GitHub Actions"} for now)` }));
       li.style.setProperty("--accent", `var(--a-${suite.id}, var(--link))`);
       ciList.append(li);
     });

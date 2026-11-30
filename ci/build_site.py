@@ -35,7 +35,7 @@ def report_ids(config: dict) -> list[tuple[str, str, bool]]:
     are left out entirely until they have produced a result."""
     ids = []
     for s in config["suites"]:
-        ids.append((s["id"], s["title"], False))
+        ids.append((s["id"], s["title"], bool(s.get("optional"))))
         for x in s.get("extra", []):
             ids.append((x["id"], x["label"], bool(x.get("optional"))))
     return ids
@@ -142,7 +142,7 @@ def main() -> int:
     summary = []
     parent_of = {x["id"]: s["id"] for s in config["suites"] for x in s.get("extra", [])}
     # A public copy of the demo app, for cloud browsers that cannot reach a CI runner.
-    shutil.copytree(REPO / "demo-app", args.out / "demo", ignore=shutil.ignore_patterns("serve.mjs"))
+    shutil.copytree(REPO / "demo-app", args.out / "demo", ignore=shutil.ignore_patterns("serve.mjs", "variants.mjs"))
 
     for rid, title, optional in report_ids(config):
         results = args.collected / "allure-results" / rid

@@ -2,7 +2,7 @@
 
 **Live site: https://lana-20.github.io/test-showcase** · [All reports](https://lana-20.github.io/test-showcase/reports/) · [Demo web app](https://lana-20.github.io/test-showcase/demo/)
 
-Seven small, real test suites. Each one has its own CI, runs from one script, and publishes an Allure report with history to GitHub Pages.
+Eight small, real test suites. Each one has its own CI, runs from one script, and publishes an Allure report with history to GitHub Pages.
 
 | # | Suite | Stack | Target | CI |
 |---|---|---|---|---|
@@ -13,6 +13,7 @@ Seven small, real test suites. Each one has its own CI, runs from one script, an
 | 5 | Mobium | Python, Mobium client, pytest, allure-pytest | ApiDemos on an Android 15 emulator | CircleCI |
 | 6 | Selenium WebDriver BiDi | Java 21, Selenium 4.54, JUnit 5, allure-junit5, Maven | Demo web app on Chrome, Firefox and Edge (WebDriver BiDi) | Selenium Grid on Kubernetes (kind), from GitHub Actions |
 | 7 | Mobium · C# (.NET) | C#, .NET 10, Mobium .NET client, NUnit, xUnit and MSTest, Allure | ApiDemos on an Android 15 emulator | GitHub Actions (all three runners in one job) |
+| 8 | Playwright → agentic | TypeScript, Claude Code (`claude -p`), playwright-cli, vibium CLI, Playwright Test Agents, allure-playwright | Demo web app and its planted-bug variants (Chromium, Chrome for Testing) | GitHub Actions, nightly, on the Claude subscription |
 
 Until an external CI account is connected, that suite runs on GitHub Actions from the same script and image. The page says so ("Ran on: GitHub Actions · GitLab CI pipeline ready") and never shows a CI that did not produce the report. [SETUP.md](SETUP.md) covers connecting each account.
 
@@ -33,6 +34,7 @@ device clouds are written up, but not applied for, in [docs/cloud-oss-programs.m
 ```
 suites/<suite>/          the tests (page/screen objects, fixtures, Allure steps)
 demo-app/                Tidepool: a tiny web app the web suites test (public copy at /demo/ on the live site; /lab needs Basic auth, so it runs locally only)
+demo-app/variants.mjs    planted bugs and one UI change, served under random paths for the agentic suite only
 ci/run-<suite>.sh        the one entry point every CI calls
 ci/lib/status.py         writes out/status/<suite>.json (counts, time, where it ran, run URL)
 docker/                  one image per container-friendly suite, published to GHCR
@@ -170,6 +172,29 @@ docker pull ghcr.io/lana-20/test-showcase-playwright:latest && docker tag ghcr.i
 ci/k8s-run.sh                           # results in /tmp/k8s-out
 ```
 
+### Playwright → agentic (Claude Code)
+
+Claude Code runs headless on your Claude subscription. Sign in once with `claude`, and the run script unsets
+`ANTHROPIC_API_KEY`, so it never bills an API key. No API key is needed.
+
+```sh
+(cd suites/playwright && npm ci && npx playwright install chromium)
+cd suites/playwright-agentic && npm ci && npx playwright-cli install-browser chromium && npx vibium install && cd ../..
+AGENT_WORKERS=4 ci/run-playwright-agentic.sh
+```
+
+What the 22 tests check, and how each verdict is checked without trusting the agent:
+
+| Tests | Agent | Oracle |
+|---|---|---|
+| Controls (5) | none | The scripted suite passes on the app as shipped and fails exactly the intended test on each planted variant. |
+| Tester (12) | Claude Code with `playwright-cli` or the `vibium` CLI, from a plain-English case in `goals/` | Blind runs: pass on the app as shipped, fail on the planted bug. The agent must have opened, looked at and used the page, inside its own session only. |
+| Generator (3) | Playwright's `playwright-test-generator` (`init-agents --loop claude`) | The real runner passes the generated spec on the app as shipped and fails it on the planted bug. |
+| Healer (2) | Playwright's `playwright-test-healer` | UI change: page object fixed, spec untouched, healed suite still catches a real bug. Real bug: the expected text survives; the test passes or is parked with `test.fixme`. |
+
+`AGENT_DRIVERS=playwright-cli` or `AGENT_DRIVERS=vibium` limits the tester to one CLI. `AGENT_MODEL` picks the model
+(default `sonnet`).
+
 ### View a report
 
 ```sh
@@ -184,6 +209,10 @@ npx allure-commandline@2.46.2 serve out/allure-results/playwright
 - Allure steps on every action, plus a screenshot (and page source or screen map) on failure.
 - Pinned versions everywhere: npm and pip packages, Maven and Gradle artifacts, the Maven and Gradle Wrappers (Gradle's distribution checksum-verified), Docker base images (the Jenkins runner by digest), GitHub Actions, the emulator image, and the ApiDemos and Mobium downloads (both checksum-verified).
 - No retries, so a flaky test shows up as flaky.
+- Atomic tests that run in parallel: each one has its own browser context or agent session, workspace and output folder,
+  and depends on no other test or order. The agentic suite also fails any agent command that reaches past its own
+  browser session.
+- An agent's answer is never the oracle. Planted bugs, the real test runner and file diffs decide.
 
 ## License
 
