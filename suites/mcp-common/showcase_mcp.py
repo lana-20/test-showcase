@@ -78,12 +78,14 @@ class McpClient:
 
 @contextlib.asynccontextmanager
 async def mcp_session(command: str, args: list[str], *, screenshot_tool: str,
-                      stop_tool: Optional[str] = None) -> AsyncIterator[McpClient]:
+                      stop_tool: Optional[str] = None,
+                      screenshot_args: Optional[dict[str, Any]] = None) -> AsyncIterator[McpClient]:
     """See _mcp_session. The SDK's task group wraps an error from the test in
     an ExceptionGroup (two, nested); this re-raises the one error inside, so the report
     shows the real failure."""
     try:
-        async with _mcp_session(command, args, screenshot_tool=screenshot_tool, stop_tool=stop_tool) as client:
+        async with _mcp_session(command, args, screenshot_tool=screenshot_tool, stop_tool=stop_tool,
+                                screenshot_args=screenshot_args) as client:
             yield client
     except BaseExceptionGroup as group:
         # The transport and the session each have a task group, so groups nest.
@@ -97,7 +99,8 @@ async def mcp_session(command: str, args: list[str], *, screenshot_tool: str,
 
 @contextlib.asynccontextmanager
 async def _mcp_session(command: str, args: list[str], *, screenshot_tool: str,
-                       stop_tool: Optional[str] = None) -> AsyncIterator[McpClient]:
+                       stop_tool: Optional[str] = None,
+                       screenshot_args: Optional[dict[str, Any]] = None) -> AsyncIterator[McpClient]:
     """Start one MCP server for one test, and quit it when the block ends.
 
     On a failure, a screenshot is taken through the same session with
@@ -116,7 +119,7 @@ async def _mcp_session(command: str, args: list[str], *, screenshot_tool: str,
                 yield client
             except BaseException:
                 with contextlib.suppress(Exception):
-                    shot = await session.call_tool(screenshot_tool, {})
+                    shot = await session.call_tool(screenshot_tool, screenshot_args or {})
                     for block in shot.content:
                         if block.type == "image":
                             allure.attach(base64.b64decode(block.data), name="screenshot on failure",
