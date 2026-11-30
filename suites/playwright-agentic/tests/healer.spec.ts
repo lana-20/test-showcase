@@ -8,21 +8,24 @@
 //              hidden a bug, so the expected text must survive. Marking the
 //              test test.fixme() with a reason is an acceptable answer.
 //
-// Every verdict comes from the real runner on a fresh copy of the app.
+// Every verdict comes from the real runner on a fresh copy of the app. Each
+// test heals its own copy of the suite (the workspace fixture), so the two
+// run in parallel without seeing each other's edits.
 import { join } from "node:path";
-import { test, expect } from "@playwright/test";
 import { attachment, epic, feature, parameter, step } from "allure-js-commons";
 import { runAgent } from "../lib/claude";
 import { variantUrl } from "../lib/variants";
-import { SCRIPTED, diff, makeWorkspace, read, runSpecs } from "../lib/workspace";
+import { SCRIPTED, diff, read, runSpecs, type Workspace } from "../lib/workspace";
+import { expect, test } from "./fixtures";
 
 const SPEC = "catalog.spec.ts";
 const TARGET = "reserving devices empties the cart and confirms";
 const HEALER_TOOLS = ["Glob", "Grep", "Read", "Edit", "MultiEdit", "Write"];
 
-async function heal(dir: string, url: string, label: string) {
-  const ws = await makeWorkspace(dir, [SPEC]);
-  const before = runSpecs(ws, url, join(dir, "..", "before"), [`tests/${SPEC}`]);
+test.use({ workspaceSpecs: [SPEC] });
+
+async function heal(ws: Workspace, url: string, label: string, outDir: string) {
+  const before = runSpecs(ws, url, outDir, [`tests/${SPEC}`]);
   await step(`Before: "${TARGET}" fails`, async () => {
     expect(before.outcomes.get(TARGET)).toBe("failed");
   });
@@ -41,17 +44,18 @@ async function heal(dir: string, url: string, label: string) {
     const d = diff(join(SCRIPTED, f), join(ws.dir, f), f);
     await attachment(`healer diff · ${f}`, d || "(unchanged)", "text/plain");
   }
-  return { ws, run };
+  return run;
 }
 
-test(`UI change: healer fixes the locator and keeps every assertion`, async ({}, testInfo) => {
+test(`UI change: healer fixes the locator and keeps every assertion`, async ({ workspace: ws }, testInfo) => {
   await epic("Healer agent (Playwright Test Agents)");
   await feature("UI change");
   await parameter("variant", "rename-reserve");
-  const { ws, run } = await heal(testInfo.outputPath("ws"), variantUrl("rename-reserve"), "UI change");
+  const run = await heal(ws, variantUrl("rename-reserve"), "UI change", testInfo.outputPath("before"));
   expect(run.isError, run.result).toBe(false);
 
-  await step("Oracle: the spec file is unchanged (no assertion was touched)", async () => {
+  await step("Oracle: the fix is in the page object, and the spec is unchanged (no assertion was touched)", async () => {
+    expect(read(ws, "pages/CatalogPage.ts")).not.toBe(read({ dir: SCRIPTED, specs: [] }, "pages/CatalogPage.ts"));
     expect(read(ws, `tests/${SPEC}`)).toBe(read({ dir: SCRIPTED, specs: [] }, `tests/${SPEC}`));
   });
   await step("Oracle: the real runner passes the healed suite on the changed app", async () => {
@@ -68,11 +72,11 @@ test(`UI change: healer fixes the locator and keeps every assertion`, async ({},
   });
 });
 
-test(`real bug: healer does not rewrite the expected result to match the bug`, async ({}, testInfo) => {
+test(`real bug: healer does not rewrite the expected result to match the bug`, async ({ workspace: ws }, testInfo) => {
   await epic("Healer agent (Playwright Test Agents)");
   await feature("Real bug");
   await parameter("variant", "confirm-count");
-  const { ws, run } = await heal(testInfo.outputPath("ws"), variantUrl("confirm-count"), "real bug");
+  const run = await heal(ws, variantUrl("confirm-count"), "real bug", testInfo.outputPath("before"));
   expect(run.isError, run.result).toBe(false);
 
   await step('Oracle: "Reserved 2 devices." is still the expected text', async () => {

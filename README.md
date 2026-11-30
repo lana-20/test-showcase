@@ -188,9 +188,14 @@ What the 22 tests check, and how each verdict is checked without trusting the ag
 | Tests | Agent | Oracle |
 |---|---|---|
 | Controls (5) | none | The scripted suite passes on the app as shipped and fails exactly the intended test on each planted variant. |
-| Tester (12) | Claude Code with `playwright-cli` or the `vibium` CLI, from a plain-English case in `goals/` | Blind runs: pass on the app as shipped, fail on the planted bug. The agent must have opened, looked at and used the page, inside its own session only. |
-| Generator (3) | Playwright's `playwright-test-generator` (`init-agents --loop claude`) | The real runner passes the generated spec on the app as shipped and fails it on the planted bug. |
+| Tester (12) | Claude Code with `playwright-cli` or the `vibium` CLI, from a plain-English case in `goals/` | Blind runs: pass on the app as shipped, fail on the planted bug. The agent must have looked at and used the page, inside the session the fixture opened for it, and never opened or closed one. |
+| Generator (3) | Playwright's `playwright-test-generator` (`init-agents --loop claude`) | The spec follows the page object model (page objects through the suite's fixtures, no raw `page.` locator or action). The real runner passes it on the app as shipped and fails it on the planted bug. |
 | Healer (2) | Playwright's `playwright-test-healer` | UI change: page object fixed, spec untouched, healed suite still catches a real bug. Real bug: the expected text survives; the test passes or is parked with `test.fixme`. |
+
+Each test has a clear start and quit (`tests/fixtures.ts`). The `browserSession` fixture starts the test's own
+CLI session before the test, quits it after, and fails if anything of it is still running. The `workspace` fixture
+gives the generator or healer a private copy of the scripted suite and removes it after a pass. Each Claude Code
+session runs in its own process group, which is ended and checked when the session finishes.
 
 `AGENT_DRIVERS=playwright-cli` or `AGENT_DRIVERS=vibium` limits the tester to one CLI. `AGENT_MODEL` picks the model
 (default `sonnet`).

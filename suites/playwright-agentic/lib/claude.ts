@@ -5,6 +5,7 @@
 // ANTHROPIC_API_KEY is removed from the child's environment, because the CLI
 // would bill it instead of the subscription.
 import { spawn } from "node:child_process";
+import { mkdirSync } from "node:fs";
 import { attachment, step } from "allure-js-commons";
 
 export type ToolCall = { name: string; input: unknown };
@@ -59,11 +60,16 @@ export async function runAgent(label: string, o: AgentOptions): Promise<AgentRun
     delete env.ANTHROPIC_API_KEY;
     delete env.CLAUDECODE; // a nested session would otherwise refuse to start
     delete env.VIBIUM_BIN_PATH; // use the pinned binary from node_modules, not a dev build
+    mkdirSync(o.cwd, { recursive: true });
     const events: any[] = [];
     let stderr = "";
     const started = Date.now();
-    const exitCode = await new Promise<number | null>((resolve, reject) => {
-      const child = spawn("claude", args, { cwd: o.cwd, env, stdio: ["ignore", "pipe", "pipe"] });
+    // Start: claude runs in its own process group, so quitting it also ends
+    // everything it started (the test MCP server and that server's browser).
+    let pgid = 0;
+    const exitCode = await step("Claude Code session: start and run to its result", async () => new Promise<number | null>((resolve, reject) => {
+      const child = spawn("claude", args, { cwd: o.cwd, env, stdio: ["ignore", "pipe", "pipe"], detached: true });
+      pgid = child.pid ?? 0;
       let buf = "";
       child.stdout.on("data", (d) => {
         buf += d;
@@ -75,10 +81,11 @@ export async function runAgent(label: string, o: AgentOptions): Promise<AgentRun
         }
       });
       child.stderr.on("data", (d) => (stderr += d));
-      const timer = setTimeout(() => child.kill("SIGTERM"), o.timeoutMs ?? 300_000);
+      const timer = setTimeout(() => killGroup(pgid, "SIGTERM"), o.timeoutMs ?? 300_000);
       child.on("error", reject);
       child.on("close", (code) => { clearTimeout(timer); resolve(code); });
-    });
+    }));
+    await quitGroup(pgid);
 
     const toolCalls: ToolCall[] = [];
     for (const e of events) {
@@ -111,6 +118,26 @@ export async function runAgent(label: string, o: AgentOptions): Promise<AgentRun
       throw new Error(`claude -p ended without a result (exit ${exitCode}). stderr: ${stderr.slice(-800)}`);
     }
     return run;
+  });
+}
+
+function killGroup(pgid: number, signal: NodeJS.Signals) {
+  try { process.kill(-pgid, signal); } catch { /* the group is already gone */ }
+}
+
+function groupAlive(pgid: number): boolean {
+  try { process.kill(-pgid, 0); return true; } catch { return false; }
+}
+
+/** Quit: end whatever the session left behind, then prove nothing of it is running. */
+async function quitGroup(pgid: number) {
+  await step("Quit Claude Code session (its MCP server and browsers too)", async () => {
+    if (!pgid) return;
+    killGroup(pgid, "SIGTERM");
+    for (let i = 0; i < 50 && groupAlive(pgid); i++) await new Promise((r) => setTimeout(r, 100));
+    killGroup(pgid, "SIGKILL");
+    await new Promise((r) => setTimeout(r, 100));
+    if (groupAlive(pgid)) throw new Error(`processes of Claude Code session (group ${pgid}) are still running`);
   });
 }
 
