@@ -3,15 +3,18 @@ using Mobium;
 namespace Showcase.Mobium;
 
 /// <summary>
-/// The device fixture helper: one Mobium session on the Android emulator for
-/// a whole test assembly, with ApiDemos installed once and launched fresh for
-/// every test. Each runner owns its lifetime in its own way (NUnit
-/// [OneTimeSetUp], an xUnit collection fixture, MSTest [AssemblyInitialize]);
-/// this class is what they all hold.
+/// One Mobium session on the Android emulator for one test. Every test is
+/// atomic: it starts its own session (<see cref="Start"/>), finds ApiDemos
+/// launched fresh, and quits the session when it ends (<see cref="Dispose"/>).
+/// Each runner does this in its own per-test hook (NUnit [SetUp] and
+/// [TearDown], the xUnit and MSTest Run wrappers). ApiDemos is installed once
+/// per run, by <see cref="InstallApp"/>, from a short session of its own.
 /// </summary>
 /// <remarks>
-/// Every device call goes through <see cref="Step{T}"/>, so it shows up as an
-/// Allure step named after the Mobium method, as in the Python suite.
+/// Tests take turns, because one emulator runs one app in front: they are
+/// independent, but not run at the same time. Every device call goes through
+/// <see cref="Step{T}"/>, so it shows up as an Allure step named after the
+/// Mobium method, as in the Python suite.
 /// </remarks>
 public sealed class DeviceSession : IDisposable
 {
@@ -27,13 +30,16 @@ public sealed class DeviceSession : IDisposable
         ApkPath = apkPath;
     }
 
-    /// <summary>Starts the session, installs ApiDemos and returns once both are done.</summary>
-    public static DeviceSession Open()
+    static string ApkFile()
     {
         var apk = Path.GetFullPath(Environment.GetEnvironmentVariable("APP_PATH") ?? "apps/ApiDemos-debug.apk");
         if (!File.Exists(apk))
             throw new FileNotFoundException($"ApiDemos APK not found at {apk}; set APP_PATH", apk);
+        return apk;
+    }
 
+    static Device Connect()
+    {
         var builder = Device.Builder()
             .Platform("android")
             // Well above the longest Until.Timeout used here; a call that runs
@@ -41,7 +47,6 @@ public sealed class DeviceSession : IDisposable
             .CallTimeout(TimeSpan.FromMinutes(5));
         var serial = Environment.GetEnvironmentVariable("ANDROID_SERIAL");
         if (!string.IsNullOrEmpty(serial)) builder.OnDevice(serial);
-
         var device = builder.Start();
         try
         {
@@ -53,15 +58,27 @@ public sealed class DeviceSession : IDisposable
             // typographic apostrophe.
             device.ClearDialogRules();
             device.AddDialogRule("responding", "Wait");
-            device.Install(apk);
         }
         catch
         {
             device.Quit();
             throw;
         }
-        return new DeviceSession(device, apk);
+        return device;
     }
+
+    /// <summary>Installs ApiDemos once per run, from a session that quits right after.</summary>
+    public static void InstallApp()
+    {
+        var apk = ApkFile();
+        var device = Connect();
+        try { device.Install(apk); }
+        finally { device.Quit(); }
+    }
+
+    /// <summary>Starts this test's own session.</summary>
+    public static DeviceSession Start() =>
+        Steps.Run("Start the test's Mobium session on Android", () => new DeviceSession(Connect(), ApkFile()));
 
     /// <summary>ApiDemos, stopped and launched again, on its home list.</summary>
     public HomeScreen LaunchFresh()
@@ -135,5 +152,6 @@ public sealed class DeviceSession : IDisposable
         }
     }
 
-    public void Dispose() => Device.Quit();
+    /// <summary>Quits this test's session.</summary>
+    public void Dispose() => Steps.Run("Quit the test's Mobium session", Device.Quit);
 }

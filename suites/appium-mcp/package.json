@@ -1,0 +1,9 @@
+{
+  "name": "showcase-appium-mcp",
+  "private": true,
+  "description": "The Appium MCP server, started by the Python MCP SDK tests in this folder",
+  "devDependencies": {
+    "@opentelemetry/api": "1.10.0",
+    "appium-mcp": "2.1.1"
+  }
+}

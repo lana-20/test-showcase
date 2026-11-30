@@ -1,0 +1,64 @@
+"""Fixtures. Every test starts its own Mobium session from the command line
+(`mobium session start`) and ends it (`mobium session end`), then checks that
+no session is left open. ApiDemos is installed once per run. The tests take
+turns, because one emulator runs one app in front."""
+
+from __future__ import annotations
+
+import os
+import pathlib
+
+import allure
+import pytest
+
+from mobium_cli import Mobium
+
+APK = pathlib.Path(os.environ.get("APP_PATH", "apps/ApiDemos-debug.apk")).resolve()
+
+
+@pytest.fixture(scope="session")
+def installed_apk():
+    assert APK.exists(), f"ApiDemos APK not found at {APK}; set APP_PATH"
+    cli = Mobium()
+    with allure.step(f"Prepare the device: install {APK.name}"):
+        cli.run("session", "start")
+        try:
+            cli.run("install", str(APK))
+        finally:
+            cli.run("session", "end")
+    return APK
+
+
+@pytest.fixture
+def mobium(installed_apk, request):
+    """This test's own Mobium session: started before the test, ended after it."""
+    cli = Mobium()
+    with allure.step("Start the test's Mobium session"):
+        cli.run("session", "start")
+    try:
+        yield cli
+        rep = getattr(request.node, "rep_call", None)
+        if rep is not None and rep.failed:
+            shot = request.node.path.parent / f".failure-{request.node.name}.png"
+            try:
+                # The raw hierarchy shows every window, including one Mobium may read as a dialog.
+                allure.attach(cli.run("source").get("source", ""), name="raw hierarchy on failure",
+                              attachment_type=allure.attachment_type.XML)
+                cli.run("screenshot", "-o", str(shot))
+                allure.attach.file(str(shot), name="screenshot on failure", attachment_type=allure.attachment_type.PNG)
+            except Exception as exc:
+                allure.attach(repr(exc), name="screenshot unavailable", attachment_type=allure.attachment_type.TEXT)
+            finally:
+                shot.unlink(missing_ok=True)
+    finally:
+        with allure.step("Quit the test's Mobium session"):
+            cli.run("session", "end")
+            status = cli.run("session", "status")
+            assert status.get("sessions") == [], f"a session is still open: {status}"
+
+
+@pytest.hookimpl(hookwrapper=True, tryfirst=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    rep = outcome.get_result()
+    setattr(item, "rep_" + rep.when, rep)

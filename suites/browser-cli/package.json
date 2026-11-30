@@ -1,0 +1,15 @@
+{
+  "name": "showcase-browser-cli",
+  "private": true,
+  "description": "playwright-cli and the vibium CLI driven by test code, no model, against the demo app and its planted bugs",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/cli": "0.1.25",
+    "@playwright/test": "1.65.1",
+    "allure-js-commons": "3.15.0",
+    "allure-playwright": "3.15.0",
+    "vibium": "26.11.16"
+  }
+}

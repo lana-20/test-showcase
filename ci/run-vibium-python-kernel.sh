@@ -15,7 +15,8 @@ unset VIBIUM_BIN_PATH
 PY="${PYTHON:-python3}"
 log "Running Vibium Python on Kernel session $KERNEL_SESSION_ID"
 set +e
-VIBIUM_CONNECT_URL="$KERNEL_BIDI_URL" timeout 600 "$PY" -m pytest --alluredir="$RESULTS" --clean-alluredir
+# One worker: every worker would connect to the same single Kernel browser.
+VIBIUM_CONNECT_URL="$KERNEL_BIDI_URL" timeout 600 "$PY" -m pytest -n 0 --alluredir="$RESULTS" --clean-alluredir
 code=$?
 set -e
 finish $code

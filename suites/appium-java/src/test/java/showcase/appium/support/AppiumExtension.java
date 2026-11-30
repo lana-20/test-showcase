@@ -4,42 +4,44 @@ import io.appium.java_client.android.AndroidDriver;
 import io.qameta.allure.Allure;
 import io.qameta.allure.AttachmentOptions;
 import java.io.ByteArrayInputStream;
-import java.util.Optional;
-import org.junit.jupiter.api.extension.AfterAllCallback;
-import org.junit.jupiter.api.extension.BeforeAllCallback;
+import org.junit.jupiter.api.extension.AfterEachCallback;
+import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
+import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolver;
-import org.junit.jupiter.api.extension.TestWatcher;
 import org.openqa.selenium.OutputType;
 
 /**
- * One Appium session per test class (session start is the slow part), with a
- * screenshot and the page source attached to Allure when a test fails.
- * Tests receive the driver as an {@code AndroidDriver} parameter.
+ * One Appium session per test, so every test is atomic: the session starts
+ * before the test and quits after it. A failing test gets a screenshot and the
+ * page source in Allure, taken before its session quits. Tests receive the
+ * driver as an {@code AndroidDriver} parameter.
  */
-public final class AppiumExtension implements BeforeAllCallback, AfterAllCallback, TestWatcher, ParameterResolver {
+public final class AppiumExtension
+        implements BeforeEachCallback, AfterTestExecutionCallback, AfterEachCallback, ParameterResolver {
     private static final ExtensionContext.Namespace NS = ExtensionContext.Namespace.create(AppiumExtension.class);
 
     public static AndroidDriver driver(ExtensionContext context) {
-        return context.getRoot().getStore(NS).get(context.getRequiredTestClass(), AndroidDriver.class);
+        return context.getStore(NS).get(AndroidDriver.class, AndroidDriver.class);
     }
 
     @Override
-    public void beforeAll(ExtensionContext context) {
-        AndroidDriver driver = Allure.step("Start an Appium UiAutomator2 session", DriverFactory::create);
-        context.getRoot().getStore(NS).put(context.getRequiredTestClass(), driver);
+    public void beforeEach(ExtensionContext context) {
+        Allure.step("Wait for the device to be online and booted", DeviceReadiness::waitUntilReady);
+        AndroidDriver driver = Allure.step("Start the test's Appium UiAutomator2 session", DriverFactory::create);
+        context.getStore(NS).put(AndroidDriver.class, driver);
     }
 
     @Override
-    public void afterAll(ExtensionContext context) {
-        AndroidDriver driver = context.getRoot().getStore(NS).remove(context.getRequiredTestClass(), AndroidDriver.class);
+    public void afterEach(ExtensionContext context) {
+        AndroidDriver driver = context.getStore(NS).remove(AndroidDriver.class, AndroidDriver.class);
         if (driver != null) {
-            driver.quit();
+            Allure.step("Quit the test's Appium session", driver::quit);
         }
     }
 
-    /** Lets tests and lifecycle methods take the class's driver as a parameter. */
+    /** Lets tests and lifecycle methods take this test's driver as a parameter. */
     @Override
     public boolean supportsParameter(ParameterContext parameter, ExtensionContext context) {
         return parameter.getParameter().getType() == AndroidDriver.class;
@@ -50,10 +52,11 @@ public final class AppiumExtension implements BeforeAllCallback, AfterAllCallbac
         return driver(context);
     }
 
+    /** Runs after the test body and before afterEach, while the session is still up. */
     @Override
-    public void testFailed(ExtensionContext context, Throwable cause) {
+    public void afterTestExecution(ExtensionContext context) {
         AndroidDriver driver = driver(context);
-        if (driver == null) {
+        if (driver == null || context.getExecutionException().isEmpty()) {
             return;
         }
         try {
@@ -66,7 +69,4 @@ public final class AppiumExtension implements BeforeAllCallback, AfterAllCallbac
             Allure.attachment("screenshot unavailable", e.toString());
         }
     }
-
-    @Override
-    public void testDisabled(ExtensionContext context, Optional<String> reason) {}
 }

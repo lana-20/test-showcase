@@ -6,10 +6,11 @@ namespace Showcase.Mobium.MSTest;
 [TestCategory("home")]
 public sealed class HomeTests : MobiumTest
 {
-    /// <summary>[ClassInitialize] runs once before this class's first test; here it checks the shared session is up.</summary>
+    /// <summary>[ClassInitialize] runs once before this class's first test; here it checks the app to install is there.</summary>
     [ClassInitialize]
-    public static void SessionIsUp(TestContext context) =>
-        Assert.IsNotNull(AssemblySetup.Session, "the device session did not start");
+    public static void ApkIsThere(TestContext context) =>
+        Assert.IsTrue(File.Exists(Environment.GetEnvironmentVariable("APP_PATH") ?? "apps/ApiDemos-debug.apk"),
+            "ApiDemos APK not found; set APP_PATH");
 
     [TestMethod, TestCategory("smoke")]
     public void Session_is_on_an_Android_emulator() => Run(() =>

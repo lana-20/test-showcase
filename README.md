@@ -2,17 +2,23 @@
 
 **Live site: https://lana-20.github.io/test-showcase** · [All reports](https://lana-20.github.io/test-showcase/reports/) · [Demo web app](https://lana-20.github.io/test-showcase/demo/)
 
-Seven small, real test suites. Each one has its own CI, runs from one script, and publishes an Allure report with history to GitHub Pages.
+Thirteen small, real test suites. Each one has its own CI, runs from one script, and publishes an Allure report with history to GitHub Pages.
 
 | # | Suite | Stack | Target | CI |
 |---|---|---|---|---|
 | 1 | Playwright | TypeScript, `@playwright/test`, allure-playwright | Demo web app (Chromium) | GitHub Actions, plus a Kubernetes Job on kind |
-| 2 | Vibium · Python client | Python, pytest, `vibium`, allure-pytest | Demo web app (Chrome over WebDriver BiDi) | GitLab CI |
+| 2 | Vibium · Python client | Python, pytest, pytest-xdist, `vibium`, allure-pytest | Demo web app (Chrome over WebDriver BiDi) | GitLab CI |
 | 3 | Appium · Java | Java 21, JUnit 6, Appium java-client, allure-jupiter, Gradle (Kotlin DSL) | ApiDemos on an Android 15 emulator | Jenkins (declarative Jenkinsfile in Jenkinsfile Runner) |
-| 4 | Vibium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `vibium mcp` over stdio, driving the demo app | Azure Pipelines |
+| 4 | Vibium · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `vibium mcp` over stdio, driving the demo app | Azure Pipelines |
 | 5 | Mobium | Python, Mobium client, pytest, allure-pytest | ApiDemos on an Android 15 emulator | CircleCI |
 | 6 | Selenium WebDriver BiDi | Java 21, Selenium 4.54, JUnit 5, allure-junit5, Maven | Demo web app on Chrome, Firefox and Edge (WebDriver BiDi) | Selenium Grid on Kubernetes (kind), from GitHub Actions |
 | 7 | Mobium · C# (.NET) | C#, .NET 10, Mobium .NET client, NUnit, xUnit and MSTest, Allure | ApiDemos on an Android 15 emulator | GitHub Actions (all three runners in one job) |
+| 8 | Browser CLIs | TypeScript, `@playwright/test`, playwright-cli, vibium CLI, allure-playwright | Demo web app and its planted-bug variants (Chromium, Chrome for Testing) | GitHub Actions |
+| 9 | Playwright · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@playwright/mcp` over stdio, driving the demo app (Chromium) | GitHub Actions |
+| 10 | Selenium · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@angiejones/mcp-selenium` over stdio, driving the demo app (Chrome) | GitHub Actions |
+| 11 | Appium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `appium-mcp` over stdio, ApiDemos on an Android 15 emulator | GitHub Actions |
+| 12 | Mobium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `mobium mcp` over stdio, ApiDemos on an Android 15 emulator | GitHub Actions |
+| 13 | Mobium · CLI | Python, pytest, allure-pytest | `mobium --json` commands, ApiDemos on an Android 15 emulator | GitHub Actions |
 
 Until an external CI account is connected, that suite runs on GitHub Actions from the same script and image. The page says so ("Ran on: GitHub Actions · GitLab CI pipeline ready") and never shows a CI that did not produce the report. [SETUP.md](SETUP.md) covers connecting each account.
 
@@ -33,7 +39,9 @@ device clouds are written up, but not applied for, in [docs/cloud-oss-programs.m
 ```
 suites/<suite>/          the tests (page/screen objects, fixtures, Allure steps)
 demo-app/                Tidepool: a tiny web app the web suites test (public copy at /demo/ on the live site; /lab needs Basic auth, so it runs locally only)
+demo-app/variants.mjs    planted bugs and one UI change, served under random paths for the browser CLI suite only
 ci/run-<suite>.sh        the one entry point every CI calls
+suites/mcp-common/       the MCP client every MCP server suite uses (Allure steps for every tool call)
 ci/lib/status.py         writes out/status/<suite>.json (counts, time, where it ran, run URL)
 docker/                  one image per container-friendly suite, published to GHCR
 Jenkinsfile              Appium Java pipeline (runs in ci/jenkins/Dockerfile)
@@ -89,6 +97,45 @@ ci/run-vibium-mcp.sh
 
 `HEADED=1` shows the browser. The scripts unset `VIBIUM_BIN_PATH` so the pinned binary from the wheel is
 used, not a local development build.
+
+### Playwright MCP
+
+```sh
+(cd suites/playwright-mcp && npm ci && npx playwright install chromium)
+pip install -r suites/playwright-mcp/requirements.txt
+ci/run-playwright-mcp.sh
+```
+
+It uses the same MCP client as Vibium MCP (`suites/mcp-common/`). Playwright MCP finds elements by ref from
+`browser_snapshot`, so the page objects take a fresh snapshot and pick the element by role and accessible name.
+
+### Selenium MCP
+
+```sh
+(cd suites/selenium-mcp && npm ci)
+pip install -r suites/selenium-mcp/requirements.txt
+ci/run-selenium-mcp.sh                  # Selenium Manager finds Chrome and its driver
+```
+
+`@angiejones/mcp-selenium` is a community server; the Selenium project publishes none. Selenium and Appium have no
+command line that acts on a page or an app (Selenium Manager and `appium` set up browsers, drivers and servers), so
+their MCP servers are their only agent-facing surface here.
+
+### Appium MCP, Mobium MCP and Mobium CLI (Android)
+
+Each needs a booted Android emulator. Every command and server targets `ANDROID_SERIAL` (default `emulator-5554`),
+never another device. Run one suite at a time on an emulator: Appium's UiAutomator2 server is newer than the one the
+pinned Mobium installs, so after an Appium run, remove it (`adb uninstall io.appium.uiautomator2.server` and
+`io.appium.uiautomator2.server.test`) before a Mobium run. CI gives each suite its own emulator.
+
+```sh
+(cd suites/appium-mcp && npm ci)        # appium-mcp needs Node 24.22 or later (NODE_BIN can point at one)
+pip install -r suites/appium-mcp/requirements.txt -r suites/mobium-mcp/requirements.txt -r suites/mobium-cli/requirements.txt
+ci/run-appium-mcp.sh
+ci/android/install-mobium.sh            # the pinned Mobium release, checksum-verified
+ci/run-mobium-mcp.sh
+ci/run-mobium-cli.sh
+```
 
 ### Appium Java
 
@@ -170,6 +217,26 @@ docker pull ghcr.io/lana-20/test-showcase-playwright:latest && docker tag ghcr.i
 ci/k8s-run.sh                           # results in /tmp/k8s-out
 ```
 
+### Browser CLIs (playwright-cli and vibium)
+
+Test code drives the demo app through the two CLIs, with no model involved. Both CLIs are pinned in
+`suites/browser-cli/package.json`.
+
+```sh
+(cd suites/playwright && npm ci && npx playwright install chromium)
+cd suites/browser-cli && npm ci && npx playwright-cli install-browser chromium && npx vibium install && cd ../..
+ci/run-browser-cli.sh
+```
+
+| Tests | What they show |
+|---|---|
+| CLI scenarios (12) | Three scenarios through playwright-cli and the vibium CLI. Each passes on the app as shipped and fails at exactly the check its planted bug breaks. |
+| Controls (5) | The scripted Playwright suite passes on the app as shipped and fails exactly the intended test on each planted variant. |
+
+The planted bugs and one UI change live in `demo-app/variants.mjs`, served under random paths. Each test has a clear
+start and quit (`tests/fixtures.ts`). The `browserSession` fixture starts the test's own CLI session before the test,
+quits it after, and fails if anything of it is still running.
+
 ### View a report
 
 ```sh
@@ -178,12 +245,23 @@ npx allure-commandline@2.46.2 serve out/allure-results/playwright
 
 ## Good practice the suites show
 
-- Page or screen objects own every locator: roles, labels, test ids and resource ids. No brittle XPath.
-- No sleeps. Playwright uses web-first assertions. Vibium uses its own actionability waits plus `wait_for_function`. Appium uses explicit `WebDriverWait`s. Mobium uses `wait_for`. Selenium BiDi waits on the browser's own events (log, network, browsing context) and `WebDriverWait`. The demo app adds random delays on purpose.
-- A fresh state for every test: a new browser context, a fresh app launch, or a direct activity start.
+- Page or screen objects own every locator and action: roles, labels, test ids and resource ids. No brittle XPath, and
+  no raw locator in a test. Tests that check a tool's own contract (the MCP suites' protocol tests) call the tool
+  directly, because the tool is what they test.
+- No sleeps. Playwright uses web-first assertions. Vibium uses its own actionability waits plus `wait_for_function`. Appium uses explicit `WebDriverWait`s. Mobium uses `wait_for`. Selenium BiDi waits on the browser's own events (log, network, browsing context) and `WebDriverWait`. The demo app adds random delays on purpose. The MCP and CLI suites wait the way each tool offers: Mobium's `wait`, Playwright MCP's
+  `browser_wait_for`, a promise WebDriver awaits for Selenium MCP. `appium_find_element` does not wait, so Appium MCP's
+  screen objects ask again until a deadline, like WebDriverWait.
+- A clear session start and quit for every test. Web: a new browser context (Playwright, Vibium), a new WebDriver
+  session (Selenium BiDi), a new CLI session, or a new MCP server and its browser (the MCP suites). Android: a new
+  Appium or Mobium session (through a client, an MCP server or the CLI) with ApiDemos launched fresh; the app is
+  installed once per run. The start and the quit are steps in each Allure test.
 - Allure steps on every action, plus a screenshot (and page source or screen map) on failure.
 - Pinned versions everywhere: npm and pip packages, Maven and Gradle artifacts, the Maven and Gradle Wrappers (Gradle's distribution checksum-verified), Docker base images (the Jenkins runner by digest), GitHub Actions, the emulator image, and the ApiDemos and Mobium downloads (both checksum-verified).
 - No retries, so a flaky test shows up as flaky.
+- Atomic tests: each owns its session, data, workspace and output folder, and depends on no other test or order.
+  The web suites run in parallel (Playwright workers, pytest-xdist, JUnit concurrent mode). The Android suites take
+  turns because one emulator runs one app in front.
+- Every check is shown to be able to fail: the browser CLI scenarios and the control tests run against planted bugs.
 
 ## License
 

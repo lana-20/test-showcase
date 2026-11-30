@@ -1,5 +1,9 @@
-"""One Mobium session on the Android emulator for the whole run; each test
-starts from a freshly launched ApiDemos."""
+"""Fixtures. Every test is atomic: it starts its own Mobium session, finds
+ApiDemos freshly launched, and quits its session when it ends.
+
+The tests take turns, because one emulator runs one app in front: they are
+independent, but not run at the same time. ApiDemos is installed once per run,
+from a short session of its own."""
 
 from __future__ import annotations
 
@@ -12,7 +16,8 @@ import allure
 import pytest
 from mobium import start
 
-PACKAGE = "io.appium.android.apis"
+from screens.apidemos import PACKAGE, AlertDialogsScreen, ControlsScreen, HomeScreen
+
 APK = pathlib.Path(os.environ.get("APP_PATH", "apps/ApiDemos-debug.apk")).resolve()
 
 
@@ -44,45 +49,64 @@ class StepDevice:
         return stepped
 
 
+def _start_session():
+    return start(platform="android", device=os.environ.get("ANDROID_SERIAL"), call_timeout=300)
+
+
 @pytest.fixture(scope="session")
-def device():
+def installed_apk():
+    """Install ApiDemos once per run, then quit that session."""
     assert APK.exists(), f"ApiDemos APK not found at {APK}; set APP_PATH"
-    with allure.step("Start a Mobium session on Android"):
-        d = start(platform="android", device=os.environ.get("ANDROID_SERIAL"), call_timeout=300)
-    try:
-        with allure.step(f"Install {APK.name}"):
-            d.install(str(APK))
-        yield StepDevice(d)
-    finally:
-        d.quit()
-
-
-@pytest.fixture
-def app(device, request):
-    """ApiDemos, launched fresh for each test."""
-    device.terminate(PACKAGE)
-    device.launch(PACKAGE)
-    device.wait_for('text="Animation"')
-    yield device
-    rep = getattr(request.node, "rep_call", None)
-    if rep is not None and rep.failed:
+    with allure.step(f"Prepare the device: install {APK.name}"):
+        d = _start_session()
         try:
-            allure.attach(device._device.screenshot(), name="screenshot on failure",
-                          attachment_type=allure.attachment_type.PNG)
-            allure.attach("\n".join(str(e) for e in device._device.map()), name="map on failure",
-                          attachment_type=allure.attachment_type.TEXT)
-        except Exception as exc:
-            allure.attach(repr(exc), name="screenshot unavailable", attachment_type=allure.attachment_type.TEXT)
+            d.install(str(APK))
+        finally:
+            d.quit()
+    return APK
 
 
 @pytest.fixture
-def open_activity(app):
-    def _open(activity: str, ready: str):
-        with allure.step(f"Open {activity}"):
-            adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/{activity}")
-            app.wait_for(ready)
-        return app
-    return _open
+def device(installed_apk, request):
+    """This test's own Mobium session: started before the test, quit after it."""
+    with allure.step("Start the test's Mobium session on Android"):
+        d = _start_session()
+    try:
+        yield StepDevice(d)
+        rep = getattr(request.node, "rep_call", None)
+        if rep is not None and rep.failed:
+            try:
+                allure.attach(d.screenshot(), name="screenshot on failure",
+                              attachment_type=allure.attachment_type.PNG)
+                allure.attach("\n".join(str(e) for e in d.map()), name="map on failure",
+                              attachment_type=allure.attachment_type.TEXT)
+                # The raw hierarchy shows every window, including one Mobium may read as a dialog.
+                allure.attach(str(d.source()), name="raw hierarchy on failure",
+                              attachment_type=allure.attachment_type.XML)
+            except Exception as exc:
+                allure.attach(repr(exc), name="screenshot unavailable", attachment_type=allure.attachment_type.TEXT)
+    finally:
+        with allure.step("Quit the test's Mobium session"):
+            d.quit()
+
+
+@pytest.fixture
+def home(device):
+    """ApiDemos, launched fresh for this test, on its home screen."""
+    with allure.step("Launch ApiDemos fresh"):
+        device.terminate(PACKAGE)
+        device.launch(PACKAGE)
+    return HomeScreen(device, adb).wait_shown()
+
+
+@pytest.fixture
+def controls(home):
+    return ControlsScreen(home.device, adb).open()
+
+
+@pytest.fixture
+def alerts(home):
+    return AlertDialogsScreen(home.device, adb).open()
 
 
 @pytest.hookimpl(hookwrapper=True, tryfirst=True)

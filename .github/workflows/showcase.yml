@@ -10,6 +10,10 @@
 #   Mobium          CircleCI         when vars.MOBIUM_CI == 'circleci'
 #   Mobium .NET     GitHub Actions   (NUnit, xUnit and MSTest in turn on one emulator)
 #   Selenium BiDi   Selenium Grid on Kubernetes (kind), in this workflow
+#   Browser CLIs    GitHub Actions (playwright-cli and the vibium CLI)
+#   Playwright MCP  GitHub Actions
+#   Selenium MCP    GitHub Actions
+#   Appium MCP, Mobium MCP, Mobium CLI   GitHub Actions, each on its own emulator
 # Until then, the suite runs here, from the same script and image, and the
 # page says so.
 name: Showcase
@@ -136,6 +140,174 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with: { name: results-vibium-mcp, path: out/, if-no-files-found: warn, retention-days: 14 }
+
+  playwright-mcp:
+    name: Playwright MCP · GitHub Actions
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with: { node-version: "24" }
+      - uses: actions/setup-python@v7.1.0
+        with: { python-version: "3.12" }
+      - name: Install the pinned server, its Chromium, and the Python MCP SDK
+        run: |
+          cd suites/playwright-mcp
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium   # the Playwright that @playwright/mcp pins
+          pip install -r requirements.txt
+      - run: ci/run-playwright-mcp.sh
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with: { name: results-playwright-mcp, path: out/, if-no-files-found: warn, retention-days: 14 }
+
+  browser-cli:
+    name: Browser CLIs (playwright-cli, vibium) · GitHub Actions
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with: { node-version: "24" }
+      - name: Install both suites and their browsers
+        run: |
+          (cd suites/playwright && npm ci --no-audit --no-fund)
+          cd suites/browser-cli
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium   # the scripted suite in the control tests
+          npx playwright-cli install-browser chromium   # playwright-cli pins its own Playwright
+          npx vibium install                            # Chrome for Testing
+      - run: ci/run-browser-cli.sh
+        env:
+          # Chrome's own sandbox needs unprivileged user namespaces, which Ubuntu 24.04
+          # runners block; Chrome for Testing then exits at launch. The Vibium image
+          # (docker/vibium.Dockerfile) sets the same.
+          VIBIUM_CHROME_ARGS: --no-sandbox
+      - name: On failure, keep the kernel log (a killed or crashed Chrome shows there)
+        if: failure()
+        run: sudo dmesg --ctime | tail -200 > suites/browser-cli/test-results/dmesg.txt || true
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with: { name: results-browser-cli, path: out/, if-no-files-found: warn, retention-days: 14 }
+      - uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with: { name: browser-cli-test-folders, path: suites/browser-cli/test-results/, if-no-files-found: ignore, retention-days: 14 }
+
+  selenium-mcp:
+    name: Selenium MCP · GitHub Actions
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with: { node-version: "24" }
+      - uses: actions/setup-python@v7.1.0
+        with: { python-version: "3.12" }
+      - name: Install the pinned server and the Python MCP SDK
+        run: |
+          (cd suites/selenium-mcp && npm ci --no-audit --no-fund)
+          pip install -r suites/selenium-mcp/requirements.txt
+      - run: ci/run-selenium-mcp.sh   # Selenium Manager finds the runner's Chrome and its driver
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with: { name: results-selenium-mcp, path: out/, if-no-files-found: warn, retention-days: 14 }
+
+  appium-mcp:
+    name: Appium MCP · Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Enable KVM
+        run: ci/android/enable-kvm.sh
+      - uses: actions/setup-node@v7.1.0
+        with: { node-version: "24" }
+      - uses: actions/setup-python@v7.1.0
+        with: { python-version: "3.12" }
+      - name: Install the suite and fetch ApiDemos
+        run: |
+          (cd suites/appium-mcp && npm ci --no-audit --no-fund)   # appium-mcp needs Node 24.22+
+          pip install -r suites/appium-mcp/requirements.txt
+          ci/android/fetch-apk.sh
+      - name: Boot the emulator and run the suite
+        uses: ReactiveCircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash ci/run-appium-mcp.sh
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with: { name: results-appium-mcp, path: out/, if-no-files-found: warn, retention-days: 14 }
+
+  mobium-mcp:
+    name: Mobium MCP · Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Enable KVM
+        run: ci/android/enable-kvm.sh
+      - uses: actions/setup-node@v7.1.0
+        with: { node-version: "24" }
+      - uses: actions/setup-python@v7.1.0
+        with: { python-version: "3.12" }
+      - name: Install the suite and fetch ApiDemos
+        run: |
+          ci/android/install-mobium.sh
+          pip install -r suites/mobium-mcp/requirements.txt
+          ci/android/fetch-apk.sh
+      - name: Boot the emulator and run the suite
+        uses: ReactiveCircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash ci/run-mobium-mcp.sh
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with: { name: results-mobium-mcp, path: out/, if-no-files-found: warn, retention-days: 14 }
+
+  mobium-cli:
+    name: Mobium CLI · Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Enable KVM
+        run: ci/android/enable-kvm.sh
+      - uses: actions/setup-node@v7.1.0
+        with: { node-version: "24" }
+      - uses: actions/setup-python@v7.1.0
+        with: { python-version: "3.12" }
+      - name: Install the suite and fetch ApiDemos
+        run: |
+          ci/android/install-mobium.sh
+          pip install -r suites/mobium-cli/requirements.txt
+          ci/android/fetch-apk.sh
+      - name: Boot the emulator and run the suite
+        uses: ReactiveCircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash ci/run-mobium-cli.sh
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with: { name: results-mobium-cli, path: out/, if-no-files-found: warn, retention-days: 14 }
 
   # ---------- Kubernetes: the Playwright image as a Job on kind ----------
   kubernetes:
@@ -423,7 +595,7 @@ jobs:
   # ---------- Reports and Pages ----------
   report:
     name: Allure reports and site
-    needs: [playwright, vibium-python, vibium-mcp, kubernetes, selenium-bidi, appium-jenkins, mobium, mobium-dotnet, kernel, firebase-robo]
+    needs: [playwright, vibium-python, vibium-mcp, kubernetes, selenium-bidi, appium-jenkins, mobium, mobium-dotnet, kernel, firebase-robo, browser-cli, playwright-mcp, selenium-mcp, appium-mcp, mobium-mcp, mobium-cli]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 20

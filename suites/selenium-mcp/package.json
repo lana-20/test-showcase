@@ -1,0 +1,8 @@
+{
+  "name": "showcase-selenium-mcp",
+  "private": true,
+  "description": "The Selenium MCP server, started by the Python MCP SDK tests in this folder",
+  "devDependencies": {
+    "@angiejones/mcp-selenium": "0.2.3"
+  }
+}

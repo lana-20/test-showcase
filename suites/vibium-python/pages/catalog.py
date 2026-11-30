@@ -29,3 +29,7 @@ class CatalogPage(BasePage):
     def add_to_cart(self, name: str) -> None:
         with allure.step(f"Add {name} to the cart"):
             self.page.find(label=f"Add {name} to cart").click()
+
+    def reserve(self) -> None:
+        with allure.step("Reserve the devices in the cart"):
+            self.page.find(role="button", text="Reserve devices").click()

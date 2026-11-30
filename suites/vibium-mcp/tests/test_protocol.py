@@ -1,4 +1,6 @@
-"""The MCP contract itself: handshake, tool catalog and schemas."""
+"""The MCP contract itself: handshake, tool catalog and schemas. These tests
+call tools directly, because the tools are what they test. Each one starts
+and quits its own server with `async with vibium_mcp()`."""
 
 import allure
 

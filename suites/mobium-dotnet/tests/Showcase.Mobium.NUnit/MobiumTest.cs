@@ -5,19 +5,31 @@ using NUnit.Framework.Interfaces;
 namespace Showcase.Mobium.NUnit;
 
 /// <summary>
-/// Base fixture. NUnit tells [TearDown] how the test ended
-/// (TestContext.CurrentContext.Result), so failure evidence is attached there.
+/// Base fixture. [SetUp] starts this test's own Mobium session and [TearDown]
+/// quits it. NUnit tells [TearDown] how the test ended
+/// (TestContext.CurrentContext.Result), so failure evidence is attached there,
+/// before the session quits.
 /// </summary>
 [AllureNUnit]
-[NonParallelizable] // one emulator, one session: tests must take turns
+[NonParallelizable] // one emulator runs one app in front: tests take turns
 public abstract class MobiumTest
 {
-    protected static DeviceSession Device => DeviceSetup.Session;
+    protected DeviceSession Device { get; private set; } = null!;
+
+    [SetUp]
+    public void StartSession() => Device = DeviceSession.Start();
 
     [TearDown]
-    public void AttachEvidenceOnFailure()
+    public void QuitSession()
     {
-        if (TestContext.CurrentContext.Result.Outcome.Status == TestStatus.Failed)
-            Device.AttachFailureEvidence();
+        try
+        {
+            if (TestContext.CurrentContext.Result.Outcome.Status == TestStatus.Failed)
+                Device.AttachFailureEvidence();
+        }
+        finally
+        {
+            Device?.Dispose();
+        }
     }
 }
