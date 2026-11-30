@@ -50,7 +50,15 @@ class StepDevice:
 
 
 def _start_session():
-    return start(platform="android", device=os.environ.get("ANDROID_SERIAL"), call_timeout=300)
+    d = start(platform="android", device=os.environ.get("ANDROID_SERIAL"), call_timeout=300)
+    # A CI emulator sometimes raises "<app> isn't responding" (Close app / Wait) over
+    # the app; the Pixel Launcher did over ApiDemos. This rule presses Wait wherever
+    # an action or a wait meets that dialog, and carries on. No test is retried.
+    # "responding" alone, because newer Android writes "isn’t" with a typographic
+    # apostrophe. The .NET suite declares the same rule (DeviceSession.cs).
+    d.clear_dialog_rules()
+    d.add_dialog_rule("responding", "Wait")
+    return d
 
 
 @pytest.fixture(scope="session")

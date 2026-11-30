@@ -29,6 +29,13 @@ async def mobium_mcp(*flags: str, open_session: bool = True) -> AsyncIterator[Mc
         if open_session:
             with allure.step(f"Start the test's Mobium session on {SERIAL}"):
                 await client.ok("app_session", action="start")
+                # A CI emulator sometimes raises "<app> isn't responding" (Close app / Wait) over
+                # the app; the Pixel Launcher did over ApiDemos. This rule presses Wait wherever
+                # an action or a wait meets that dialog, and carries on. No test is retried.
+                # "responding" alone, because newer Android writes "isn’t" with a typographic
+                # apostrophe. The .NET suite declares the same rule (DeviceSession.cs).
+                await client.ok("app_dialogs", clear=True)
+                await client.ok("app_dialogs", when="responding", press="Wait")
         try:
             yield client
         finally:
