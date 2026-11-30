@@ -11,6 +11,7 @@
 #   Mobium .NET     GitHub Actions   (NUnit, xUnit and MSTest in turn on one emulator)
 #   Selenium BiDi   Selenium Grid on Kubernetes (kind), in this workflow
 #   Playwright agentic  GitHub Actions, nightly, once CLAUDE_CODE_OAUTH_TOKEN exists
+#   Playwright MCP  GitHub Actions
 # Until then, the suite runs here, from the same script and image, and the
 # page says so.
 name: Showcase
@@ -137,6 +138,27 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with: { name: results-vibium-mcp, path: out/, if-no-files-found: warn, retention-days: 14 }
+
+  playwright-mcp:
+    name: Playwright MCP · GitHub Actions
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with: { node-version: "24" }
+      - uses: actions/setup-python@v7.1.0
+        with: { python-version: "3.12" }
+      - name: Install the pinned server, its Chromium, and the Python MCP SDK
+        run: |
+          cd suites/playwright-mcp
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium   # the Playwright that @playwright/mcp pins
+          pip install -r requirements.txt
+      - run: ci/run-playwright-mcp.sh
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with: { name: results-playwright-mcp, path: out/, if-no-files-found: warn, retention-days: 14 }
 
   # ---------- Kubernetes: the Playwright image as a Job on kind ----------
   kubernetes:
@@ -462,7 +484,7 @@ jobs:
   # ---------- Reports and Pages ----------
   report:
     name: Allure reports and site
-    needs: [playwright, vibium-python, vibium-mcp, kubernetes, selenium-bidi, appium-jenkins, mobium, mobium-dotnet, kernel, firebase-robo, playwright-agentic]
+    needs: [playwright, vibium-python, vibium-mcp, kubernetes, selenium-bidi, appium-jenkins, mobium, mobium-dotnet, kernel, firebase-robo, playwright-agentic, playwright-mcp]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 20

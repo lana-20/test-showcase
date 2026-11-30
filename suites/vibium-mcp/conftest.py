@@ -6,9 +6,13 @@ import os
 import pathlib
 import threading
 
+import sys
+
 import pytest
 
 DEMO_DIR = pathlib.Path(__file__).resolve().parents[2] / "demo-app"
+# The MCP client shared with the Playwright MCP suite.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "mcp-common"))
 
 
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):

@@ -2,18 +2,19 @@
 
 **Live site: https://lana-20.github.io/test-showcase** · [All reports](https://lana-20.github.io/test-showcase/reports/) · [Demo web app](https://lana-20.github.io/test-showcase/demo/)
 
-Eight small, real test suites. Each one has its own CI, runs from one script, and publishes an Allure report with history to GitHub Pages.
+Nine small, real test suites. Each one has its own CI, runs from one script, and publishes an Allure report with history to GitHub Pages.
 
 | # | Suite | Stack | Target | CI |
 |---|---|---|---|---|
 | 1 | Playwright | TypeScript, `@playwright/test`, allure-playwright | Demo web app (Chromium) | GitHub Actions, plus a Kubernetes Job on kind |
-| 2 | Vibium · Python client | Python, pytest, `vibium`, allure-pytest | Demo web app (Chrome over WebDriver BiDi) | GitLab CI |
+| 2 | Vibium · Python client | Python, pytest, pytest-xdist, `vibium`, allure-pytest | Demo web app (Chrome over WebDriver BiDi) | GitLab CI |
 | 3 | Appium · Java | Java 21, JUnit 6, Appium java-client, allure-jupiter, Gradle (Kotlin DSL) | ApiDemos on an Android 15 emulator | Jenkins (declarative Jenkinsfile in Jenkinsfile Runner) |
-| 4 | Vibium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `vibium mcp` over stdio, driving the demo app | Azure Pipelines |
+| 4 | Vibium · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `vibium mcp` over stdio, driving the demo app | Azure Pipelines |
 | 5 | Mobium | Python, Mobium client, pytest, allure-pytest | ApiDemos on an Android 15 emulator | CircleCI |
 | 6 | Selenium WebDriver BiDi | Java 21, Selenium 4.54, JUnit 5, allure-junit5, Maven | Demo web app on Chrome, Firefox and Edge (WebDriver BiDi) | Selenium Grid on Kubernetes (kind), from GitHub Actions |
 | 7 | Mobium · C# (.NET) | C#, .NET 10, Mobium .NET client, NUnit, xUnit and MSTest, Allure | ApiDemos on an Android 15 emulator | GitHub Actions (all three runners in one job) |
 | 8 | Playwright → agentic | TypeScript, Claude Code (`claude -p`), playwright-cli, vibium CLI, Playwright Test Agents, allure-playwright | Demo web app and its planted-bug variants (Chromium, Chrome for Testing) | GitHub Actions, nightly, on the Claude subscription |
+| 9 | Playwright · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@playwright/mcp` over stdio, driving the demo app (Chromium) | GitHub Actions |
 
 Until an external CI account is connected, that suite runs on GitHub Actions from the same script and image. The page says so ("Ran on: GitHub Actions · GitLab CI pipeline ready") and never shows a CI that did not produce the report. [SETUP.md](SETUP.md) covers connecting each account.
 
@@ -36,6 +37,7 @@ suites/<suite>/          the tests (page/screen objects, fixtures, Allure steps)
 demo-app/                Tidepool: a tiny web app the web suites test (public copy at /demo/ on the live site; /lab needs Basic auth, so it runs locally only)
 demo-app/variants.mjs    planted bugs and one UI change, served under random paths for the agentic suite only
 ci/run-<suite>.sh        the one entry point every CI calls
+suites/mcp-common/       the MCP client both MCP server suites use (Allure steps for every tool call)
 ci/lib/status.py         writes out/status/<suite>.json (counts, time, where it ran, run URL)
 docker/                  one image per container-friendly suite, published to GHCR
 Jenkinsfile              Appium Java pipeline (runs in ci/jenkins/Dockerfile)
@@ -91,6 +93,17 @@ ci/run-vibium-mcp.sh
 
 `HEADED=1` shows the browser. The scripts unset `VIBIUM_BIN_PATH` so the pinned binary from the wheel is
 used, not a local development build.
+
+### Playwright MCP
+
+```sh
+(cd suites/playwright-mcp && npm ci && npx playwright install chromium)
+pip install -r suites/playwright-mcp/requirements.txt
+ci/run-playwright-mcp.sh
+```
+
+It uses the same MCP client as Vibium MCP (`suites/mcp-common/`). Playwright MCP finds elements by ref from
+`browser_snapshot`, so the page objects take a fresh snapshot and pick the element by role and accessible name.
 
 ### Appium Java
 

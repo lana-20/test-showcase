@@ -191,6 +191,24 @@
       "optional": true,
       "pending": "ready, pending a Claude Code token (nightly)",
       "noImage": "None: runs on the GitHub runner, with Claude Code installed from npm"
+    },
+    {
+      "id": "playwright-mcp",
+      "title": "Playwright · MCP server",
+      "proves": "Playwright's MCP server tested like an API, the way an agent host uses it: elements by ref from an accessibility snapshot, and every call reports the Playwright code it ran.",
+      "description": "Tests start @playwright/mcp over stdio with the official Python MCP SDK, through the same client as the Vibium MCP suite, so the two servers are tested the same way. They check the handshake, the tool catalog with its input schemas, and that browser_click needs a ref, not a selector. Refs come from browser_snapshot's accessibility tree, and a ref belongs to one page load: after a navigation an old ref is refused, not sent to whatever now has its number. A call reports the Playwright code it ran, and unknown refs and unknown tools come back as error results while the session keeps working. Browsing tests sign in, add and complete a task, and search the catalog. Page objects find each element by role and accessible name in a fresh snapshot and own every tool call. Every test starts its own server and in-memory browser, writes to its own output folder, and quits both when it ends, so the tests run in parallel with pytest-xdist. Each tool call is an Allure step with its arguments and result attached.",
+      "tags": [
+        "Python",
+        "MCP SDK + pytest-asyncio",
+        "@playwright/mcp",
+        "MCP stdio → Chromium",
+        "pytest-xdist",
+        "allure-pytest"
+      ],
+      "targetCi": "github-actions",
+      "image": null,
+      "noImage": "None: runs on the GitHub runner, with the pinned server from npm",
+      "workflow": "showcase.yml"
     }
   ]
 }

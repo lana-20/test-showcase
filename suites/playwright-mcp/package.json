@@ -1,0 +1,8 @@
+{
+  "name": "showcase-playwright-mcp",
+  "private": true,
+  "description": "The Playwright MCP server, started by the Python MCP SDK tests in this folder",
+  "devDependencies": {
+    "@playwright/mcp": "0.0.86"
+  }
+}
