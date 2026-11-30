@@ -43,7 +43,8 @@ type Driver = {
   id: "playwright-cli" | "vibium";
   allow: string[];
   open(session: string, url: string): string;
-  close(session: string): string[];
+  /** Teardown commands, each an argv; together they leave nothing of this session running. */
+  close(session: string): string[][];
   how(session: string): string[];
   looked: RegExp;
   acted: RegExp;
@@ -59,7 +60,7 @@ const DRIVERS: Driver[] = [
     id: "playwright-cli",
     allow: ["Bash(playwright-cli:*)"],
     open: (s, url) => `playwright-cli -s=${s} open ${url} --browser=chromium`,
-    close: (s) => [`-s=${s}`, "close"],
+    close: (s) => [[`-s=${s}`, "close"]],
     how: (s) => [
       `Drive the browser only with playwright-cli, always with the session flag -s=${s}.`,
       `Use \`playwright-cli -s=${s} snapshot\` to see the page and its element refs, then click, fill, press and so on by ref.`,
@@ -73,7 +74,8 @@ const DRIVERS: Driver[] = [
     id: "vibium",
     allow: ["Bash(vibium:*)"],
     open: (s, url) => `vibium --headless --session ${s} go ${url}`,
-    close: (s) => ["--session", s, "stop"],
+    // `stop` ends the browser; the session's daemon would otherwise idle for 30 minutes.
+    close: (s) => [["--session", s, "stop"], ["--session", s, "daemon", "stop"]],
     how: (s) => [
       `Drive the browser only with the vibium CLI, always with the flags --headless --session ${s}.`,
       `Use \`vibium --headless --session ${s} map\` to list the page's interactive elements as @refs, then click, fill, press and so on by @ref; \`text\` reads the page.`,
@@ -139,7 +141,9 @@ for (const d of DRIVERS.filter((x) => !ONLY || ONLY.includes(x.id))) {
             expect(run.structured?.verdict, JSON.stringify(run.structured)).toBe(expected);
           });
         } finally {
-          try { execFileSync(join(BIN, d.id), d.close(session), { stdio: "ignore", timeout: 15_000 }); } catch {}
+          for (const argv of d.close(session)) {
+            try { execFileSync(join(BIN, d.id), argv, { stdio: "ignore", timeout: 15_000 }); } catch {}
+          }
         }
       });
     }
