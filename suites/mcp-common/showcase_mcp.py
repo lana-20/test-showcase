@@ -46,28 +46,34 @@ class McpClient:
             return {t.name: t for t in listed.tools}
 
     async def call(self, name: str, **arguments: Any) -> ToolResult:
+        """Call a tool and return its result, error or not."""
         with allure.step(f"tools/call {name}"):
-            allure.attach(json.dumps(arguments, indent=2), name="arguments",
-                          attachment_type=allure.attachment_type.JSON)
-            raw = await self.session.call_tool(name, arguments)
-            texts, images = [], []
-            for block in raw.content:
-                if block.type == "text":
-                    texts.append(block.text)
-                elif block.type == "image":
-                    images.append(base64.b64decode(block.data))
-            result = ToolResult(bool(raw.is_error), texts, images)
-            allure.attach(("ERROR: " if result.is_error else "") + result.text or "(no text)",
-                          name="result", attachment_type=allure.attachment_type.TEXT)
-            for i, png in enumerate(images):
-                allure.attach(png, name=f"image {i + 1}", attachment_type=allure.attachment_type.PNG)
-            return result
+            return await self._call(name, arguments)
+
+    async def _call(self, name: str, arguments: dict[str, Any]) -> ToolResult:
+        allure.attach(json.dumps(arguments, indent=2), name="arguments",
+                      attachment_type=allure.attachment_type.JSON)
+        raw = await self.session.call_tool(name, arguments)
+        texts, images = [], []
+        for block in raw.content:
+            if block.type == "text":
+                texts.append(block.text)
+            elif block.type == "image":
+                images.append(base64.b64decode(block.data))
+        result = ToolResult(bool(raw.is_error), texts, images)
+        allure.attach(("ERROR: " if result.is_error else "") + result.text or "(no text)",
+                      name="result", attachment_type=allure.attachment_type.TEXT)
+        for i, png in enumerate(images):
+            allure.attach(png, name=f"image {i + 1}", attachment_type=allure.attachment_type.PNG)
+        return result
 
     async def ok(self, name: str, **arguments: Any) -> ToolResult:
-        """Call a tool and fail the test, with the server's message, if it errors."""
-        result = await self.call(name, **arguments)
-        assert not result.is_error, f"{name} failed: {result.text}"
-        return result
+        """Call a tool and fail the test, with the server's message, if it errors.
+        The check runs inside the call's step, so the report marks that step failed."""
+        with allure.step(f"tools/call {name}"):
+            result = await self._call(name, arguments)
+            assert not result.is_error, f"{name} failed: {result.text}"
+            return result
 
 
 @contextlib.asynccontextmanager
