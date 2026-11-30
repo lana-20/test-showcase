@@ -68,7 +68,9 @@ async def appium_mcp(open_session: bool = True) -> AsyncIterator[McpClient]:
     # appium-mcp needs Node 24.22 or later; NODE_BIN can point at one.
     node = os.environ.get("NODE_BIN", "node")
     os.environ.setdefault("APPIUM_MCP_ON_CLIENT_DISCONNECT", "delete_all")
-    async with mcp_session(node, [str(SERVER)], screenshot_tool="appium_screenshot") as client:
+    # appium_screenshot saves a file unless asked for the image itself.
+    async with mcp_session(node, [str(SERVER)], screenshot_tool="appium_screenshot",
+                           screenshot_args={"returnRawBase64": True}) as client:
         if open_session:
             with allure.step(f"Start the test's Appium session on {SERIAL}"):
                 wait_for_device()

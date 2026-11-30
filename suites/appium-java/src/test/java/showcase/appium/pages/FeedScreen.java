@@ -2,9 +2,11 @@ package showcase.appium.pages;
 
 import io.appium.java_client.android.AndroidDriver;
 import io.qameta.allure.Allure;
+import java.time.Duration;
 import java.util.Map;
 import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 /**
  * A list that loads its next page as it is scrolled; feedState says which row
@@ -14,6 +16,13 @@ import org.openqa.selenium.WebElement;
  * list at all. So a finger swipes up across it, until the row is there.
  */
 public final class FeedScreen extends Screen {
+    /**
+     * Reaching a row on the next page: the page arrives 2.5 s after the list
+     * reaches its end, and each slow swipe takes about a second on a CI
+     * emulator, so the shared 15 s ran out there.
+     */
+    private static final Duration ROW_WAIT = Duration.ofSeconds(30);
+
     public FeedScreen(AndroidDriver driver) {
         super(driver);
     }
@@ -27,7 +36,10 @@ public final class FeedScreen extends Screen {
     public void tapRow(int n) {
         Allure.step("Swipe down the list to row " + n + " and tap it", () -> {
             Rectangle feed = visible(rid("feed")).getRect();
-            WebElement row = wait.until(d -> {
+            WebDriverWait rowWait = new WebDriverWait(driver, ROW_WAIT);
+            rowWait.withMessage(() -> "row " + n + " not reached; feedState reads \""
+                    + driver.findElement(rid("feedState")).getText() + "\"");
+            WebElement row = rowWait.until(d -> {
                 var rows = d.findElements(rid("feedRow" + n));
                 if (!rows.isEmpty() && rows.get(0).isDisplayed()) {
                     return rows.get(0);

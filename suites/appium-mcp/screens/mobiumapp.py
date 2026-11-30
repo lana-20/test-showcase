@@ -20,6 +20,10 @@ from showcase_mcp import McpClient
 USER, PASSWORD = "mobium", "hunter2"
 WAIT_S = 10
 POLL_S = 0.25
+# Reaching a row on the feed's next page: the page arrives 2.5 s after the
+# list reaches its end, and each scroll_to_element call is several swipes,
+# about 5 s on a CI emulator.
+FEED_WAIT_S = 30
 
 _UUID = re.compile(r"elementId '([^']+)'")
 # appium_get_text answers in a sentence: "Successfully got text <text> from element <id>."
@@ -147,10 +151,10 @@ class FeedScreen(Screen):
         """A row below the fold, on a page not loaded yet. scroll_to_element
         stops at the end of the rows loaded so far ("page source did not
         change"), while the next page is still 2.5 s away, so it is asked
-        again until the row is there, like find()."""
+        again until the row is there or FEED_WAIT_S pass."""
         row = rid(f"feedRow{n}")
         with allure.step(f"Scroll to row {n} and tap it"):
-            deadline = time.monotonic() + WAIT_S
+            deadline = time.monotonic() + FEED_WAIT_S
             while True:
                 strategy, selector = row
                 scrolled = await self.mcp.call("appium_gesture", action="scroll_to_element", strategy=strategy,
@@ -158,7 +162,8 @@ class FeedScreen(Screen):
                 if not scrolled.is_error:
                     break
                 if time.monotonic() > deadline:
-                    raise AssertionError(f"row {n} not reached in {WAIT_S}s: {scrolled.text}")
+                    state = await self.text(self.STATE)
+                    raise AssertionError(f"row {n} not reached in {FEED_WAIT_S}s, feedState reads {state!r}: {scrolled.text}")
                 await asyncio.sleep(POLL_S)
             await self.tap(row)
 
