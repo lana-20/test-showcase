@@ -208,7 +208,7 @@ The Spark plan (no card) allows 10 virtual-device and 5 physical-device runs a d
    gh variable set GCP_PROJECT -R lana-20/test-showcase -b "test-showcase-lab"
    ```
 5. On the next nightly or manual run, the job picks a Google phone of each kind from the live device catalog (the
-   newest Android version it supports, skipping reduced-quota models). It runs a 5-minute Robo crawl of ApiDemos and
+   newest Android version it supports, skipping reduced-quota models). It runs a 5-minute Robo crawl of MobiumApp and
    attaches the screenshots and the video to an Allure report. The Appium card then shows "Ran on a real <model> via
    Firebase Test Lab".
 

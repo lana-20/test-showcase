@@ -4,7 +4,7 @@ namespace Showcase.Mobium.NUnit;
 
 /// <summary>
 /// NUnit: a [SetUpFixture] in the test namespace runs its [OneTimeSetUp] once
-/// before any fixture in that namespace. It installs ApiDemos once per run;
+/// before any fixture in that namespace. It installs MobiumApp once per run;
 /// every test then starts and quits its own session (<see cref="MobiumTest"/>).
 /// </summary>
 [SetUpFixture]

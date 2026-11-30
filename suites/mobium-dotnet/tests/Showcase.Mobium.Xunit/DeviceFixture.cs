@@ -12,7 +12,7 @@ namespace Showcase.Mobium.Xunit;
 /// <summary>
 /// xUnit has no setup methods: shared state is a fixture object, and
 /// IAsyncLifetime gives it an async start. As a collection fixture it is
-/// created once for every class in the collection: it installs ApiDemos once
+/// created once for every class in the collection: it installs MobiumApp once
 /// per run. Every test starts and quits its own session (<see cref="MobiumTest"/>).
 /// </summary>
 public sealed class DeviceFixture : IAsyncLifetime
@@ -37,7 +37,7 @@ public sealed class DeviceCollection : ICollectionFixture<DeviceFixture>
 [Collection(DeviceCollection.Name)]
 public abstract class MobiumTest(DeviceFixture fixture)
 {
-    readonly DeviceFixture installed = fixture; // ApiDemos is installed before any test runs
+    readonly DeviceFixture installed = fixture; // MobiumApp is installed before any test runs
 
     protected DeviceSession Device { get; private set; } = null!;
 

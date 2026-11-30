@@ -1,6 +1,6 @@
 """Fixtures. Every test starts its own Mobium session from the command line
 (`mobium session start`) and ends it (`mobium session end`), then checks that
-no session is left open. ApiDemos is installed once per run. The tests take
+no session is left open. MobiumApp is installed once per run. The tests take
 turns, because one emulator runs one app in front."""
 
 from __future__ import annotations
@@ -13,12 +13,12 @@ import pytest
 
 from mobium_cli import Mobium
 
-APK = pathlib.Path(os.environ.get("APP_PATH", "apps/ApiDemos-debug.apk")).resolve()
+APK = pathlib.Path(os.environ.get("APP_PATH", "apps/MobiumApp-android.apk")).resolve()
 
 
 @pytest.fixture(scope="session")
 def installed_apk():
-    assert APK.exists(), f"ApiDemos APK not found at {APK}; set APP_PATH"
+    assert APK.exists(), f"MobiumApp APK not found at {APK}; set APP_PATH"
     cli = Mobium()
     with allure.step(f"Prepare the device: install {APK.name}"):
         cli.run("session", "start")
@@ -36,7 +36,7 @@ def mobium(installed_apk, request):
     with allure.step("Start the test's Mobium session"):
         cli.run("session", "start")
         # A CI emulator sometimes raises "<app> isn't responding" (Close app / Wait) over
-        # the app; the Pixel Launcher did over ApiDemos. This rule presses Wait wherever
+        # the app; the Pixel Launcher did over MobiumApp. This rule presses Wait wherever
         # an action or a wait meets that dialog, and carries on. No test is retried.
         # "responding" alone, because newer Android writes "isn’t" with a typographic
         # apostrophe. The .NET suite declares the same rule (DeviceSession.cs).

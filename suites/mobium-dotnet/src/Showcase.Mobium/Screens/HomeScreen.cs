@@ -2,23 +2,21 @@ using Mobium;
 
 namespace Showcase.Mobium;
 
-/// <summary>ApiDemos' home list and the category lists under it.</summary>
+/// <summary>MobiumApp's home: a list of demos, each opened by its key's button ("login" opens loginBtn).</summary>
 public sealed class HomeScreen(DeviceSession session)
 {
-    public static string Row(string label) => $"text=\"{label}\"";
+    /// <summary>Demos above the fold: map lists what is on the screen.</summary>
+    public static readonly string[] Demos = ["Login Demo", "Form Demo", "Dialog Demo"];
 
     public IList<Element> Map() => session.Map();
 
-    /// <summary>Taps a row on the current list. Mobium scrolls to it first if it is below the fold.</summary>
-    public HomeScreen Open(string label)
+    /// <summary>Opens a demo by its key and waits for <paramref name="ready"/>; Mobium scrolls to a button below the fold.</summary>
+    public void Open(string key, string ready)
     {
-        session.Tap(Row(label));
-        return this;
+        session.Tap($"testid={key}Btn");
+        session.WaitFor($"testid={ready}");
     }
 
-    /// <summary>Taps a button ApiDemos does not have, to see how Mobium refuses it.</summary>
+    /// <summary>Taps a button MobiumApp does not have, to see how Mobium refuses it.</summary>
     public void TapMissingButton() => session.Tap("testid=noSuchButton");
-
-    public Element Expect(string label) =>
-        session.WaitFor(Row(label)) ?? throw new InvalidOperationException($"no element for {label}");
 }

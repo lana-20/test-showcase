@@ -4,10 +4,10 @@ namespace Showcase.Mobium;
 
 /// <summary>
 /// One Mobium session on the Android emulator for one test. Every test is
-/// atomic: it starts its own session (<see cref="Start"/>), finds ApiDemos
+/// atomic: it starts its own session (<see cref="Start"/>), finds MobiumApp
 /// launched fresh, and quits the session when it ends (<see cref="Dispose"/>).
 /// Each runner does this in its own per-test hook (NUnit [SetUp] and
-/// [TearDown], the xUnit and MSTest Run wrappers). ApiDemos is installed once
+/// [TearDown], the xUnit and MSTest Run wrappers). MobiumApp is installed once
 /// per run, by <see cref="InstallApp"/>, from a short session of its own.
 /// </summary>
 /// <remarks>
@@ -18,8 +18,8 @@ namespace Showcase.Mobium;
 /// </remarks>
 public sealed class DeviceSession : IDisposable
 {
-    public const string Package = "io.appium.android.apis";
-    public const string HomeReady = "text=\"Animation\"";
+    public const string Package = "dev.mobium.mobiumapp";
+    public const string HomeReady = "testid=title";
 
     public Device Device { get; }
     public string ApkPath { get; }
@@ -32,9 +32,9 @@ public sealed class DeviceSession : IDisposable
 
     static string ApkFile()
     {
-        var apk = Path.GetFullPath(Environment.GetEnvironmentVariable("APP_PATH") ?? "apps/ApiDemos-debug.apk");
+        var apk = Path.GetFullPath(Environment.GetEnvironmentVariable("APP_PATH") ?? "apps/MobiumApp-android.apk");
         if (!File.Exists(apk))
-            throw new FileNotFoundException($"ApiDemos APK not found at {apk}; set APP_PATH", apk);
+            throw new FileNotFoundException($"MobiumApp APK not found at {apk}; set APP_PATH", apk);
         return apk;
     }
 
@@ -68,7 +68,7 @@ public sealed class DeviceSession : IDisposable
         return device;
     }
 
-    /// <summary>Installs ApiDemos once per run, from a session that quits right after.</summary>
+    /// <summary>Installs MobiumApp once per run, from a session that quits right after.</summary>
     public static void InstallApp()
     {
         var apk = ApkFile();
@@ -81,7 +81,7 @@ public sealed class DeviceSession : IDisposable
     public static DeviceSession Start() =>
         Steps.Run("Start the test's Mobium session on Android", () => new DeviceSession(Connect(), ApkFile()));
 
-    /// <summary>ApiDemos, stopped and launched again, on its home list.</summary>
+    /// <summary>MobiumApp, stopped and launched again, on its home screen.</summary>
     public HomeScreen LaunchFresh()
     {
         Step("Terminate", () => Device.Terminate(Package), Package);
@@ -89,14 +89,6 @@ public sealed class DeviceSession : IDisposable
         WaitFor(HomeReady);
         return new HomeScreen(this);
     }
-
-    /// <summary>Opens one ApiDemos activity directly, then waits for it to show <paramref name="ready"/>.</summary>
-    public void OpenActivity(string activity, string ready) =>
-        Steps.Run($"Open {activity}", () =>
-        {
-            Adb.Run("shell", "am", "start", "-W", "-n", $"{Package}/{activity}");
-            WaitFor(ready);
-        });
 
     // -- Mobium calls, each as an Allure step ------------------------------
 
@@ -118,6 +110,8 @@ public sealed class DeviceSession : IDisposable
     public IDictionary<string, object?> MapDiff() => Step("MapDiff", () => Device.MapDiff());
 
     public string Text() => Step("Text", () => Device.Text());
+
+    public string Alert() => Step("Alert", () => Device.Alert());
 
     public string Text(string target) => Step("Text", () => Device.Text(target), target);
 

@@ -2,32 +2,23 @@ package showcase.appium.pages;
 
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.android.AndroidDriver;
-import io.qameta.allure.Allure;
-import java.util.List;
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebElement;
 
+/** MobiumApp's home: a list of demos, each opened by its key's button ("login" opens loginBtn). */
 public final class HomeScreen extends Screen {
-    private static final By ITEMS = AppiumBy.id("android:id/text1");
-
     public HomeScreen(AndroidDriver driver) {
         super(driver);
     }
 
-    public HomeScreen open() {
-        startActivity(".ApiDemos");
-        visible(AppiumBy.androidUIAutomator("new UiSelector().text(\"Animation\")"));
+    public HomeScreen waitShown() {
+        visible(rid("title"));
         return this;
     }
 
-    public List<String> visibleCategories() {
-        return Allure.step("Read the visible categories", () ->
-                driver.findElements(ITEMS).stream().map(WebElement::getText).toList());
+    public boolean listsDemo(String name) {
+        return visible(AppiumBy.accessibilityId(name)).isDisplayed();
     }
 
-    public void navigate(String... path) {
-        for (String item : path) {
-            tapListItem(item);
-        }
+    public void open(String key, String name) {
+        scrollToAndTap("homeList", key + "Btn", name);
     }
 }

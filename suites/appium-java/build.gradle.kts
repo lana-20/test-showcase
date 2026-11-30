@@ -1,4 +1,4 @@
-// Appium Java suite (ApiDemos on an Android emulator). Jenkins runs it with
+// Appium Java suite (MobiumApp on an Android emulator). Jenkins runs it with
 // `./gradlew test --no-daemon -Dallure.results.directory=<dir>` (ci/run-appium-java.sh).
 plugins {
     java

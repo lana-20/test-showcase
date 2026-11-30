@@ -9,8 +9,8 @@ public sealed class HomeTests : MobiumTest
     /// <summary>[ClassInitialize] runs once before this class's first test; here it checks the app to install is there.</summary>
     [ClassInitialize]
     public static void ApkIsThere(TestContext context) =>
-        Assert.IsTrue(File.Exists(Environment.GetEnvironmentVariable("APP_PATH") ?? "apps/ApiDemos-debug.apk"),
-            "ApiDemos APK not found; set APP_PATH");
+        Assert.IsTrue(File.Exists(Environment.GetEnvironmentVariable("APP_PATH") ?? "apps/MobiumApp-android.apk"),
+            "MobiumApp APK not found; set APP_PATH");
 
     [TestMethod, TestCategory("smoke")]
     public void Session_is_on_an_Android_emulator() => Run(() =>
@@ -19,38 +19,30 @@ public sealed class HomeTests : MobiumTest
 
         Assert.AreEqual("android", facts.Platform);
         Assert.IsTrue(facts.EmulatorListed, "no Android emulator in mobium devices");
-        Assert.IsTrue(facts.AppInstalled, "ApiDemos is not installed");
+        Assert.IsTrue(facts.AppInstalled, "MobiumApp is not installed");
     });
 
     [TestMethod, TestCategory("smoke")]
-    [DataRow("Animation")]
-    [DataRow("App")]
-    [DataRow("Content")]
-    public void Map_lists_a_home_category_with_refs(string category) => Run(() =>
+    [DataRow("Login Demo")]
+    [DataRow("Form Demo")]
+    [DataRow("Dialog Demo")]
+    public void Map_lists_a_demo_with_refs(string demo) => Run(() =>
     {
         var elements = Scenarios.MapHome(Device);
 
-        Assert.IsTrue(elements.Any(e => e.Label.StartsWith(category, StringComparison.Ordinal)),
-            $"{category} not in {string.Join(", ", elements.Select(e => e.Label))}");
+        Assert.IsTrue(elements.Any(e => e.Label == demo),
+            $"{demo} not in {string.Join(", ", elements.Select(e => e.Label))}");
         foreach (var e in elements) StringAssert.Matches(e.Ref, new System.Text.RegularExpressions.Regex("^@e[0-9]+$"));
-    }, category);
+    }, demo);
+
+    public static IEnumerable<object[]> Demos => ScenarioData.DemoScreens;
 
     [TestMethod]
-    public void Tap_scrolls_to_off_screen_rows() => Run(() =>
+    [DynamicData(nameof(Demos))]
+    public void Demo_opens_its_screen(string key, string ready) => Run(() =>
     {
-        var edit = Scenarios.TapThroughToControls(Device);
+        var element = Scenarios.OpenDemo(Device, key, ready);
 
-        StringAssert.StartsWith(edit.Ref, "@e");
-    });
-
-    public static IEnumerable<object[]> Categories => ScenarioData.CategoryRows;
-
-    [TestMethod]
-    [DynamicData(nameof(Categories))]
-    public void Category_opens_its_list(string category, string row) => Run(() =>
-    {
-        var element = Scenarios.OpenCategory(Device, category, row);
-
-        Assert.AreEqual(row, element.Label);
-    }, category, row);
+        StringAssert.StartsWith(element.Ref, "@e");
+    }, key, ready);
 }

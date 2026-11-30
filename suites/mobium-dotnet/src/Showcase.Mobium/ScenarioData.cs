@@ -7,13 +7,17 @@ namespace Showcase.Mobium;
 /// </summary>
 public static class ScenarioData
 {
-    /// <summary>A home category and a row that must be in its list.</summary>
-    public static readonly (string Category, string Row)[] Categories =
+    /// <summary>
+    /// A demo's key on the home screen, and a control its screen shows once it
+    /// is open. A control, not a line of text: only what can be acted on has a ref.
+    /// </summary>
+    public static readonly (string Key, string Ready)[] Demos =
     [
-        ("App", "Activity"),
-        ("Graphics", "Arcs"),
-        ("Views", "Buttons"),
+        ("login", "username"),
+        ("form", "termsCheck"),
+        ("dialogs", "twoButtonBtn"),
+        ("feed", "feedRow1"),
     ];
 
-    public static IEnumerable<object[]> CategoryRows => Categories.Select(c => new object[] { c.Category, c.Row });
+    public static IEnumerable<object[]> DemoScreens => Demos.Select(d => new object[] { d.Key, d.Ready });
 }

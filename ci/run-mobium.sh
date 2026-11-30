@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Mobium (Python client) driving ApiDemos on a booted Android emulator.
+# Mobium (Python client) driving MobiumApp on a booted Android emulator.
 SUITE=mobium
 source "$(dirname "$0")/lib/common.sh"
 cd "$SUITE_DIR"
-export APP_PATH="${APP_PATH:-$REPO/apps/ApiDemos-debug.apk}"
+export APP_PATH="${APP_PATH:-$REPO/apps/MobiumApp-android.apk}"
 [ -f "$APP_PATH" ] || "$REPO/ci/android/fetch-apk.sh"
 command -v mobium >/dev/null || "$REPO/ci/android/install-mobium.sh"
 "$REPO/ci/android/quiet-system-dialogs.sh"   # no launcher ANR dialog over the app

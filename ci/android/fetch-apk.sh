@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Download the pinned ApiDemos APK (Appium's public sample app) and check its digest.
+# Download the pinned MobiumApp APK, the app under test for the Android suites,
+# and check its digest (the release's SHA256SUMS lists the same value).
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
-VERSION="${APIDEMOS_VERSION:-v6.0.18}"
-SHA256="${APIDEMOS_SHA256:-a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686}"
+VERSION="${MOBIUMAPP_VERSION:-v1.0.0}"
+SHA256="${MOBIUMAPP_SHA256:-d683ef43318ecafd2ff505d2cfb03ebbeee16a4e6e631825e734a4bf2e706e51}"
 mkdir -p "$REPO/apps"
-APK="$REPO/apps/ApiDemos-debug.apk"
-curl -fsSL -o "$APK" "https://github.com/appium/android-apidemos/releases/download/$VERSION/ApiDemos-debug.apk"
+APK="$REPO/apps/MobiumApp-android.apk"
+curl -fsSL -o "$APK" "https://github.com/mobiumdev/mobium-app/releases/download/$VERSION/MobiumApp-android.apk"
 echo "$SHA256  $APK" | sha256sum -c - 2>/dev/null || echo "$SHA256  $APK" | shasum -a 256 -c -

@@ -8,17 +8,17 @@ Thirteen small, real test suites. Each one has its own CI, runs from one script,
 |---|---|---|---|---|
 | 1 | Playwright | TypeScript, `@playwright/test`, allure-playwright | Demo web app (Chromium) | GitHub Actions, plus a Kubernetes Job on kind |
 | 2 | Vibium · Python client | Python, pytest, pytest-xdist, `vibium`, allure-pytest | Demo web app (Chrome over WebDriver BiDi) | GitLab CI |
-| 3 | Appium · Java | Java 21, JUnit 6, Appium java-client, allure-jupiter, Gradle (Kotlin DSL) | ApiDemos on an Android 15 emulator | Jenkins (declarative Jenkinsfile in Jenkinsfile Runner) |
+| 3 | Appium · Java | Java 21, JUnit 6, Appium java-client, allure-jupiter, Gradle (Kotlin DSL) | MobiumApp on an Android 15 emulator | Jenkins (declarative Jenkinsfile in Jenkinsfile Runner) |
 | 4 | Vibium · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `vibium mcp` over stdio, driving the demo app | Azure Pipelines |
-| 5 | Mobium | Python, Mobium client, pytest, allure-pytest | ApiDemos on an Android 15 emulator | CircleCI |
+| 5 | Mobium | Python, Mobium client, pytest, allure-pytest | MobiumApp on an Android 15 emulator | CircleCI |
 | 6 | Selenium WebDriver BiDi | Java 21, Selenium 4.54, JUnit 5, allure-junit5, Maven | Demo web app on Chrome, Firefox and Edge (WebDriver BiDi) | Selenium Grid on Kubernetes (kind), from GitHub Actions |
-| 7 | Mobium · C# (.NET) | C#, .NET 10, Mobium .NET client, NUnit, xUnit and MSTest, Allure | ApiDemos on an Android 15 emulator | GitHub Actions (all three runners in one job) |
+| 7 | Mobium · C# (.NET) | C#, .NET 10, Mobium .NET client, NUnit, xUnit and MSTest, Allure | MobiumApp on an Android 15 emulator | GitHub Actions (all three runners in one job) |
 | 8 | Browser CLIs | TypeScript, `@playwright/test`, playwright-cli, vibium CLI, allure-playwright | Demo web app and its planted-bug variants (Chromium, Chrome for Testing) | GitHub Actions |
 | 9 | Playwright · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@playwright/mcp` over stdio, driving the demo app (Chromium) | GitHub Actions |
 | 10 | Selenium · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@angiejones/mcp-selenium` over stdio, driving the demo app (Chrome) | GitHub Actions |
-| 11 | Appium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `appium-mcp` over stdio, ApiDemos on an Android 15 emulator | GitHub Actions |
-| 12 | Mobium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `mobium mcp` over stdio, ApiDemos on an Android 15 emulator | GitHub Actions |
-| 13 | Mobium · CLI | Python, pytest, allure-pytest | `mobium --json` commands, ApiDemos on an Android 15 emulator | GitHub Actions |
+| 11 | Appium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `appium-mcp` over stdio, MobiumApp on an Android 15 emulator | GitHub Actions |
+| 12 | Mobium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `mobium mcp` over stdio, MobiumApp on an Android 15 emulator | GitHub Actions |
+| 13 | Mobium · CLI | Python, pytest, allure-pytest | `mobium --json` commands, MobiumApp on an Android 15 emulator | GitHub Actions |
 
 Until an external CI account is connected, that suite runs on GitHub Actions from the same script and image. The page says so ("Ran on: GitHub Actions · GitLab CI pipeline ready") and never shows a CI that did not produce the report. [SETUP.md](SETUP.md) covers connecting each account.
 
@@ -29,7 +29,7 @@ Extra legs:
   nodes) deployed in its own kind cluster.
 - **Kernel cloud browsers** (nightly): Playwright over CDP and Vibium over WebDriver BiDi, against the [public copy of the demo app](https://lana-20.github.io/test-showcase/demo/)
   ([catalog](https://lana-20.github.io/test-showcase/demo/catalog.html), [board](https://lana-20.github.io/test-showcase/demo/board.html)).
-- **Firebase Test Lab** (nightly): a Robo crawl of ApiDemos on one real physical phone and one virtual device. Google is shutting Test Lab down on 2027-09-30; see SETUP.md.
+- **Firebase Test Lab** (nightly): a Robo crawl of MobiumApp on one real physical phone and one virtual device. Google is shutting Test Lab down on 2027-09-30; see SETUP.md.
 
 The Kernel and Firebase legs show "ready, pending account" until their keys exist. Free open-source programs from
 device clouds are written up, but not applied for, in [docs/cloud-oss-programs.md](docs/cloud-oss-programs.md).
@@ -121,6 +121,14 @@ ci/run-selenium-mcp.sh                  # Selenium Manager finds Chrome and its 
 command line that acts on a page or an app (Selenium Manager and `appium` set up browsers, drivers and servers), so
 their MCP servers are their only agent-facing surface here.
 
+### The Android app under test
+
+Every Android suite drives [MobiumApp](https://github.com/mobiumdev/mobium-app), pinned at v1.0.0:
+`ci/android/fetch-apk.sh` downloads `MobiumApp-android.apk` and checks its SHA-256 against the release's
+`SHA256SUMS`. Each of its screens reports its own outcome on a line of text (`formState`, `dialogOutcome`,
+`feedState`), and the tests assert that line. The suites share one set of flows: a wrong and a right sign-in, the
+form's controls, a two-button dialog, and a row on the feed's next page.
+
 ### Appium MCP, Mobium MCP and Mobium CLI (Android)
 
 Each needs a booted Android emulator. Every command and server targets `ANDROID_SERIAL` (default `emulator-5554`),
@@ -146,7 +154,7 @@ the pinned Gradle and checks its SHA-256, so no local Gradle install is needed:
 ```sh
 npm install -g appium@4.0.1 && appium driver install uiautomator2@10.4.0
 appium &                                # http://127.0.0.1:4723
-ci/run-appium-java.sh                   # downloads ApiDemos v6.0.18 and checks its SHA-256, then ./gradlew test
+ci/run-appium-java.sh                   # downloads MobiumApp v1.0.0 and checks its SHA-256, then ./gradlew test
 ```
 
 Single test: `cd suites/appium-java && ./gradlew test --tests '*DialogsTest'`.
@@ -253,10 +261,10 @@ npx allure-commandline@2.46.2 serve out/allure-results/playwright
   screen objects ask again until a deadline, like WebDriverWait.
 - A clear session start and quit for every test. Web: a new browser context (Playwright, Vibium), a new WebDriver
   session (Selenium BiDi), a new CLI session, or a new MCP server and its browser (the MCP suites). Android: a new
-  Appium or Mobium session (through a client, an MCP server or the CLI) with ApiDemos launched fresh; the app is
+  Appium or Mobium session (through a client, an MCP server or the CLI) with MobiumApp launched fresh; the app is
   installed once per run. The start and the quit are steps in each Allure test.
 - Allure steps on every action, plus a screenshot (and page source or screen map) on failure.
-- Pinned versions everywhere: npm and pip packages, Maven and Gradle artifacts, the Maven and Gradle Wrappers (Gradle's distribution checksum-verified), Docker base images (the Jenkins runner by digest), GitHub Actions, the emulator image, and the ApiDemos and Mobium downloads (both checksum-verified).
+- Pinned versions everywhere: npm and pip packages, Maven and Gradle artifacts, the Maven and Gradle Wrappers (Gradle's distribution checksum-verified), Docker base images (the Jenkins runner by digest), GitHub Actions, the emulator image, and the MobiumApp and Mobium downloads (both checksum-verified).
 - No retries, so a flaky test shows up as flaky.
 - Atomic tests: each owns its session, data, workspace and output folder, and depends on no other test or order.
   The web suites run in parallel (Playwright workers, pytest-xdist, JUnit concurrent mode). The Android suites take
