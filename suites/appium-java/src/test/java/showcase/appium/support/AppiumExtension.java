@@ -30,6 +30,7 @@ public final class AppiumExtension
     public void beforeEach(ExtensionContext context) {
         Allure.step("Wait for the device to be online and booted", DeviceReadiness::waitUntilReady);
         AndroidDriver driver = Allure.step("Start the test's Appium UiAutomator2 session", DriverFactory::create);
+        Allure.step("Answer an \"isn't responding\" dialog if one is up", () -> SystemDialogs.answerNotResponding(driver));
         context.getStore(NS).put(AndroidDriver.class, driver);
     }
 
