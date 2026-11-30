@@ -15,6 +15,7 @@ import time
 
 import allure
 
+from appium_mcp import answer_not_responding
 from showcase_mcp import McpClient
 
 USER, PASSWORD = "mobium", "hunter2"
@@ -54,6 +55,8 @@ class Screen:
                     return match.group(1)
                 if time.monotonic() > deadline:
                     raise AssertionError(f"{selector} not found in {WAIT_S}s: {found.text}")
+                # A not-responding dialog over the app hides everything under it.
+                await answer_not_responding(self.mcp)
                 await asyncio.sleep(POLL_S)
 
     async def tap(self, locator: tuple[str, str]) -> None:
@@ -62,6 +65,7 @@ class Screen:
     async def scroll_to(self, locator: tuple[str, str]) -> None:
         """Appium does not scroll to a target on its own: scroll the list down until it is there."""
         strategy, selector = locator
+        await answer_not_responding(self.mcp)
         await self.mcp.ok("appium_gesture", action="scroll_to_element", strategy=strategy,
                           selector=selector, direction="down")
 
@@ -157,6 +161,7 @@ class FeedScreen(Screen):
             deadline = time.monotonic() + FEED_WAIT_S
             while True:
                 strategy, selector = row
+                await answer_not_responding(self.mcp)
                 scrolled = await self.mcp.call("appium_gesture", action="scroll_to_element", strategy=strategy,
                                                selector=selector, direction="down")
                 if not scrolled.is_error:

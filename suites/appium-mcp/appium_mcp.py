@@ -51,9 +51,9 @@ def wait_for_device(timeout_s: int = 120) -> None:
 
 async def answer_not_responding(client: McpClient) -> None:
     """A CI emulator sometimes raises "<app> isn't responding" (Close app /
-    Wait) over the app. Appium has no dialog rules, so each session answers it
-    once, as it starts: if it is up, press Wait. No test is retried, and a
-    dialog that appears mid-test still fails that test."""
+    Wait) over the app. Appium has no dialog rules, so if it is up, press
+    Wait. Each session calls this as it starts, and the screen objects call it
+    before a scroll and whenever a find misses. No test is retried."""
     with allure.step("Answer an \"isn't responding\" dialog if one is up"):
         found = await client.call("appium_find_element", strategy="id", selector="android:id/aerr_wait")
         if not found.is_error:
