@@ -136,8 +136,10 @@ jobs:
       - name: Merge the blob reports into one HTML report
         run: |
           ls shards/blob/playwright/*.zip
-          mkdir -p out/playwright-html && chmod 777 out/playwright-html
-          docker run --rm -v "$PWD/shards/blob/playwright:/blob:ro" -v "$PWD/out/playwright-html:/html" \
+          # merge-reports unpacks the blobs' attachments next to them, so the
+          # blob folder is writable, by the image's user as well.
+          mkdir -p out/playwright-html && chmod -R a+rwX out/playwright-html shards/blob/playwright
+          docker run --rm -v "$PWD/shards/blob/playwright:/blob" -v "$PWD/out/playwright-html:/html" \
             -e PLAYWRIGHT_HTML_OUTPUT_DIR=/html -e PLAYWRIGHT_HTML_OPEN=never -w /work/suites/playwright \
             "${{ env.REGISTRY }}/test-showcase-playwright:${{ env.TAG }}" npx playwright merge-reports --reporter html /blob
           test -f out/playwright-html/index.html
