@@ -6,21 +6,35 @@ Thirteen small, real test suites. Each one has its own CI, runs from one script,
 
 | # | Suite | Stack | Target | CI |
 |---|---|---|---|---|
-| 1 | Playwright | TypeScript, `@playwright/test`, allure-playwright | Demo web app (Chromium) | GitHub Actions, plus a Kubernetes Job on kind |
+| 1 | Playwright | TypeScript, `@playwright/test`, allure-playwright | Demo web app (Chromium) | GitHub Actions in 3 shards, plus a Kubernetes Job on kind |
 | 2 | Vibium · Python client | Python, pytest, pytest-xdist, `vibium`, allure-pytest | Demo web app (Chrome over WebDriver BiDi) | GitLab CI |
 | 3 | Appium · Java | Java 21, JUnit 6, Appium java-client, allure-jupiter, Gradle (Kotlin DSL) | MobiumApp on an Android 15 emulator | Jenkins (declarative Jenkinsfile in Jenkinsfile Runner) |
 | 4 | Vibium · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `vibium mcp` over stdio, driving the demo app | Azure Pipelines |
 | 5 | Mobium | Python, Mobium client, pytest, allure-pytest | MobiumApp on an Android 15 emulator | CircleCI |
 | 6 | Selenium WebDriver BiDi | Java 21, Selenium 4.54, JUnit 5, allure-junit5, Maven | Demo web app on Chrome, Firefox and Edge (WebDriver BiDi) | Selenium Grid on Kubernetes (kind), from GitHub Actions |
-| 7 | Mobium · C# (.NET) | C#, .NET 10, Mobium .NET client, NUnit, xUnit and MSTest, Allure | MobiumApp on an Android 15 emulator | GitHub Actions (all three runners in one job) |
+| 7 | Mobium · C# (.NET) | C#, .NET 10, Mobium .NET client, NUnit, xUnit and MSTest, Allure | MobiumApp on an Android 15 emulator | GitHub Actions, one job and emulator per runner |
 | 8 | Browser CLIs | TypeScript, `@playwright/test`, playwright-cli, vibium CLI, allure-playwright | Demo web app and its planted-bug variants (Chromium, Chrome for Testing) | GitHub Actions |
 | 9 | Playwright · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@playwright/mcp` over stdio, driving the demo app (Chromium) | GitHub Actions |
-| 10 | Selenium · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@angiejones/mcp-selenium` over stdio, driving the demo app (Chrome) | GitHub Actions |
+| 10 | Selenium · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@angiejones/mcp-selenium` over stdio, driving the demo app (Chrome) | GitHub Actions in 2 shards |
 | 11 | Appium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `appium-mcp` over stdio, MobiumApp on an Android 15 emulator | GitHub Actions |
 | 12 | Mobium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `mobium mcp` over stdio, MobiumApp on an Android 15 emulator | GitHub Actions |
 | 13 | Mobium · CLI | Python, pytest, allure-pytest | `mobium --json` commands, MobiumApp on an Android 15 emulator | GitHub Actions |
 
 Until an external CI account is connected, that suite runs on GitHub Actions from the same script and image. The page says so ("Ran on: GitHub Actions · GitLab CI pipeline ready") and never shows a CI that did not produce the report. [SETUP.md](SETUP.md) covers connecting each account.
+
+Sharding, three ways:
+
+- **Playwright:** its own `--shard=i/3`, three jobs. Each writes a blob report, and a later job joins them with
+  `npx playwright merge-reports` into one HTML report, published beside the Allure report.
+- **Selenium MCP:** `pytest-split`, two groups balanced by the test durations in
+  [`.test_durations`](suites/selenium-mcp/.test_durations), recorded on CI. Each group still runs in parallel with
+  pytest-xdist.
+- **Mobium .NET:** split by runner. NUnit, xUnit and MSTest each get their own job and emulator, at the same time.
+
+Each shard writes its own status file, and [`ci/lib/merge_shards.py`](ci/lib/merge_shards.py) combines them,
+recounting from the merged Allure results. A shard that reports nothing makes its suite an error. The first two
+are demonstrations: at 11 and 9 tests, the split adds jobs without saving time. The third saves real time, since
+the runners no longer take turns on one device.
 
 Extra legs:
 

@@ -263,6 +263,16 @@ a.chip:hover { border-color: var(--accent); }
 }
 .report:hover { background: color-mix(in srgb, var(--accent) 85%, var(--fg)); }
 .actions a:not(.report) { font-size: .9rem; }
+.shards { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.shards-note { margin: 0; font-size: .88rem; color: var(--fg-2); }
+.shard-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.shard-list li {
+  display: inline-flex; gap: 8px; align-items: baseline; padding: 3px 9px; border-radius: 6px;
+  font: .8rem var(--mono); font-variant-numeric: tabular-nums; background: var(--surface); border: 1px solid var(--line);
+}
+.shard-list li.ok { border-left: 3px solid var(--pass); }
+.shard-list li.bad { border-left: 3px solid var(--fail); }
+.shard-name { font-weight: 600; color: var(--fg); }
 .extra { list-style: none; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--line); display: grid; gap: 10px; font-size: .88rem; }
 .extra:empty { display: none; }
 .extra li { display: grid; gap: 2px; }

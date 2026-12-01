@@ -9,6 +9,15 @@ SUITE_DIR="$REPO/suites/$SUITE"
 RESULTS_NAME="${SHOWCASE_RESULTS_NAME:-$SUITE}"
 RESULTS="$OUT_DIR/allure-results/$RESULTS_NAME"
 STATUS_FILE="$OUT_DIR/status/$RESULTS_NAME.json"
+# A sharded suite runs as several jobs, each with SHOWCASE_SHARD=<index>/<count>.
+# Their Allure results land in one directory when the report job collects them,
+# but each writes its own status file; ci/lib/merge_shards.py combines them.
+SHARD="${SHOWCASE_SHARD:-}"
+SHARD_INDEX="${SHARD%%/*}"
+SHARD_COUNT="${SHARD##*/}"
+if [ -n "$SHARD" ]; then
+  STATUS_FILE="$OUT_DIR/status/$RESULTS_NAME.shard-$SHARD_INDEX.json"
+fi
 
 mkdir -p "$RESULTS" "$OUT_DIR/status"
 # Start clean so a report never mixes two runs.

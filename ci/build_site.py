@@ -141,6 +141,11 @@ def main() -> int:
 
     summary = []
     parent_of = {x["id"]: s["id"] for s in config["suites"] for x in s.get("extra", [])}
+    # Playwright's own HTML report, merged from its shards' blob reports.
+    for html in sorted(args.collected.glob("*-html")):
+        if (html / "index.html").is_file():
+            shutil.copytree(html, args.out / "reports" / html.name)
+            summary.append(f"{html.name}: merged HTML report")
     # A public copy of the demo app, for cloud browsers that cannot reach a CI runner.
     shutil.copytree(REPO / "demo-app", args.out / "demo", ignore=shutil.ignore_patterns("serve.mjs", "variants.mjs"))
 

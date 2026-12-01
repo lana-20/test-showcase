@@ -59,7 +59,8 @@
         "Page objects own every locator: roles, labels and test ids",
         "A browser context per test; tests run in parallel and never sleep",
         "The same image also runs as a Kubernetes Job on kind"
-      ]
+      ],
+      "sharding": "Split with Playwright's own --shard=i/3 into three jobs. Each writes a blob report, and merge-reports joins them into one HTML report. For demonstration: at 11 tests, the split adds jobs without saving time."
     },
     {
       "id": "vibium-python",
@@ -215,7 +216,8 @@
         "The same scenarios under NUnit, xUnit and MSTest",
         "Runner-native fixtures and data-driven tests in each",
         "Three result sets merged into one Allure report"
-      ]
+      ],
+      "sharding": "Split by runner: NUnit, xUnit and MSTest each get their own job and emulator, at the same time, instead of taking turns on one device. The three result sets merge into one Allure report."
     },
     {
       "id": "browser-cli",
@@ -287,7 +289,8 @@
         "Tests a community Selenium MCP server; Selenium publishes none",
         "WebDriver locator strategies, waits inside each call, error results",
         "A server and a Chrome session per test, in parallel"
-      ]
+      ],
+      "sharding": "Split with pytest-split into two jobs, balanced by the test durations recorded on CI. Each group still runs in parallel with pytest-xdist. For demonstration: the suite takes under a minute either way."
     },
     {
       "id": "appium-mcp",

@@ -1,0 +1,11 @@
+{
+  "tests/test_browsing.py::test_add_and_complete_task": 4.68,
+  "tests/test_browsing.py::test_catalog_search_ignores_case": 3.18,
+  "tests/test_browsing.py::test_sign_in_flow": 4.83,
+  "tests/test_browsing.py::test_wrong_password_message": 2.23,
+  "tests/test_protocol.py::test_handshake_identifies_selenium": 3.04,
+  "tests/test_protocol.py::test_missing_element_is_an_error_result_and_session_survives": 4.38,
+  "tests/test_protocol.py::test_screenshot_returns_png": 2.08,
+  "tests/test_protocol.py::test_tool_catalog_has_core_tools_with_object_schemas": 1.04,
+  "tests/test_protocol.py::test_unknown_tool_is_an_error_result": 1.86
+}

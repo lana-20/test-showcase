@@ -85,20 +85,7 @@ def main() -> int:
     args = ap.parse_args()
 
     totals = count(args.results) if args.results.is_dir() else count(pathlib.Path("/nonexistent"))
-    reason = None
-    if totals["total"] == 0:
-        outcome = "error"  # the suite produced no results at all: setup failed
-        reason = "The suite produced no test results."
-    elif totals["failed"] or totals["broken"]:
-        outcome = "failed"
-    elif args.exit_code != 0:
-        # Every recorded test passed, yet the run failed: something outside the
-        # tests broke (setup, a test class that never started, a crash). Never
-        # report that as passing, because the results we have are incomplete.
-        outcome = "error"
-        reason = f"The run exited with code {args.exit_code} although every recorded test passed; results are incomplete."
-    else:
-        outcome = "passed"
+    outcome, reason = judge(totals, args.exit_code)
     status = {
         "suite": args.suite,
         "outcome": outcome,
@@ -112,11 +99,35 @@ def main() -> int:
                    or os.environ.get("BUILD_SOURCEVERSION") or os.environ.get("CIRCLE_SHA1")
                    or os.environ.get("GIT_COMMIT") or None),
     }
+    shard = os.environ.get("SHOWCASE_SHARD")
+    if shard:
+        index, _, of = shard.partition("/")
+        status["shard"] = {"index": int(index), "of": int(of), "label": os.environ.get("SHOWCASE_SHARD_LABEL") or None}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
-    print(f"[status] {args.suite}: {outcome} - {totals['passed']} passed, {totals['failed']} failed, "
+    where = f" shard {shard}" if shard else ""
+    print(f"[status] {args.suite}{where}: {outcome} - {totals['passed']} passed, {totals['failed']} failed, "
           f"{totals['broken']} broken, {totals['skipped']} skipped (ran on {status['ran_on']['name']})")
     return 0
+
+
+def judge(totals: dict, exit_code: int) -> tuple[str, str | None]:
+    """The outcome a run's counts and exit code add up to, and why when it is not plain."""
+    reason = None
+    if totals["total"] == 0:
+        outcome = "error"  # the suite produced no results at all: setup failed
+        reason = "The suite produced no test results."
+    elif totals["failed"] or totals["broken"]:
+        outcome = "failed"
+    elif exit_code != 0:
+        # Every recorded test passed, yet the run failed: something outside the
+        # tests broke (setup, a test class that never started, a crash). Never
+        # report that as passing, because the results we have are incomplete.
+        outcome = "error"
+        reason = f"The run exited with code {exit_code} although every recorded test passed; results are incomplete."
+    else:
+        outcome = "passed"
+    return outcome, reason
 
 
 if __name__ == "__main__":
