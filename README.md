@@ -154,7 +154,8 @@ pinned Mobium installs, so after an Appium run, remove it (`adb uninstall io.app
 (cd suites/appium-mcp && npm ci)        # appium-mcp needs Node 24.22 or later (NODE_BIN can point at one)
 pip install -r suites/appium-mcp/requirements.txt -r suites/mobium-mcp/requirements.txt -r suites/mobium-cli/requirements.txt
 ci/run-appium-mcp.sh
-ci/android/install-mobium.sh            # the pinned Mobium release, checksum-verified
+ci/android/install-mobium.sh            # the pinned Mobium release, checksum-verified;
+                                        # MOBIUM_REF=main builds Mobium's main (CI does for CLI and MCP)
 ci/run-mobium-mcp.sh
 ci/run-mobium-cli.sh
 ```

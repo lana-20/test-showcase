@@ -294,6 +294,8 @@ jobs:
     name: Mobium MCP · Android emulator
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # Mobium's main, not the release: a failed tap there names why it failed.
+    env: { MOBIUM_REF: main }
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Enable KVM
@@ -302,6 +304,8 @@ jobs:
         with: { node-version: "24" }
       - uses: actions/setup-python@v7.1.0
         with: { python-version: "3.12" }
+      - uses: actions/setup-go@v7.1.0
+        with: { go-version: "1.25" }
       - name: Install the suite and fetch MobiumApp
         run: |
           ci/android/install-mobium.sh
@@ -326,6 +330,8 @@ jobs:
     name: Mobium CLI · Android emulator
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # Mobium's main, not the release: a failed tap there names why it failed.
+    env: { MOBIUM_REF: main }
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Enable KVM
@@ -334,6 +340,8 @@ jobs:
         with: { node-version: "24" }
       - uses: actions/setup-python@v7.1.0
         with: { python-version: "3.12" }
+      - uses: actions/setup-go@v7.1.0
+        with: { go-version: "1.25" }
       - name: Install the suite and fetch MobiumApp
         run: |
           ci/android/install-mobium.sh
