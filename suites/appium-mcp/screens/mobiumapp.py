@@ -89,6 +89,7 @@ class Screen:
 
 class HomeScreen(Screen):
     DEMOS = ("Login Demo", "Form Demo", "Dialog Demo")
+    TITLE = rid("title")
 
     async def has_demo(self, name: str) -> bool:
         return bool(await self.find(label(name)))
@@ -96,6 +97,9 @@ class HomeScreen(Screen):
     async def open(self, screen: str) -> None:
         """Open a demo by its key: login, form, dialogs, feed."""
         with allure.step(f"Open {screen}"):
+            # scroll_to only scrolls down. Before the list is drawn it misses
+            # rows near the top, then scrolls past them.
+            await self.find(self.TITLE)
             await self.scroll_to(rid(screen + "Btn"))
             await self.tap(rid(screen + "Btn"))
 

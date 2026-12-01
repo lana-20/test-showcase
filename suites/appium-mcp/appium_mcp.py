@@ -61,6 +61,15 @@ async def answer_not_responding(client: McpClient) -> None:
             await client.ok("appium_gesture", action="tap", elementUUID=element)
 
 
+async def capture_failure(client: McpClient) -> None:
+    """Attach the screen and its page source while the Appium session is open.
+    mcp_session's own screenshot comes after this block quits the session, too
+    late to see anything."""
+    with contextlib.suppress(Exception), allure.step("Capture the screen on failure"):
+        await client.call("appium_screenshot", returnRawBase64=True)
+        await client.call("appium_get_page_source")
+
+
 @contextlib.asynccontextmanager
 async def appium_mcp(open_session: bool = True) -> AsyncIterator[McpClient]:
     """One server and one Appium session for one test; both end with the block."""
@@ -80,6 +89,10 @@ async def appium_mcp(open_session: bool = True) -> AsyncIterator[McpClient]:
             await answer_not_responding(client)
         try:
             yield client
+        except BaseException:
+            if open_session:
+                await capture_failure(client)
+            raise
         finally:
             if open_session:
                 with allure.step("Quit the test's Appium session"):
