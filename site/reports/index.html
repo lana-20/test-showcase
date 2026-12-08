@@ -45,7 +45,7 @@
       if (!cfg) return;
       const entries = [];
       for (const s of cfg.suites) {
-        entries.push({ id: s.id, accent: s.group, title: s.title, sub: s.proves });
+        entries.push({ id: s.id, accent: s.group, title: s.title.replace(/ (client|server)\b/g, ""), sub: s.proves }); // "Vibium · Python", "Appium · MCP"
         for (const x of s.extra || []) entries.push({ id: x.id, accent: s.group, title: x.label, sub: x.about || "", optional: x.optional, pending: x.pending });
       }
       const list = document.getElementById("rlist");
