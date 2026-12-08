@@ -36,7 +36,7 @@
   const STATE_WORD = { nominal: "Nominal", caution: "Caution", critical: "Critical", standby: "Standby" };
   // Short names for the schematic, where space is tight.
   const short = (title) => title.replace(" · MCP server", " MCP").replace(" · Python client", " Python").replace(" · C# (.NET)", " .NET")
-    .replace(" · Java", " Java").replace(" · CLI", " CLI").replace("Selenium WebDriver BiDi", "Selenium BiDi");
+    .replace(" · Java", " Java").replace(" · TypeScript", " TS").replace(" · CLI", " CLI").replace("Selenium WebDriver BiDi", "Selenium BiDi");
 
   function el(tag, props = {}, ...children) {
     const node = document.createElement(tag);
