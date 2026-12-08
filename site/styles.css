@@ -81,7 +81,8 @@ code { font: 13px/1.4 var(--mono); overflow-wrap: anywhere; }
 .clock b { color: var(--g-web); font-weight: 500; }
 @media (max-width: 600px) {
   .clock { display: none; }
-  .bar nav { margin-left: 0; flex-wrap: nowrap; overflow-x: auto; gap: 16px; width: 100%; }
+  .bar nav { margin-left: 0; gap: 0 16px; width: 100%; }
+  .bar nav a { flex: none; }
   .bar-in { padding-block: 6px; }
 }
 
@@ -290,3 +291,13 @@ details.more p { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; }
 
 .foot { border-top: 1px solid var(--line-2); margin-top: 28px; padding-block: 24px 36px; font-size: 15px; color: var(--ink-2); }
 .foot p { margin: 4px 0; }
+
+/* Testing pyramid: widest layer at the base, one color per layer. */
+.pyramid { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; justify-items: center; }
+.pyramid li { --w: 100%; width: var(--w); box-sizing: border-box; padding: 14px 22px 16px; background: color-mix(in srgb, var(--c) 14%, var(--surface)); border-top: 4px solid var(--c); clip-path: var(--cut); text-align: center; }
+.pyramid .kind { display: inline-block; padding: 3px 8px; background: var(--c); color: var(--on-fill); font: 600 12px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.pyramid h3 { margin: 8px 0 4px; font: 600 18px/1.2 var(--display); color: var(--c); }
+.pyramid p { margin: 0; color: var(--ink-2); max-width: 62ch; margin-inline: auto; }
+.pyramid .q { margin-bottom: 6px; color: var(--ink); font-style: italic; }
+.pyramid a { color: var(--ink); }
+@media (max-width: 720px) { .pyramid li { width: 100%; } }

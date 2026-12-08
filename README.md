@@ -4,6 +4,17 @@
 
 Fourteen small, real test suites. Each one has its own CI, runs from one script, and publishes an Allure report with history to GitHub Pages.
 
+The suites follow the AI-enhanced testing pyramid, with deterministic and agentic layers:
+
+| Layer | Kind | Question | Here |
+| --- | --- | --- | --- |
+| Human QA | Human | Is this actually good? | Root-caused issues filed against [Vibium](https://github.com/VibiumDev/vibium) |
+| Vibe checks (AI and MCP) | Agentic, AI | Does the app still feel sane after changes? | The five MCP suites here, and [Mobium's agent evals](https://github.com/mobiumdev/mobium-evals) |
+| Traditional automation | Deterministic | Did the workflow behave exactly as expected? | The other nine suites here: APIs and CLIs |
+| Unit and integration | Deterministic | Did the code behave correctly? | Each tool's own repo |
+
+Deterministic tests guard correctness, AI guards sanity, and humans guard intent. See [the article](https://medium.com/womenintechnology/ai-testing-isnt-replacing-deterministic-tests-it-s-replacing-manual-eyeballing-512c9c1274ee).
+
 | # | Suite | Stack | Target | CI |
 |---|---|---|---|---|
 | 1 | Playwright · TypeScript | TypeScript, `@playwright/test`, allure-playwright | Demo web app (Chromium) | GitHub Actions in 3 shards, plus a Kubernetes Job on kind |
