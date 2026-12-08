@@ -7,18 +7,18 @@ Fourteen small, real test suites. Each one has its own CI, runs from one script,
 | # | Suite | Stack | Target | CI |
 |---|---|---|---|---|
 | 1 | Playwright · TypeScript | TypeScript, `@playwright/test`, allure-playwright | Demo web app (Chromium) | GitHub Actions in 3 shards, plus a Kubernetes Job on kind |
-| 2 | Vibium · Python client | Python, pytest, pytest-xdist, `vibium`, allure-pytest | Demo web app (Chrome over WebDriver BiDi) | GitLab CI |
+| 2 | Vibium · Python | Python, pytest, pytest-xdist, `vibium`, allure-pytest | Demo web app (Chrome over WebDriver BiDi) | GitLab CI |
 | 3 | Appium · Java | Java 21, JUnit 6, Appium java-client, allure-jupiter, Gradle (Kotlin DSL) | MobiumApp on an Android 15 emulator | Jenkins (declarative Jenkinsfile in Jenkinsfile Runner) |
-| 4 | Vibium · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `vibium mcp` over stdio, driving the demo app | Azure Pipelines |
-| 5 | Mobium · Python client | Python, Mobium client, pytest, allure-pytest | MobiumApp on an Android 15 emulator | CircleCI |
+| 4 | Vibium · MCP | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `vibium mcp` over stdio, driving the demo app | Azure Pipelines |
+| 5 | Mobium · Python | Python, Mobium client, pytest, allure-pytest | MobiumApp on an Android 15 emulator | CircleCI |
 | 6 | Selenium WebDriver BiDi · Java | Java 21, Selenium 4.54, JUnit 5, allure-junit5, Maven | Demo web app on Chrome, Firefox and Edge (WebDriver BiDi) | Selenium Grid on Kubernetes (kind), from GitHub Actions |
 | 7 | Mobium · C# (.NET) | C#, .NET 10, Mobium .NET client, NUnit, xUnit and MSTest, Allure | MobiumApp on an Android 15 emulator | GitHub Actions, one job and emulator per runner |
 | 8 | Playwright · CLI | TypeScript, `@playwright/test`, playwright-cli, allure-playwright | Demo web app and its planted-bug variants (Chromium) | GitHub Actions |
 | 9 | Vibium · CLI | TypeScript, `@playwright/test`, vibium CLI, allure-playwright | Demo web app and its planted-bug variants (Chrome for Testing) | GitHub Actions |
-| 10 | Playwright · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@playwright/mcp` over stdio, driving the demo app (Chromium) | GitHub Actions |
-| 11 | Selenium · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@angiejones/mcp-selenium` over stdio, driving the demo app (Chrome) | GitHub Actions in 2 shards |
-| 12 | Appium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `appium-mcp` over stdio, MobiumApp on an Android 15 emulator | GitHub Actions |
-| 13 | Mobium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `mobium mcp` over stdio, MobiumApp on an Android 15 emulator | GitHub Actions |
+| 10 | Playwright · MCP | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@playwright/mcp` over stdio, driving the demo app (Chromium) | GitHub Actions |
+| 11 | Selenium · MCP | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@angiejones/mcp-selenium` over stdio, driving the demo app (Chrome) | GitHub Actions in 2 shards |
+| 12 | Appium · MCP | Python, MCP SDK, pytest-asyncio, allure-pytest | `appium-mcp` over stdio, MobiumApp on an Android 15 emulator | GitHub Actions |
+| 13 | Mobium · MCP | Python, MCP SDK, pytest-asyncio, allure-pytest | `mobium mcp` over stdio, MobiumApp on an Android 15 emulator | GitHub Actions |
 | 14 | Mobium · CLI | Python, pytest, allure-pytest | `mobium --json` commands, MobiumApp on an Android 15 emulator | GitHub Actions |
 
 Until an external CI account is connected, that suite runs on GitHub Actions from the same script and image. The page says so ("Ran on: GitHub Actions · GitLab CI pipeline ready") and never shows a CI that did not produce the report. [SETUP.md](SETUP.md) covers connecting each account.
