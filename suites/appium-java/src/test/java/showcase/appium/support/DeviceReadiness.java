@@ -54,6 +54,23 @@ public final class DeviceReadiness {
         }
     }
 
+    /**
+     * What is wrong with the device right now, or null if it is online and
+     * booted. One look, no waiting: AppiumExtension asks after a failed
+     * session start, to tell a dropped device from a real setup failure.
+     */
+    public static String problem() {
+        try {
+            String serial = onlineDevice();
+            if (serial == null) {
+                return Config.udid() != null ? Config.udid() + " is offline or missing" : "no single online device";
+            }
+            return "1".equals(shell(serial, "getprop sys.boot_completed").trim()) ? null : serial + " has not finished booting";
+        } catch (IOException e) {
+            return "adb server did not answer: " + e.getMessage();
+        }
+    }
+
     /** The serial of the configured device (ANDROID_SERIAL) if it is online, or of the only online device. */
     private static String onlineDevice() throws IOException {
         String wanted = Config.udid();

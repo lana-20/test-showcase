@@ -36,6 +36,24 @@ public static class Adb
         }
     }
 
+    /// <summary>
+    /// What is wrong with the device right now, or null if it is online and
+    /// booted. One look, no waiting: DeviceSession asks after a failed session
+    /// start, to tell a dropped device from a real setup failure.
+    /// </summary>
+    public static string? Problem()
+    {
+        try
+        {
+            if (Run("get-state").Trim() != "device") return "offline";
+            return Run("shell", "getprop", "sys.boot_completed").Trim() == "1" ? null : "booting";
+        }
+        catch (Exception e) when (e is InvalidOperationException or TimeoutException)
+        {
+            return e.Message.Contains("offline") ? "offline" : "missing";
+        }
+    }
+
     public static string Run(params string[] args)
     {
         var info = new ProcessStartInfo("adb")

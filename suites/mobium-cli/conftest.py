@@ -7,11 +7,16 @@ from __future__ import annotations
 
 import os
 import pathlib
+import sys
 
 import allure
 import pytest
 
 from mobium_cli import Mobium
+
+# Waits for the emulator, and retries a session setup the device dropped (android_device.py).
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "android-common"))
+import android_device  # noqa: E402
 
 APK = pathlib.Path(os.environ.get("APP_PATH", "apps/MobiumApp-android.apk")).resolve()
 
@@ -21,7 +26,8 @@ def installed_apk():
     assert APK.exists(), f"MobiumApp APK not found at {APK}; set APP_PATH"
     cli = Mobium()
     with allure.step(f"Prepare the device: install {APK.name}"):
-        cli.run("session", "start")
+        android_device.wait_until_ready()
+        android_device.setup("the Mobium session start", lambda: cli.run("session", "start"))
         try:
             cli.run("install", str(APK))
         finally:
@@ -34,7 +40,9 @@ def mobium(installed_apk, request):
     """This test's own Mobium session: started before the test, ended after it."""
     cli = Mobium()
     with allure.step("Start the test's Mobium session"):
-        cli.run("session", "start")
+        android_device.wait_until_ready()
+        # Once more only if the device dropped while the session started.
+        android_device.setup("the Mobium session start", lambda: cli.run("session", "start"))
         # A CI emulator sometimes raises "<app> isn't responding" (Close app / Wait) over
         # the app; the Pixel Launcher did over MobiumApp. This rule presses Wait wherever
         # an action or a wait meets that dialog, and carries on. No test is retried.

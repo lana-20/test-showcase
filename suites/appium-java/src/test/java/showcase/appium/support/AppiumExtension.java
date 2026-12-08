@@ -29,9 +29,31 @@ public final class AppiumExtension
     @Override
     public void beforeEach(ExtensionContext context) {
         Allure.step("Wait for the device to be online and booted", DeviceReadiness::waitUntilReady);
-        AndroidDriver driver = Allure.step("Start the test's Appium UiAutomator2 session", DriverFactory::create);
+        AndroidDriver driver = startSession();
         Allure.step("Answer an \"isn't responding\" dialog if one is up", () -> SystemDialogs.answerNotResponding(driver));
         context.getStore(NS).put(AndroidDriver.class, driver);
+    }
+
+    /**
+     * Starts the session. If that fails and the device is then offline or
+     * missing, waits for it and starts once more, as its own Allure step with
+     * the first error attached. A failure on a healthy device is thrown as it
+     * is, and a test's body is never retried.
+     */
+    private static AndroidDriver startSession() {
+        try {
+            return Allure.step("Start the test's Appium UiAutomator2 session", DriverFactory::create);
+        } catch (Exception first) {
+            String problem = DeviceReadiness.problem();
+            if (problem == null) {
+                throw first;
+            }
+            return Allure.step("The device dropped while the session started (" + problem + "): wait for it, then try once more", () -> {
+                Allure.attachment("first error", first.toString());
+                DeviceReadiness.waitUntilReady();
+                return DriverFactory.create();
+            });
+        }
     }
 
     @Override
