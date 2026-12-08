@@ -29,7 +29,7 @@
   const duration = (ms) => {
     if (!ms && ms !== 0) return null;
     const s = Math.round(ms / 1000);
-    return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
+    return s < 60 ? `${s}\u00a0s` : `${Math.floor(s / 60)}\u00a0min ${s % 60}\u00a0s`; // a unit never wraps alone
   };
   const failedOf = (st) => st.failed + (st.broken || 0);
   const state = (st) => (!st ? "standby" : st.outcome === "passed" ? "nominal" : st.outcome === "failed" ? "critical" : "caution");
