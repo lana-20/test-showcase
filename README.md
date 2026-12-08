@@ -2,7 +2,7 @@
 
 **Live site: https://lana-20.github.io/test-showcase** · [All reports](https://lana-20.github.io/test-showcase/reports/) · [Demo web app](https://lana-20.github.io/test-showcase/demo/)
 
-Thirteen small, real test suites. Each one has its own CI, runs from one script, and publishes an Allure report with history to GitHub Pages.
+Fourteen small, real test suites. Each one has its own CI, runs from one script, and publishes an Allure report with history to GitHub Pages.
 
 | # | Suite | Stack | Target | CI |
 |---|---|---|---|---|
@@ -13,12 +13,13 @@ Thirteen small, real test suites. Each one has its own CI, runs from one script,
 | 5 | Mobium | Python, Mobium client, pytest, allure-pytest | MobiumApp on an Android 15 emulator | CircleCI |
 | 6 | Selenium WebDriver BiDi | Java 21, Selenium 4.54, JUnit 5, allure-junit5, Maven | Demo web app on Chrome, Firefox and Edge (WebDriver BiDi) | Selenium Grid on Kubernetes (kind), from GitHub Actions |
 | 7 | Mobium · C# (.NET) | C#, .NET 10, Mobium .NET client, NUnit, xUnit and MSTest, Allure | MobiumApp on an Android 15 emulator | GitHub Actions, one job and emulator per runner |
-| 8 | Browser CLIs | TypeScript, `@playwright/test`, playwright-cli, vibium CLI, allure-playwright | Demo web app and its planted-bug variants (Chromium, Chrome for Testing) | GitHub Actions |
-| 9 | Playwright · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@playwright/mcp` over stdio, driving the demo app (Chromium) | GitHub Actions |
-| 10 | Selenium · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@angiejones/mcp-selenium` over stdio, driving the demo app (Chrome) | GitHub Actions in 2 shards |
-| 11 | Appium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `appium-mcp` over stdio, MobiumApp on an Android 15 emulator | GitHub Actions |
-| 12 | Mobium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `mobium mcp` over stdio, MobiumApp on an Android 15 emulator | GitHub Actions |
-| 13 | Mobium · CLI | Python, pytest, allure-pytest | `mobium --json` commands, MobiumApp on an Android 15 emulator | GitHub Actions |
+| 8 | Playwright · CLI | TypeScript, `@playwright/test`, playwright-cli, allure-playwright | Demo web app and its planted-bug variants (Chromium) | GitHub Actions |
+| 9 | Vibium · CLI | TypeScript, `@playwright/test`, vibium CLI, allure-playwright | Demo web app and its planted-bug variants (Chrome for Testing) | GitHub Actions |
+| 10 | Playwright · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@playwright/mcp` over stdio, driving the demo app (Chromium) | GitHub Actions |
+| 11 | Selenium · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@angiejones/mcp-selenium` over stdio, driving the demo app (Chrome) | GitHub Actions in 2 shards |
+| 12 | Appium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `appium-mcp` over stdio, MobiumApp on an Android 15 emulator | GitHub Actions |
+| 13 | Mobium · MCP server | Python, MCP SDK, pytest-asyncio, allure-pytest | `mobium mcp` over stdio, MobiumApp on an Android 15 emulator | GitHub Actions |
+| 14 | Mobium · CLI | Python, pytest, allure-pytest | `mobium --json` commands, MobiumApp on an Android 15 emulator | GitHub Actions |
 
 Until an external CI account is connected, that suite runs on GitHub Actions from the same script and image. The page says so ("Ran on: GitHub Actions · GitLab CI pipeline ready") and never shows a CI that did not produce the report. [SETUP.md](SETUP.md) covers connecting each account.
 
@@ -240,21 +241,23 @@ docker pull ghcr.io/lana-20/test-showcase-playwright:latest && docker tag ghcr.i
 ci/k8s-run.sh                           # results in /tmp/k8s-out
 ```
 
-### Browser CLIs (playwright-cli and vibium)
+### Playwright · CLI and Vibium · CLI
 
-Test code drives the demo app through the two CLIs, with no model involved. Both CLIs are pinned in
-`suites/browser-cli/package.json`.
+Test code drives the demo app through each CLI, with no model involved. They are two suites that share one test
+folder, `suites/browser-cli`, where both CLIs are pinned in `package.json`. `BROWSER_CLI` picks the CLI; each run
+script sets it and reports under its own suite name.
 
 ```sh
 (cd suites/playwright && npm ci && npx playwright install chromium)
 cd suites/browser-cli && npm ci && npx playwright-cli install-browser chromium && npx vibium install && cd ../..
-ci/run-browser-cli.sh
+ci/run-playwright-cli.sh
+ci/run-vibium-cli.sh   # serves the demo app on port 4181, never sharing a server
 ```
 
 | Tests | What they show |
 |---|---|
-| CLI scenarios (12) | Three scenarios through playwright-cli and the vibium CLI. Each passes on the app as shipped and fails at exactly the check its planted bug breaks. |
-| Controls (5) | The scripted Playwright suite passes on the app as shipped and fails exactly the intended test on each planted variant. |
+| CLI scenarios (6 per suite) | Three scenarios through that suite's CLI. Each passes on the app as shipped and fails at exactly the check its planted bug breaks. |
+| Controls (5 per suite) | The scripted Playwright suite passes on the app as shipped and fails exactly the intended test on each planted variant. Both suites run them, so each stands on its own. |
 
 The planted bugs and one UI change live in `demo-app/variants.mjs`, served under random paths. Each test has a clear
 start and quit (`tests/fixtures.ts`). The `browserSession` fixture starts the test's own CLI session before the test,

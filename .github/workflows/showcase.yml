@@ -10,7 +10,8 @@
 #   Mobium          CircleCI         when vars.MOBIUM_CI == 'circleci'
 #   Mobium .NET     GitHub Actions   (NUnit, xUnit and MSTest in turn on one emulator)
 #   Selenium BiDi   Selenium Grid on Kubernetes (kind), in this workflow
-#   Browser CLIs    GitHub Actions (playwright-cli and the vibium CLI)
+#   Playwright CLI  GitHub Actions (playwright-cli)
+#   Vibium CLI      GitHub Actions (the vibium CLI)
 #   Playwright MCP  GitHub Actions
 #   Selenium MCP    GitHub Actions
 #   Appium MCP, Mobium MCP, Mobium CLI   GitHub Actions, each on its own emulator
@@ -200,10 +201,17 @@ jobs:
         if: always()
         with: { name: results-playwright-mcp, path: out/, if-no-files-found: warn, retention-days: 14 }
 
+  # One suite per CLI, from one test folder (suites/browser-cli).
   browser-cli:
-    name: Browser CLIs (playwright-cli, vibium) · GitHub Actions
+    name: ${{ matrix.title }} · GitHub Actions
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { suite: playwright-cli, title: "Playwright · CLI" }
+          - { suite: vibium-cli, title: "Vibium · CLI" }
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.1.0
@@ -214,9 +222,12 @@ jobs:
           cd suites/browser-cli
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium   # the scripted suite in the control tests
-          npx playwright-cli install-browser chromium   # playwright-cli pins its own Playwright
-          npx vibium install                            # Chrome for Testing
-      - run: ci/run-browser-cli.sh
+          if [ "${{ matrix.suite }}" = playwright-cli ]; then
+            npx playwright-cli install-browser chromium # playwright-cli pins its own Playwright
+          else
+            npx vibium install                          # Chrome for Testing
+          fi
+      - run: ci/run-${{ matrix.suite }}.sh
         env:
           # Chrome's own sandbox needs unprivileged user namespaces, which Ubuntu 24.04
           # runners block; Chrome for Testing then exits at launch. The Vibium image
@@ -227,10 +238,10 @@ jobs:
         run: sudo dmesg --ctime | tail -200 > suites/browser-cli/test-results/dmesg.txt || true
       - uses: actions/upload-artifact@v7.0.2
         if: always()
-        with: { name: results-browser-cli, path: out/, if-no-files-found: warn, retention-days: 14 }
+        with: { name: "results-${{ matrix.suite }}", path: out/, if-no-files-found: warn, retention-days: 14 }
       - uses: actions/upload-artifact@v7.0.2
         if: failure()
-        with: { name: browser-cli-test-folders, path: suites/browser-cli/test-results/, if-no-files-found: ignore, retention-days: 14 }
+        with: { name: "${{ matrix.suite }}-test-folders", path: suites/browser-cli/test-results/, if-no-files-found: ignore, retention-days: 14 }
 
   # Sharded with pytest-split, balanced by the recorded test durations.
   selenium-mcp:
