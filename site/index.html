@@ -23,6 +23,7 @@
       </a>
       <nav aria-label="Sections">
         <a href="#systems">Systems</a>
+        <a href="#pyramid">Pyramid</a>
         <a href="#about">Operator</a>
         <a href="#skills">Skills</a>
         <a href="#how">Pipeline</a>
@@ -98,12 +99,50 @@
           <div>
             <p class="kicker">Live test suites</p>
             <h2 id="systems-title">Fourteen suites, one set of practices</h2>
-            <p class="sec-intro">Every suite uses page or screen objects, starts and quits its own session per test, and never sleeps or retries. Each one runs on every push to main and nightly; the results are read from that run. <strong>Replay last run</strong> types out a suite’s latest result, then opens its Allure report. Runs start from CI, not from this page.</p>
+            <p class="sec-intro">Every suite uses page or screen objects, starts and quits its own session per test, and never sleeps or retries. Each one runs on every push to main and nightly; the results are read from that run. <strong>Replay last run</strong> types out a suite’s latest result, then opens its Allure report. Runs start from CI, not from this page. They cover two layers of the <a href="#pyramid">testing pyramid</a>: traditional automation, and AI through MCP.</p>
           </div>
         </header>
         <div id="suite-groups">
           <noscript><p>Turn on JavaScript to see live results, or open the <a href="reports/">report index</a>.</p></noscript>
         </div>
+      </div>
+    </section>
+
+    <section class="sec" id="pyramid" aria-labelledby="pyramid-title">
+      <div class="wrap">
+        <header class="sec-h">
+          <div>
+            <p class="kicker">Testing pyramid</p>
+            <h2 id="pyramid-title">Deterministic tests guard correctness. AI guards sanity. Humans guard intent.</h2>
+            <p class="sec-intro">These suites follow the AI-enhanced testing pyramid: traditional, deterministic layers at the base and an agentic AI layer above them. The split is precision against intent. AI doesn’t replace correctness; it replaces manual eyeballing. From my article, <a href="https://medium.com/womenintechnology/ai-testing-isnt-replacing-deterministic-tests-it-s-replacing-manual-eyeballing-512c9c1274ee">“AI Testing Isn’t Replacing Deterministic Tests. It’s Replacing Manual Eyeballing”</a>.</p>
+          </div>
+        </header>
+        <ol class="pyramid" reversed>
+          <li style="--c: var(--g-agent); --w: 46%">
+            <span class="kind">Human</span>
+            <h3>Human QA</h3>
+            <p class="q">Is this actually good?</p>
+            <p>Here: 50+ root-caused issues filed against <a href="https://github.com/VibiumDev/vibium">Vibium</a>.</p>
+          </li>
+          <li style="--c: var(--caution); --w: 64%">
+            <span class="kind">Agentic · AI</span>
+            <h3>Vibe checks (AI and MCP)</h3>
+            <p class="q">Does the app still feel sane after changes?</p>
+            <p>A short prompt in place of every click and assertion: a smoke test in natural language. Here: the five MCP suites, <a href="#vibium-mcp">Vibium</a>, <a href="#playwright-mcp">Playwright</a>, <a href="#selenium-mcp">Selenium</a>, <a href="#appium-mcp">Appium</a> and <a href="#mobium-mcp">Mobium</a>, which test the MCP tools AI agents call; and <a href="https://github.com/mobiumdev/mobium-evals">Mobium’s agent evals</a> and red-team tasks.</p>
+          </li>
+          <li style="--c: var(--g-web); --w: 82%">
+            <span class="kind">Deterministic</span>
+            <h3>Traditional automation</h3>
+            <p class="q">Did the workflow behave exactly as expected?</p>
+            <p>Here: the other nine suites on this page, through the <a href="#playwright">Playwright</a>, <a href="#selenium-bidi">Selenium</a>, <a href="#appium-java">Appium</a>, <a href="#vibium-python">Vibium</a> and <a href="#mobium">Mobium</a> APIs and CLIs.</p>
+          </li>
+          <li style="--c: var(--nominal); --w: 100%">
+            <span class="kind">Deterministic</span>
+            <h3>Unit and integration tests</h3>
+            <p class="q">Did the code behave correctly?</p>
+            <p>Here: in each tool’s own repo, such as <a href="https://github.com/mobiumdev/mobium">Mobium’s</a> Go tests.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
