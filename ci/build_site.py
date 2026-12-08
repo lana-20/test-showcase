@@ -132,7 +132,7 @@ def main() -> int:
     version = (os.environ.get("GITHUB_SHA") or "dev")[:12]
     index = args.out / "index.html"
     page = index.read_text(encoding="utf-8")
-    for asset in ("styles.css", "hero.js", "app.js"):
+    for asset in ("styles.css", "app.js"):
         page = page.replace(f'"{asset}"', f'"{asset}?v={version}"')
     index.write_text(page, encoding="utf-8")
     config = json.loads((REPO / "site" / "suites.json").read_text(encoding="utf-8"))

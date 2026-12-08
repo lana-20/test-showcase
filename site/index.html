@@ -3,54 +3,117 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <title>Lana Begunova · SDET: Mobile, Web and AI Test Automation</title>
   <meta name="description" content="Lana Begunova, SDET. Fourteen live test suites: Playwright, Vibium, Appium, Selenium WebDriver BiDi and Mobium (Python and C#); the Vibium, Playwright, Selenium, Appium and Mobium MCP servers; and the playwright-cli, vibium and Mobium CLIs. They run on five CI systems and Kubernetes, with Allure reports.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="hero" aria-labelledby="name">
-    <canvas id="waves" aria-hidden="true"></canvas>
-    <div class="hero-inner">
-      <div class="hero-text">
-        <div class="portrait">
-          <img src="lana.jpg" alt="Lana Begunova" width="480" height="480" decoding="async">
-        </div>
-        <p class="eyebrow">SDET · Seattle</p>
-        <h1 id="name">Lana Begunova</h1>
-        <p class="role">Mobile, Web and AI Test Automation</p>
-        <p class="pitch">Fourteen test suites in one repo, across web, mobile and AI-agent tooling. They run on every push and every night, and the results below are read live from the latest run.</p>
-        <ul class="hero-links" aria-label="Profiles">
-          <li><a class="btn primary" href="#suites">See the live suites</a></li>
-          <li><a class="btn" href="https://github.com/lana-20">GitHub</a></li>
-          <li><a class="btn" href="https://www.linkedin.com/in/lanabegunova">LinkedIn</a></li>
-        </ul>
-      </div>
-      <dl class="scoreboard" id="scoreboard" aria-label="Latest results">
-        <div><dt>Suites</dt><dd data-k="suites">14</dd></div>
-        <div><dt>Tests passing</dt><dd data-k="passed">…</dd></div>
-        <div><dt>Failing</dt><dd data-k="failed">…</dd></div>
-        <div><dt>Last run</dt><dd data-k="last">…</dd></div>
-      </dl>
+  <header class="bar">
+    <div class="wrap bar-in">
+      <a class="mark" href="#top" aria-label="Lana Begunova, test showcase">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="none" stroke="#2f6f95"/><circle cx="11" cy="11" r="4" fill="#38d6ff"/><path d="M11 0v5M11 17v5M0 11h5M17 11h5" stroke="#38d6ff"/></svg>
+        Test showcase
+      </a>
+      <nav aria-label="Sections">
+        <a href="#systems">Systems</a>
+        <a href="#about">Operator</a>
+        <a href="#skills">Skills</a>
+        <a href="#how">Pipeline</a>
+        <a href="reports/">Reports</a>
+      </nav>
+      <span class="clock" aria-hidden="true">UTC <b id="clock">--:--:--</b></span>
     </div>
-    <ul class="hero-static" aria-hidden="true"></ul>
   </header>
 
   <main id="main">
-    <section class="section" id="about" aria-labelledby="about-title">
+    <div class="wrap deck" id="top">
+      <section class="pnl op" aria-labelledby="name">
+        <div class="pnl-h"><h2>Operator</h2><span class="code">SDET · Seattle</span></div>
+        <div class="id">
+          <div class="portrait"><img src="lana.jpg" alt="Lana Begunova" width="480" height="480" decoding="async"></div>
+          <div>
+            <h1 id="name">Lana Begunova</h1>
+            <p class="role">Mobile, Web and AI Test Automation</p>
+          </div>
+        </div>
+        <p class="pitch">Fourteen test suites in one repo, across web, mobile and AI-agent tooling. They run on every push and every night. Everything on this display is read live from the latest run.</p>
+        <ul class="links" aria-label="Profiles">
+          <li><a class="btn primary" href="#systems">Live suites</a></li>
+          <li><a class="btn" href="https://github.com/lana-20">GitHub</a></li>
+          <li><a class="btn" href="https://www.linkedin.com/in/lanabegunova">LinkedIn</a></li>
+        </ul>
+      </section>
+
+      <section class="pnl fig-pnl" aria-labelledby="fig-title">
+        <div class="pnl-h"><h2 id="fig-title">Systems schematic</h2><span class="code" id="fig-code">Awaiting telemetry</span></div>
+        <div class="fig" id="schematic" role="img" aria-label="Each suite as a node on its group's orbit, coloured by its last run"></div>
+        <ul class="legend" aria-label="Status colours">
+          <li><span class="lamp nominal"></span>Nominal: passed</li>
+          <li><span class="lamp caution"></span>Caution: run broke</li>
+          <li><span class="lamp critical"></span>Critical: tests failed</li>
+          <li><span class="lamp standby"></span>Standby: no run yet</li>
+        </ul>
+      </section>
+
+      <section class="pnl tel" aria-labelledby="tel-title" aria-live="polite">
+        <div class="pnl-h"><h2 id="tel-title">Telemetry</h2><span class="code">Latest run</span></div>
+        <dl class="readouts" id="readouts">
+          <div class="wide"><dt class="lbl">Tests passing</dt><dd data-k="passed">…</dd></div>
+          <div><dt class="lbl">Failing</dt><dd data-k="failed">…</dd></div>
+          <div><dt class="lbl">Pass rate</dt><dd data-k="rate">…</dd></div>
+          <div><dt class="lbl">Suites nominal</dt><dd data-k="suites">…</dd></div>
+          <div><dt class="lbl">Last run</dt><dd data-k="last">…</dd></div>
+          <div><dt class="lbl">CI targets</dt><dd data-k="ci">…</dd></div>
+          <div><dt class="lbl">Slowest suite</dt><dd data-k="slow">…</dd></div>
+        </dl>
+        <p class="state-line" id="state-line"><span class="lamp standby"></span><span>Reading status files</span></p>
+        <p class="tel-note">No retries anywhere: a flaky test shows as a failure here.</p>
+      </section>
+    </div>
+
+    <div class="wrap">
+      <section class="pnl runs" aria-labelledby="runs-title">
+        <div class="pnl-h"><h2 id="runs-title">Run time by suite</h2><span class="code" id="runs-code"></span></div>
+        <ul class="run-rows" id="run-rows">
+          <li class="runs-head" aria-hidden="true"><span>Suite</span><span></span><span>Tests</span><span>Time</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="sec" id="systems" aria-labelledby="systems-title">
       <div class="wrap">
-        <header class="sec-head">
-          <p class="kicker">About</p>
-          <h2 id="about-title">SDET with 8 years of web and mobile test automation</h2>
-          <p class="sec-intro">I build test automation and the tools under it, and I test the tools AI agents use.</p>
+        <header class="sec-h">
+          <div>
+            <p class="kicker">Live test suites</p>
+            <h2 id="systems-title">Fourteen suites, one set of practices</h2>
+            <p class="sec-intro">Every suite uses page or screen objects, starts and quits its own session per test, and never sleeps or retries. Each one runs on every push to main and nightly; the results are read from that run.</p>
+          </div>
         </header>
-        <div class="sec-body split">
-          <div class="prose">
+        <div id="suite-groups">
+          <noscript><p>Turn on JavaScript to see live results, or open the <a href="reports/">report index</a>.</p></noscript>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="about" aria-labelledby="about-title">
+      <div class="wrap">
+        <header class="sec-h">
+          <div>
+            <p class="kicker">Operator file</p>
+            <h2 id="about-title">SDET with 8 years of web and mobile test automation</h2>
+            <p class="sec-intro">I build test automation and the tools under it, and I test the tools AI agents use.</p>
+          </div>
+        </header>
+        <div class="split">
+          <div class="pnl prose">
+            <div class="pnl-h"><h3>Work</h3></div>
             <p>
               I created <a href="https://github.com/mobiumdev/mobium">Mobium</a>, open-source mobile app automation
               for AI agents and humans. One Go binary drives Android and iOS apps on emulators, simulators and real
@@ -67,29 +130,31 @@
               MCP server.
             </p>
           </div>
-          <div class="panel">
-            <h3 class="panel-title">Talks and writing</h3>
+          <div class="pnl">
+            <div class="pnl-h"><h3>Talks and writing</h3></div>
             <ul class="entries">
-              <li><span class="label">Talk</span><span>Microsoft Reactor (InnovateQA): “Configuring and Launching Appium Mobile Sessions in 30 Minutes”</span></li>
-              <li><span class="label">Talk</span><span>Microsoft Reactor (InnovateQA): “Valet All-Day: Next-Gen AI-Native Mobile Stack”</span></li>
-              <li><span class="label">Podcast</span><span>AB Testing podcast, Episode 238</span></li>
-              <li><span class="label">Book</span><span>“Simply Automation” (as Serene Dipster)</span></li>
+              <li><span class="lbl">Talk</span><span>Microsoft Reactor (InnovateQA): “Configuring and Launching Appium Mobile Sessions in 30 Minutes”</span></li>
+              <li><span class="lbl">Talk</span><span>Microsoft Reactor (InnovateQA): “Valet All-Day: Next-Gen AI-Native Mobile Stack”</span></li>
+              <li><span class="lbl">Podcast</span><span>AB Testing podcast, Episode 238</span></li>
+              <li><span class="lbl">Book</span><span>“Simply Automation” (as Serene Dipster)</span></li>
             </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="skills" aria-labelledby="skills-title">
+    <section class="sec" id="skills" aria-labelledby="skills-title">
       <div class="wrap">
-        <header class="sec-head">
-          <p class="kicker">Skills</p>
-          <h2 id="skills-title">Tools at a glance</h2>
-          <p class="sec-intro">Linked tools have a live suite on this page.</p>
+        <header class="sec-h">
+          <div>
+            <p class="kicker">Skills</p>
+            <h2 id="skills-title">Tools at a glance</h2>
+            <p class="sec-intro">Linked tools have a live suite on this page.</p>
+          </div>
         </header>
-        <div class="sec-body skills">
-          <div class="skill-group">
-            <h3>Mobile</h3>
+        <div class="skills">
+          <div class="pnl">
+            <div class="pnl-h"><h3>Mobile</h3></div>
             <ul class="chips">
               <li><a class="chip" href="#appium-java">Appium</a></li>
               <li><span class="chip">XCUITest</span></li>
@@ -99,8 +164,8 @@
               <li><a class="chip" href="#mobium-dotnet">Mobium .NET client</a></li>
             </ul>
           </div>
-          <div class="skill-group">
-            <h3>Web</h3>
+          <div class="pnl">
+            <div class="pnl-h"><h3>Web</h3></div>
             <ul class="chips">
               <li><a class="chip" href="#playwright">Playwright</a></li>
               <li><a class="chip" href="#selenium-bidi">Selenium WebDriver BiDi</a></li>
@@ -108,8 +173,8 @@
               <li><a class="chip" href="#vibium-python">Vibium</a></li>
             </ul>
           </div>
-          <div class="skill-group">
-            <h3>AI and agents</h3>
+          <div class="pnl">
+            <div class="pnl-h"><h3>AI and agents</h3></div>
             <ul class="chips">
               <li><a class="chip" href="#vibium-mcp">MCP</a></li>
               <li><span class="chip">AI agents</span></li>
@@ -120,8 +185,8 @@
               <li><span class="chip">Red-teaming</span></li>
             </ul>
           </div>
-          <div class="skill-group">
-            <h3>Languages</h3>
+          <div class="pnl">
+            <div class="pnl-h"><h3>Languages</h3></div>
             <ul class="chips">
               <li><a class="chip" href="#playwright">JavaScript/TypeScript</a></li>
               <li><a class="chip" href="#vibium-python">Python</a></li>
@@ -130,8 +195,8 @@
               <li><span class="chip">Go</span></li>
             </ul>
           </div>
-          <div class="skill-group">
-            <h3>Test runners</h3>
+          <div class="pnl">
+            <div class="pnl-h"><h3>Test runners</h3></div>
             <ul class="chips">
               <li><a class="chip" href="#playwright">@playwright/test</a></li>
               <li><a class="chip" href="#vibium-python">pytest</a></li>
@@ -141,16 +206,16 @@
               <li><a class="chip" href="#mobium-dotnet">MSTest</a></li>
             </ul>
           </div>
-          <div class="skill-group">
-            <h3>Build tools</h3>
+          <div class="pnl">
+            <div class="pnl-h"><h3>Build tools</h3></div>
             <ul class="chips">
               <li><a class="chip" href="#selenium-bidi">Maven</a></li>
               <li><a class="chip" href="#appium-java">Gradle</a></li>
               <li><a class="chip" href="#mobium-dotnet">.NET CLI / MSBuild</a></li>
             </ul>
           </div>
-          <div class="skill-group">
-            <h3>CI and reporting</h3>
+          <div class="pnl">
+            <div class="pnl-h"><h3>CI and reporting</h3></div>
             <ul class="chips">
               <li><a class="chip" href="#playwright">GitHub Actions</a></li>
               <li><a class="chip" href="#vibium-python">GitLab CI</a></li>
@@ -160,15 +225,15 @@
               <li><a class="chip" href="reports/">Allure</a></li>
             </ul>
           </div>
-          <div class="skill-group">
-            <h3>Cloud browsers and devices</h3>
+          <div class="pnl">
+            <div class="pnl-h"><h3>Cloud browsers and devices</h3></div>
             <ul class="chips">
               <li><a class="chip" href="#playwright">Kernel</a></li>
               <li><a class="chip" href="#appium-java">Firebase Test Lab</a></li>
             </ul>
           </div>
-          <div class="skill-group">
-            <h3>Containers</h3>
+          <div class="pnl">
+            <div class="pnl-h"><h3>Containers</h3></div>
             <ul class="chips">
               <li><a class="chip" href="#how">Docker</a></li>
               <li><a class="chip" href="#how">Docker Compose</a></li>
@@ -180,86 +245,47 @@
       </div>
     </section>
 
-    <section class="section" id="suites" aria-labelledby="suites-title">
+    <section class="sec" id="how" aria-labelledby="how-title">
       <div class="wrap">
-        <header class="sec-head">
-          <p class="kicker">Live test suites</p>
-          <h2 id="suites-title">Fourteen suites, one set of practices</h2>
-          <p class="sec-intro">Every suite uses page or screen objects, starts and quits its own session per test, and never sleeps or retries. Each one runs on every push to main and nightly; the results are read from that run.</p>
+        <header class="sec-h">
+          <div>
+            <p class="kicker">Pipeline</p>
+            <h2 id="how-title">How it’s built</h2>
+            <p class="sec-intro">Each suite runs from one script and, where it can, one Docker image, whichever CI calls it. Every run writes Allure results and a small status file, and GitHub Actions gathers them into the reports and this page.</p>
+          </div>
         </header>
-        <div class="sec-body" id="suite-groups">
-          <noscript><p>Turn on JavaScript to see live results, or open the <a href="reports/">report index</a>.</p></noscript>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="how" aria-labelledby="how-title">
-      <div class="wrap">
-        <header class="sec-head">
-          <p class="kicker">Pipeline</p>
-          <h2 id="how-title">How it’s built</h2>
-          <p class="sec-intro">Each suite runs from one script and, where it can, one Docker image, whichever CI calls it. Every run writes Allure results and a small status file, and GitHub Actions gathers them into the reports and this page.</p>
-        </header>
-        <ol class="sec-body flow">
-          <li class="stage">
-            <span class="label">Source</span>
-            <strong>One repo, fourteen run scripts</strong>
-            <span>ci/run-&lt;suite&gt;.sh, plus a demo web app the web suites test</span>
-          </li>
-          <li class="stage">
-            <span class="label">Images</span>
-            <strong>Docker images on GHCR</strong>
-            <span>Built on every push to main; Compose and kind use the same images</span>
-          </li>
-          <li class="stage">
-            <span class="label">Run</span>
-            <strong>Five CIs and Kubernetes</strong>
-            <span>GitHub Actions, GitLab CI, Jenkins, Azure Pipelines, CircleCI and kind; each suite names its own</span>
-          </li>
-          <li class="stage">
-            <span class="label">Report</span>
-            <strong>Allure, with history</strong>
-            <span>One report per suite, with trends kept across runs</span>
-          </li>
-          <li class="stage">
-            <span class="label">Publish</span>
-            <strong>GitHub Pages</strong>
-            <span>This page reads each suite’s status file</span>
-          </li>
+        <ol class="flow">
+          <li class="stage"><span class="lbl">Source</span><strong>One repo, fourteen run scripts</strong><span>ci/run-&lt;suite&gt;.sh, plus a demo web app the web suites test</span></li>
+          <li class="stage"><span class="lbl">Images</span><strong>Docker images on GHCR</strong><span>Built on every push to main; Compose and kind use the same images</span></li>
+          <li class="stage"><span class="lbl">Run</span><strong>Five CIs and Kubernetes</strong><span>GitHub Actions, GitLab CI, Jenkins, Azure Pipelines, CircleCI and kind; each suite names its own</span></li>
+          <li class="stage"><span class="lbl">Report</span><strong>Allure, with history</strong><span>One report per suite, with trends kept across runs</span></li>
+          <li class="stage"><span class="lbl">Publish</span><strong>GitHub Pages</strong><span>This page reads each suite’s status file</span></li>
         </ol>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="wrap footer-inner">
+  <footer class="foot">
+    <div class="wrap">
       <p><strong>Lana Begunova</strong> · <a href="https://github.com/lana-20">github.com/lana-20</a> · <a href="https://www.linkedin.com/in/lanabegunova">linkedin.com/in/lanabegunova</a></p>
       <p class="muted">Source and run instructions: <a href="https://github.com/lana-20/test-showcase">lana-20/test-showcase</a> · <a href="reports/">All test reports</a></p>
     </div>
   </footer>
 
   <template id="suite-template">
-    <article class="suite">
-      <div class="suite-main">
-        <h4 class="suite-title"></h4>
-        <p class="proves"></p>
-        <ul class="highlights"></ul>
-        <ul class="tags" aria-label="Stack"></ul>
-        <details class="more">
-          <summary>How it works</summary>
-          <p class="desc"></p>
-        </details>
-      </div>
-      <aside class="check" aria-live="polite">
-        <div class="check-head"></div>
-        <dl class="meta"></dl>
-        <div class="actions"></div>
-        <ul class="extra"></ul>
-      </aside>
+    <article class="pnl suite">
+      <div class="pnl-h"><h4 class="suite-title"><span class="lamp"></span><span class="t"></span></h4><span class="code"></span></div>
+      <div class="gauge"><div class="check-head"></div><div class="gauge-bar"></div></div>
+      <p class="proves"></p>
+      <ul class="highlights"></ul>
+      <ul class="tags" aria-label="Stack"></ul>
+      <dl class="meta"></dl>
+      <ul class="extra"></ul>
+      <details class="more"><summary>How it works</summary><p class="desc"></p></details>
+      <div class="actions"></div>
     </article>
   </template>
 
-  <script src="hero.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

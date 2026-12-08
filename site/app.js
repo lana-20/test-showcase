@@ -1,14 +1,16 @@
-// Renders the suites, grouped, from suites.json and each suite's status JSON
-// (data/status/<id>.json, written by ci/lib/status.py on whichever CI ran it),
-// and fills the hero's scoreboard from the same files.
-(() => {
-  "use strict";
+// Renders the display from suites.json and each suite's status JSON
+// (data/status/<id>.json, written by ci/lib/status.py on whichever CI ran it):
+// the systems schematic, the telemetry readouts, run time by suite and one
+// panel per suite. Status colours: cyan nominal (passed), amber caution (the
+// run broke), red critical (tests failed), grey standby (no run yet).
+{
   const REPO = "https://github.com/lana-20/test-showcase";
+  const NS = "http://www.w3.org/2000/svg";
 
   const getJSON = (url) =>
     fetch(url, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
-  function ago(iso) {
+  const ago = (iso) => {
     const then = new Date(iso);
     if (Number.isNaN(then.getTime())) return "";
     const s = Math.round((Date.now() - then.getTime()) / 1000);
@@ -19,19 +21,22 @@
       }
     }
     return "just now";
-  }
-
-  function when(iso) {
+  };
+  const when = (iso) => {
     const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return "unknown";
-    return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-  }
-
-  function duration(ms) {
+    return Number.isNaN(d.getTime()) ? "unknown" : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  };
+  const duration = (ms) => {
     if (!ms && ms !== 0) return null;
     const s = Math.round(ms / 1000);
     return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
-  }
+  };
+  const failedOf = (st) => st.failed + (st.broken || 0);
+  const state = (st) => (!st ? "standby" : st.outcome === "passed" ? "nominal" : st.outcome === "failed" ? "critical" : "caution");
+  const STATE_WORD = { nominal: "Nominal", caution: "Caution", critical: "Critical", standby: "Standby" };
+  // Short names for the schematic, where space is tight.
+  const short = (title) => title.replace(" · MCP server", " MCP").replace(" · Python client", " Python").replace(" · C# (.NET)", " .NET")
+    .replace(" · Java", " Java").replace(" · CLI", " CLI").replace("Selenium WebDriver BiDi", "Selenium BiDi");
 
   function el(tag, props = {}, ...children) {
     const node = document.createElement(tag);
@@ -43,8 +48,12 @@
     node.append(...children.filter((c) => c !== null && c !== undefined && c !== false));
     return node;
   }
-
-  const failedOf = (st) => st.failed + (st.broken || 0);
+  function svg(tag, attrs = {}, text) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
 
   function badge(status) {
     if (!status) return el("span", { class: "badge unknown", text: "No run yet" });
@@ -52,13 +61,22 @@
     const label = { passed: "Passing", failed: "Failing", error: errorLabel }[status.outcome] ?? status.outcome;
     return el("span", { class: `badge ${status.outcome}`, text: label, title: status.reason || status.note || "" });
   }
-
   function tally(status) {
     if (!status) return null;
     const parts = [el("span", { class: "pass", text: `${status.passed} passed` }), " · ",
       el("span", { class: failedOf(status) ? "fail" : "", text: `${failedOf(status)} failed` })];
     if (status.skipped) parts.push(` · ${status.skipped} skipped`);
     return el("span", { class: "tally" }, ...parts);
+  }
+  function gaugeBar(status) {
+    const bar = el("div", { class: "gauge-bar" });
+    if (!status || !status.total) return bar;
+    const pct = (n) => `${(100 * n) / status.total}%`;
+    bar.append(el("i", { class: "p", style: `width:${pct(status.passed)}` }),
+      el("i", { class: "f", style: `width:${pct(failedOf(status))}` }),
+      el("i", { class: "s", style: `width:${pct(status.skipped || 0)}` }));
+    bar.setAttribute("aria-hidden", "true");
+    return bar;
   }
 
   // Where the run happened, said plainly. A target CI is only named as
@@ -72,57 +90,6 @@
       actual.id === suite.targetCi ? null : el("span", { class: "muted", text: ` · ${target} pipeline ready` }));
   }
 
-  function card(suite, status, extras, ci) {
-    const node = document.getElementById("suite-template").content.firstElementChild.cloneNode(true);
-    node.id = suite.id;
-    node.setAttribute("aria-labelledby", `${suite.id}-title`);
-    const title = node.querySelector(".suite-title");
-    title.id = `${suite.id}-title`;
-    title.textContent = suite.title;
-    node.querySelector(".proves").textContent = suite.proves;
-    node.querySelector(".highlights").append(...(suite.highlights || []).map((h) => el("li", { text: h })));
-    node.querySelector(".tags").append(...suite.tags.map((t) => el("li", { text: t })));
-    node.querySelector(".desc").textContent = suite.description;
-
-    node.querySelector(".check-head").append(badge(status), tally(status));
-
-    const image = status?.image || suite.image;
-    const rows = [
-      ["Ran on", ranOn(status, suite, ci)],
-      ["Last run", status ? el("span", { text: `${when(status.finished_at)} · ${ago(status.finished_at)}` }) : null],
-      ["Duration", status ? duration(status.duration_ms) : null],
-      ["Commit", status?.commit ? el("a", { href: `${REPO}/commit/${status.commit}` }, el("code", { text: status.commit.slice(0, 7) })) : null],
-      ["Image", image ? el("code", { text: image.replace(/:[0-9a-f]{40}$/, "") })
-        : el("span", { class: "muted", text: suite.noImage ?? "Runs on the emulator host" })],
-    ];
-    const dl = node.querySelector(".meta");
-    for (const [k, v] of rows) if (v) dl.append(el("dt", { text: k }), el("dd", {}, v));
-
-    const actions = node.querySelector(".actions");
-    if (status || !suite.optional) {
-      actions.append(el("a", { class: "report", href: `reports/${suite.id}/`, text: "Open Allure report" }));
-    }
-    if (status?.merged_html) actions.append(el("a", { href: status.merged_html, text: "Merged HTML report" }));
-    if (status?.ran_on?.url) actions.append(el("a", { href: status.ran_on.url, text: "CI run log" }));
-
-    if (suite.sharding) node.querySelector(".check").insertBefore(shardBox(suite, status), actions);
-
-    const extraList = node.querySelector(".extra");
-    (suite.extra || []).forEach((x, i) => {
-      const st = extras[i];
-      const row = el("div", { class: "row" }, el("strong", { text: x.label }));
-      if (st) {
-        row.append(badge(st), tally(st), el("a", { href: `reports/${x.id}/`, text: "Report" }));
-      } else {
-        // Never claim a run that did not happen.
-        row.append(el("span", { class: "muted", text: x.pending ?? "No run yet" }));
-      }
-      extraList.append(el("li", {}, row, x.about ? el("span", { class: "muted", text: x.about }) : null));
-    });
-    return node;
-  }
-
-  // How a sharded suite was split, and how each shard did.
   function shardBox(suite, status) {
     const box = el("div", { class: "shards" }, el("p", { class: "shards-note", text: suite.sharding }));
     const shards = status?.shards || [];
@@ -137,25 +104,192 @@
     return box;
   }
 
-  function scoreboard(all) {
-    const board = document.getElementById("scoreboard");
-    const set = (k, text, cls) => {
+  function card(suite, status, extras, ci) {
+    const node = document.getElementById("suite-template").content.firstElementChild.cloneNode(true);
+    node.id = suite.id;
+    node.setAttribute("aria-labelledby", `${suite.id}-title`);
+    const title = node.querySelector(".suite-title");
+    title.id = `${suite.id}-title`;
+    title.querySelector(".t").textContent = suite.title;
+    title.querySelector(".lamp").classList.add(state(status));
+    node.querySelector(".pnl-h .code").textContent = suite.id;
+    node.querySelector(".check-head").append(badge(status), " ", tally(status));
+    node.querySelector(".gauge-bar").replaceWith(gaugeBar(status));
+    node.querySelector(".proves").textContent = suite.proves;
+    node.querySelector(".highlights").append(...(suite.highlights || []).map((h) => el("li", { text: h })));
+    node.querySelector(".tags").append(...suite.tags.map((t) => el("li", { text: t })));
+    node.querySelector(".desc").textContent = suite.description;
+
+    const image = status?.image || suite.image;
+    const rows = [
+      ["Ran on", ranOn(status, suite, ci)],
+      ["Last run", status ? el("span", { text: `${when(status.finished_at)} · ${ago(status.finished_at)}` }) : null],
+      ["Duration", status ? duration(status.duration_ms) : null],
+      ["Commit", status?.commit ? el("a", { href: `${REPO}/commit/${status.commit}` }, el("code", { text: status.commit.slice(0, 7) })) : null],
+      ["Image", image ? el("code", { text: image.replace(/:[0-9a-f]{40}$/, "") })
+        : el("span", { class: "muted", text: suite.noImage ?? "Runs on the emulator host" })],
+    ];
+    const dl = node.querySelector(".meta");
+    for (const [k, v] of rows) if (v) dl.append(el("dt", { text: k }), el("dd", {}, v));
+
+    const actions = node.querySelector(".actions");
+    if (status || !suite.optional) actions.append(el("a", { class: "report", href: `reports/${suite.id}/`, text: "Open Allure report" }));
+    if (status?.merged_html) actions.append(el("a", { href: status.merged_html, text: "Merged HTML report" }));
+    if (status?.ran_on?.url) actions.append(el("a", { href: status.ran_on.url, text: "CI run log" }));
+    if (suite.sharding) node.insertBefore(shardBox(suite, status), node.querySelector(".extra"));
+
+    const extraList = node.querySelector(".extra");
+    (suite.extra || []).forEach((x, i) => {
+      const st = extras[i];
+      const row = el("div", { class: "row" }, el("span", { class: `lamp ${state(st)}` }), el("strong", { text: x.label }));
+      if (st) row.append(badge(st), tally(st), el("a", { href: `reports/${x.id}/`, text: "Report" }));
+      else row.append(el("span", { class: "muted", text: x.pending ?? "No run yet" })); // never claim a run that did not happen
+      extraList.append(el("li", {}, row, x.about ? el("span", { class: "muted", text: x.about }) : null));
+    });
+    return node;
+  }
+
+  // The schematic: three orbits, web inside, agent tooling outside; one node per suite.
+  function schematic(box, config, statuses) {
+    const rings = config.groups.map((g) => ({ g, members: config.suites.map((s, i) => [s, statuses[i]]).filter(([s]) => s.group === g.id) }))
+      .filter((r) => r.members.length);
+    const total = statuses.filter(Boolean).reduce((n, s) => n + s.total, 0);
+    const passed = statuses.filter(Boolean).reduce((n, s) => n + s.passed, 0);
+    const draw = () => {
+      const W = box.clientWidth, H = box.clientHeight;
+      if (!W || !H) return;
+      const narrow = W < 520;
+      const RX = W / 2 - (narrow ? 18 : 118), RY = H / 2 - 30;
+      const cx = W / 2, cy = H / 2;
+      const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, "aria-hidden": "false" });
+      const defs = svg("defs");
+      const grad = svg("linearGradient", { id: "sw", x1: "0", y1: "0", x2: "1", y2: "0" });
+      grad.append(svg("stop", { offset: "0", "stop-color": "#38d6ff", "stop-opacity": "0" }), svg("stop", { offset: "1", "stop-color": "#38d6ff", "stop-opacity": ".28" }));
+      defs.append(grad);
+      s.append(defs);
+      // crosshair and range ticks
+      s.append(svg("path", { d: `M${cx - RX - 10} ${cy}H${cx + RX + 10}M${cx} ${cy - RY - 10}V${cy + RY + 10}`, stroke: "#19303f", "stroke-dasharray": "2 6" }));
+      const ticks = svg("g", { stroke: "#2f6f95" });
+      for (let k = 0; k < 72; k++) {
+        const a = (k / 72) * 2 * Math.PI, len = k % 6 ? 4 : 10;
+        const x1 = cx + (RX + 8) * Math.cos(a), y1 = cy + (RY + 8) * Math.sin(a);
+        const x2 = cx + (RX + 8 + len) * Math.cos(a), y2 = cy + (RY + 8 + len) * Math.sin(a);
+        ticks.append(svg("line", { x1, y1, x2, y2, "stroke-opacity": k % 6 ? ".5" : "1" }));
+      }
+      s.append(ticks);
+      // radar sweep, scaled so it follows the ellipse
+      const sweepHost = svg("g", { transform: `translate(${cx} ${cy}) scale(${RX / RY} 1)` });
+      const sweep = svg("g", { class: "sweep" });
+      sweep.append(svg("path", { d: `M0 0L${RY} 0A${RY} ${RY} 0 0 0 ${RY * Math.cos(-0.5)} ${RY * Math.sin(-0.5)}Z`, fill: "url(#sw)" }));
+      sweepHost.append(sweep);
+      s.append(sweepHost);
+
+      const fractions = [0.42, 0.71, 1];
+      const offsets = [-90, -60, -90 + 22.5];
+      const nodes = svg("g");
+      rings.forEach((ring, r) => {
+        const f = fractions[r] ?? 1, rx = RX * f, ry = RY * f;
+        s.append(svg("ellipse", { cx, cy, rx, ry, fill: "none", stroke: "#2f6f95", "stroke-opacity": r === rings.length - 1 ? "1" : ".7" }));
+        if (!narrow || r === rings.length - 1) {
+          s.append(svg("text", { x: cx, y: cy + ry + 4, "text-anchor": "middle", class: "ring-l" }, ring.g.title.toUpperCase()));
+        }
+        const n = ring.members.length;
+        ring.members.forEach(([suite, st], k) => {
+          const a = ((offsets[r] ?? -90) + (360 * k) / n) * (Math.PI / 180);
+          const x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a);
+          const c = `var(--${state(st)})`;
+          const link = svg("a", { href: `#${suite.id}` });
+          link.append(svg("title", {}, `${suite.title}: ${STATE_WORD[state(st)]}${st ? `, ${st.passed} of ${st.total} passed` : ""}`));
+          link.append(svg("circle", { cx: x, cy: y, r: 14, fill: "var(--glass)", stroke: c, "stroke-opacity": ".5", class: "halo" }));
+          link.append(svg("circle", { cx: x, cy: y, r: 6, fill: c }));
+          if (!narrow) {
+            const cos = Math.cos(a), sin = Math.sin(a);
+            const anchor = cos > 0.3 ? "start" : cos < -0.3 ? "end" : "middle";
+            const dx = anchor === "start" ? 20 : anchor === "end" ? -20 : 0;
+            const dy = anchor === "middle" ? (sin > 0 ? 32 : -22) : 5;
+            link.append(svg("text", { x: x + dx, y: y + dy, "text-anchor": anchor }, short(suite.title)));
+          }
+          nodes.append(link);
+        });
+      });
+      // core: the pass rate
+      const core = Math.min(RX, RY) * 0.27;
+      s.append(svg("circle", { cx, cy, r: core, fill: "var(--glass-2)", stroke: "#38d6ff", "stroke-opacity": ".6" }));
+      if (total) {
+        const rate = (100 * passed) / total;
+        s.append(svg("text", { x: cx, y: cy + 6, "text-anchor": "middle", class: "core-n" }, `${rate % 1 ? rate.toFixed(1) : rate}%`));
+        if (core > 40) s.append(svg("text", { x: cx, y: cy + 28, "text-anchor": "middle", class: "core-l" }, `${total} tests`));
+      }
+      s.append(nodes);
+      box.replaceChildren(s);
+    };
+    const ro = new ResizeObserver(draw);
+    ro.observe(box);
+  }
+
+  // The suites only: an extra leg (the Kubernetes run) repeats a suite's tests.
+  function telemetry(config, statuses) {
+    const board = document.getElementById("readouts");
+    const set = (k, text, cls, title) => {
       const dd = board.querySelector(`[data-k="${k}"]`);
       dd.textContent = text;
       if (cls) dd.classList.add(cls);
+      if (title) dd.title = title;
     };
-    const ran = all.filter(Boolean);
+    const ran = statuses.filter(Boolean);
+    const line = document.getElementById("state-line");
     if (!ran.length) {
-      for (const k of ["passed", "failed", "last"]) set(k, "–");
+      for (const k of ["passed", "failed", "rate", "suites", "last", "ci", "slow"]) set(k, "–");
+      line.replaceChildren(el("span", { class: "lamp standby" }), el("span", { text: "No status files yet" }));
       return;
     }
     const passed = ran.reduce((n, s) => n + s.passed, 0);
     const failed = ran.reduce((n, s) => n + failedOf(s), 0);
+    const total = ran.reduce((n, s) => n + s.total, 0);
     const latest = ran.map((s) => s.finished_at).sort().at(-1);
-    set("passed", passed.toLocaleString(), "good");
-    set("failed", String(failed), failed ? "bad" : "good");
-    set("last", ago(latest));
-    board.querySelector(`[data-k="last"]`).title = when(latest);
+    const nominal = statuses.filter((s) => state(s) === "nominal").length;
+    const worst = statuses.some((s) => state(s) === "critical") ? "critical" : statuses.some((s) => state(s) === "caution") ? "caution"
+      : statuses.some((s) => state(s) === "standby") ? "standby" : "nominal";
+    const ciIds = new Set(config.suites.map((s) => s.targetCi));
+    const slow = config.suites.map((s, i) => [s, statuses[i]]).filter(([, st]) => st?.duration_ms != null)
+      .sort((a, b) => b[1].duration_ms - a[1].duration_ms)[0];
+    const rate = total ? (100 * passed) / total : 0;
+    set("passed", passed.toLocaleString());
+    set("failed", String(failed), failed ? "critical" : "nominal");
+    set("rate", `${rate.toFixed(rate === 100 ? 0 : 1)}%`, rate === 100 ? "nominal" : "caution");
+    const sd = board.querySelector('[data-k="suites"]');
+    sd.replaceChildren(String(nominal), el("small", { text: `/ ${statuses.length}` }));
+    sd.classList.add(nominal === statuses.length ? "nominal" : "caution");
+    set("last", ago(latest), null, when(latest));
+    set("ci", String(ciIds.size));
+    if (slow) set("slow", duration(slow[1].duration_ms), null, slow[0].title);
+    const words = {
+      nominal: "All systems nominal",
+      caution: "Caution: a run broke",
+      critical: `Critical: ${failed} test${failed === 1 ? "" : "s"} failing`,
+      standby: "Some suites on standby",
+    };
+    line.replaceChildren(el("span", { class: `lamp ${worst}` }), el("span", { text: words[worst] }));
+    document.getElementById("fig-code").textContent = `${nominal} of ${statuses.length} nominal`;
+    document.getElementById("systems-title").textContent =
+      nominal === statuses.length ? `${statuses.length} suites, all passing` : `${nominal} of ${statuses.length} suites passing`;
+  }
+
+  function runRows(config, statuses) {
+    const list = document.getElementById("run-rows");
+    const rows = config.suites.map((s, i) => [s, statuses[i]]).filter(([, st]) => st?.duration_ms != null)
+      .sort((a, b) => b[1].duration_ms - a[1].duration_ms);
+    if (!rows.length) return;
+    const max = rows[0][1].duration_ms;
+    for (const [s, st] of rows) {
+      list.append(el("li", {},
+        el("a", { href: `#${s.id}` }, el("span", { class: `lamp ${state(st)}` }), s.title),
+        el("span", { class: `track ${state(st)}`, "aria-hidden": "true" }, el("i", { style: `width:${Math.max(1, (100 * st.duration_ms) / max)}%` })),
+        el("span", { class: "v", text: `${st.passed}/${st.total}` }),
+        el("span", { class: "v", text: duration(st.duration_ms) })));
+    }
+    const sum = rows.reduce((n, [, st]) => n + st.duration_ms, 0);
+    document.getElementById("runs-code").textContent = `${duration(sum)} of test time across ${rows.length} suites`;
   }
 
   function render(config, statuses, extras) {
@@ -164,20 +298,25 @@
       const members = config.suites.map((s, i) => [s, i]).filter(([s]) => s.group === group.id);
       if (!members.length) continue;
       const passing = members.filter(([, i]) => statuses[i]?.outcome === "passed").length;
-      const section = el("section", { class: "group", id: `group-${group.id}`, "aria-labelledby": `group-${group.id}-title` },
-        el("header", { class: "group-head" },
-          el("h3", { id: `group-${group.id}-title` }, group.title,
-            el("span", { class: "count-note", text: `${members.length} suites · ${passing} passing` })),
+      root.append(el("section", { class: "group", id: `group-${group.id}`, "aria-labelledby": `group-${group.id}-title` },
+        el("header", { class: "group-h" },
+          el("h3", { id: `group-${group.id}-title`, text: group.title }),
+          el("span", { class: "tally", text: `${passing} of ${members.length} passing` }),
           el("p", { text: group.about })),
-        el("div", { class: "suite-list" }, ...members.map(([s, i]) => card(s, statuses[i], extras[i], config.ci))));
-      section.style.setProperty("--g", `var(--g-${group.id}, var(--accent))`);
-      root.append(section);
+        el("div", { class: "cards" }, ...members.map(([s, i]) => card(s, statuses[i], extras[i], config.ci)))));
     }
-    scoreboard([...statuses, ...extras.flat()]);
+    schematic(document.getElementById("schematic"), config, statuses);
+    telemetry(config, statuses);
+    runRows(config, statuses);
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }
 
-  async function main() {
+  const clock = document.getElementById("clock");
+  const tick = () => { clock.textContent = new Date().toISOString().slice(11, 19); };
+  tick();
+  setInterval(tick, 1000);
+
+  (async () => {
     const config = await getJSON("suites.json");
     if (!config) return;
     const available = new Set((await getJSON("data/status/index.json")) || []);
@@ -185,6 +324,5 @@
     const statuses = await Promise.all(config.suites.map((s) => status(s.id)));
     const extras = await Promise.all(config.suites.map((s) => Promise.all((s.extra || []).map((x) => status(x.id)))));
     render(config, statuses, extras);
-  }
-  main();
-})();
+  })();
+}
