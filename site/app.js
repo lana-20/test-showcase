@@ -35,7 +35,7 @@
   const state = (st) => (!st ? "standby" : st.outcome === "passed" ? "nominal" : st.outcome === "failed" ? "critical" : "caution");
   const STATE_WORD = { nominal: "Nominal", caution: "Caution", critical: "Critical", standby: "Standby" };
   // Short names for the schematic, where space is tight.
-  const short = (title) => title.replace(" · MCP server", " MCP").replace(" · Python client", " Python").replace(" · C# (.NET)", " .NET")
+  const short = (title) => title.replace(" · MCP", " MCP").replace(" · Python", " Python").replace(" · C# (.NET)", " .NET")
     .replace(" · Java", " Java").replace(" · TypeScript", " TS").replace(" · CLI", " CLI").replace("Selenium WebDriver BiDi", "Selenium BiDi");
 
   function el(tag, props = {}, ...children) {
@@ -316,9 +316,6 @@
       nominal === statuses.length ? `${statuses.length} suites, all passing` : `${nominal} of ${statuses.length} suites passing`;
   }
 
-  // Test matrix rows drop the words "client" and "server": "Vibium · Python", "Appium · MCP".
-  const rowName = (title) => title.replace(/ (client|server)\b/g, "");
-
   // The test matrix: one row per suite, grouped like decks, one block per test.
   function runRows(config, statuses) {
     const list = document.getElementById("run-rows");
@@ -337,7 +334,7 @@
           sum += st.duration_ms || 0;
         }
         list.append(el("li", { class: `c-${group.id}`, style: `--g:var(--g-${group.id})` },
-          el("a", { href: `#${s.id}`, title: s.title }, rowName(s.title)),
+          el("a", { href: `#${s.id}` }, s.title),
           cells,
           el("span", { class: "v", text: st ? `${st.passed}/${st.total}` : "–" }),
           el("span", { class: "v", text: st ? duration(st.duration_ms) ?? "–" : "–" })));
