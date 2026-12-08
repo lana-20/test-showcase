@@ -104,6 +104,43 @@
     return box;
   }
 
+  // Replay last run: types the suite's latest result out in a terminal, read
+  // fresh from its status file, then opens its Allure report. It starts no run.
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  function replayButton(node, suite, status) {
+    const button = el("button", { type: "button", class: "replay", text: "Replay last run" });
+    button.addEventListener("click", async () => {
+      const term = node.querySelector(".term");
+      button.disabled = true;
+      term.hidden = false;
+      term.textContent = "";
+      const st = (await getJSON(`data/status/${suite.id}.json`)) || status;
+      const lines = [`$ ci/run-${suite.id}.sh   # replaying the latest run`, `> reading data/status/${suite.id}.json`,
+        `> ran ${ago(st.finished_at)} on ${st.ran_on?.name ?? "unknown"}${st.commit ? ` at ${st.commit.slice(0, 7)}` : ""}`];
+      for (const sh of st.shards || []) lines.push(`> shard ${sh.label ?? `${sh.index}/${sh.of}`}: ${sh.passed}/${sh.total} passed${sh.duration_ms != null ? ` in ${duration(sh.duration_ms)}` : ""}`);
+      lines.push(`> ${st.passed} passed · ${failedOf(st)} failed · ${st.skipped || 0} skipped${st.duration_ms != null ? ` in ${duration(st.duration_ms)}` : ""}`,
+        `> ${{ passed: "PASS", failed: "FAIL" }[st.outcome] ?? "ERROR"}`, "> opening the Allure report");
+      if (reduceMotion) {
+        term.textContent = lines.join("\n");
+      } else {
+        let done = "";
+        for (const line of lines) {
+          for (let i = 0; i <= line.length; i += 3) {
+            term.replaceChildren(done + line.slice(0, i), el("span", { class: "cursor", text: " " }));
+            await pause(14);
+          }
+          done += `${line}\n`;
+          await pause(160);
+        }
+      }
+      await pause(reduceMotion ? 300 : 600);
+      location.href = `reports/${suite.id}/`;
+      button.disabled = false;
+    });
+    return button;
+  }
+
   function card(suite, status, extras, ci) {
     const node = document.getElementById("suite-template").content.firstElementChild.cloneNode(true);
     node.id = suite.id;
@@ -134,6 +171,7 @@
     for (const [k, v] of rows) if (v) dl.append(el("dt", { text: k }), el("dd", {}, v));
 
     const actions = node.querySelector(".actions");
+    if (status) actions.append(replayButton(node, suite, status));
     if (status || !suite.optional) actions.append(el("a", { class: "report", href: `reports/${suite.id}/`, text: "Open Allure report" }));
     if (status?.merged_html) actions.append(el("a", { href: status.merged_html, text: "Merged HTML report" }));
     if (status?.ran_on?.url) actions.append(el("a", { href: status.ran_on.url, text: "CI run log" }));

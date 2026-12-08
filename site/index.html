@@ -98,7 +98,7 @@
           <div>
             <p class="kicker">Live test suites</p>
             <h2 id="systems-title">Fourteen suites, one set of practices</h2>
-            <p class="sec-intro">Every suite uses page or screen objects, starts and quits its own session per test, and never sleeps or retries. Each one runs on every push to main and nightly; the results are read from that run.</p>
+            <p class="sec-intro">Every suite uses page or screen objects, starts and quits its own session per test, and never sleeps or retries. Each one runs on every push to main and nightly; the results are read from that run. <strong>Replay last run</strong> types out a suite’s latest result, then opens its Allure report. Runs start from CI, not from this page.</p>
           </div>
         </header>
         <div id="suite-groups">
@@ -287,6 +287,7 @@
       <dl class="meta"></dl>
       <ul class="extra"></ul>
       <details class="more"><summary>How it works</summary><p class="desc"></p></details>
+      <pre class="term" hidden aria-live="polite"></pre>
       <div class="actions"></div>
     </article>
   </template>
