@@ -4,6 +4,8 @@ import { ORIGIN, PORT, ensureTokens } from "./lib/variants";
 // Tests drive a browser through a CLI (playwright-cli, the vibium CLI), each
 // in its own session, against the demo app and its planted-bug variants. The
 // control tests run the scripted Playwright suite against the same variants.
+// BROWSER_CLI=playwright-cli or vibium runs one CLI's tests (plus the
+// controls); unset, both.
 ensureTokens();
 
 export default defineConfig({
@@ -20,8 +22,8 @@ export default defineConfig({
       detail: true,
       suiteTitle: false,
       environmentInfo: {
-        Suite: "Browser CLIs",
-        Drivers: "playwright-cli, vibium CLI",
+        Suite: process.env.BROWSER_CLI ? `${process.env.BROWSER_CLI} CLI` : "Browser CLIs",
+        Drivers: process.env.BROWSER_CLI ?? "playwright-cli, vibium CLI",
         Node: process.version,
       },
     }],

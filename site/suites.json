@@ -220,27 +220,49 @@
       "sharding": "Split by runner: NUnit, xUnit and MSTest each get their own job and emulator, at the same time, instead of taking turns on one device. The three result sets merge into one Allure report."
     },
     {
-      "id": "browser-cli",
-      "title": "Browser CLIs · playwright-cli and vibium",
-      "proves": "The browser CLIs coding agents use, tested without a model: the same scenarios through playwright-cli and the vibium CLI, each shown to catch a planted bug.",
-      "description": "Test code drives the Tidepool demo app through two browser CLIs, the commands a coding agent would type, with no model involved. Page objects name each element once, by role and accessible name and by CSS. With playwright-cli, they find it in a fresh accessibility snapshot and act on its ref. With the vibium CLI, they pass the CSS selector. Each scenario (reserving devices, a case-insensitive search, refusing a duplicate task) runs on both CLIs twice. On the app as shipped it must pass. On a variant with a planted bug, served under a random path, it must fail at exactly the check that bug breaks. Control tests run the scripted Playwright suite against every variant, to prove each planted bug breaks exactly the test it should. Checks poll the page with expect.poll, never sleep. Tests are atomic and run in parallel: a fixture starts each test's own CLI session before the test, quits it after, and checks that nothing of it is still running. Every CLI command is an Allure step with the command and its output attached.",
+      "id": "playwright-cli",
+      "title": "Playwright · CLI",
+      "proves": "playwright-cli, the browser CLI coding agents use, tested without a model: each scenario passes on the app as shipped and is shown to catch a planted bug.",
+      "description": "Test code drives the Tidepool demo app through playwright-cli, the commands a coding agent would type, with no model involved. Page objects name each element once, by role and accessible name; the session finds it in a fresh accessibility snapshot and acts on its ref. Each scenario (reserving devices, a case-insensitive search, refusing a duplicate task) runs twice. On the app as shipped it must pass. On a variant with a planted bug, served under a random path, it must fail at exactly the check that bug breaks. Control tests run the scripted Playwright suite against every variant, to prove each planted bug breaks exactly the test it should. Checks poll the page with expect.poll, never sleep. Tests are atomic and run in parallel: a fixture starts each test's own CLI session before the test, quits it after, and checks that nothing of it is still running. Every CLI command is an Allure step with the command and its output attached. The same scenarios run through the vibium CLI as their own suite.",
       "tags": [
         "TypeScript",
         "@playwright/test",
         "playwright-cli",
-        "vibium CLI",
-        "Chromium · Chrome for Testing",
+        "Chromium",
         "allure-playwright"
       ],
       "targetCi": "github-actions",
       "image": null,
-      "noImage": "None: runs on the GitHub runner, with both CLIs pinned in npm",
+      "noImage": "None: runs on the GitHub runner, with playwright-cli pinned in npm",
       "workflow": "showcase.yml",
       "group": "agent",
       "highlights": [
-        "Test code drives playwright-cli and the vibium CLI, with no model",
-        "Each scenario passes as shipped and fails on a planted bug",
-        "Control tests prove each planted bug breaks the intended test"
+        "Test code drives playwright-cli, with no model",
+        "Elements by role and name from snapshots, acted on by ref",
+        "Each scenario passes as shipped and fails on a planted bug"
+      ]
+    },
+    {
+      "id": "vibium-cli",
+      "title": "Vibium · CLI",
+      "proves": "The vibium CLI, the browser CLI coding agents use, tested without a model: each scenario passes on the app as shipped and is shown to catch a planted bug.",
+      "description": "Test code drives the Tidepool demo app through the vibium CLI, the commands a coding agent would type, with no model involved. Page objects name each element once, by CSS selector, and pass it to the CLI. Each test's session runs its own vibium daemon, whose verbose log is attached when a test fails. Each scenario (reserving devices, a case-insensitive search, refusing a duplicate task) runs twice. On the app as shipped it must pass. On a variant with a planted bug, served under a random path, it must fail at exactly the check that bug breaks. Control tests run the scripted Playwright suite against every variant, to prove each planted bug breaks exactly the test it should. Checks poll the page with expect.poll, never sleep. Tests are atomic and run in parallel: a fixture starts each test's own CLI session before the test, quits it after, and checks that nothing of it is still running. Every CLI command is an Allure step with the command and its output attached. The same scenarios run through playwright-cli as their own suite.",
+      "tags": [
+        "TypeScript",
+        "@playwright/test",
+        "vibium CLI",
+        "Chrome for Testing",
+        "allure-playwright"
+      ],
+      "targetCi": "github-actions",
+      "image": null,
+      "noImage": "None: runs on the GitHub runner, with vibium pinned in npm",
+      "workflow": "showcase.yml",
+      "group": "agent",
+      "highlights": [
+        "Test code drives the vibium CLI, with no model",
+        "Elements by CSS selector; a daemon per session, its log kept on failure",
+        "Each scenario passes as shipped and fails on a planted bug"
       ]
     },
     {
