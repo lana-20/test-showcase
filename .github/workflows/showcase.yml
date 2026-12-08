@@ -286,6 +286,8 @@ jobs:
           (cd suites/appium-mcp && npm ci --no-audit --no-fund)   # appium-mcp needs Node 24.22+
           pip install -r suites/appium-mcp/requirements.txt
           ci/android/fetch-apk.sh
+      # The system image from the Actions cache, and a broken download retried.
+      - uses: ./.github/actions/android-sdk
       - name: Boot the emulator and run the suite
         uses: ReactiveCircus/android-emulator-runner@v2.38.0
         with:
@@ -322,6 +324,8 @@ jobs:
           ci/android/install-mobium.sh
           pip install -r suites/mobium-mcp/requirements.txt
           ci/android/fetch-apk.sh
+      # The system image from the Actions cache, and a broken download retried.
+      - uses: ./.github/actions/android-sdk
       - name: Boot the emulator and run the suite
         uses: ReactiveCircus/android-emulator-runner@v2.38.0
         with:
@@ -358,6 +362,8 @@ jobs:
           ci/android/install-mobium.sh
           pip install -r suites/mobium-cli/requirements.txt
           ci/android/fetch-apk.sh
+      # The system image from the Actions cache, and a broken download retried.
+      - uses: ./.github/actions/android-sdk
       - name: Boot the emulator and run the suite
         uses: ReactiveCircus/android-emulator-runner@v2.38.0
         with:
@@ -468,6 +474,8 @@ jobs:
         run: docker pull "$REGISTRY/test-showcase-jenkins-runner:$TAG"
       # No dependency cache step: the runner image already holds Gradle 9.9.3 and
       # every test dependency (ci/jenkins/Dockerfile), so the run is offline-friendly.
+      # The system image from the Actions cache, and a broken download retried.
+      - uses: ./.github/actions/android-sdk
       - name: Boot the emulator, start Appium, run the Jenkinsfile
         uses: ReactiveCircus/android-emulator-runner@v2.38.0
         env:
@@ -505,6 +513,8 @@ jobs:
           ci/android/install-mobium.sh
           pip install -r suites/mobium/requirements.txt
           ci/android/fetch-apk.sh
+      # The system image from the Actions cache, and a broken download retried.
+      - uses: ./.github/actions/android-sdk
       - name: Boot the emulator and run the Mobium suite
         uses: ReactiveCircus/android-emulator-runner@v2.38.0
         with:
@@ -552,6 +562,8 @@ jobs:
           ci/android/fetch-apk.sh
           suites/mobium-dotnet/fetch-client.sh
           dotnet build suites/mobium-dotnet/MobiumDotnet.sln -c Release
+      # The system image from the Actions cache, and a broken download retried.
+      - uses: ./.github/actions/android-sdk
       - name: Boot the emulator and run ${{ matrix.runner }}
         uses: ReactiveCircus/android-emulator-runner@v2.38.0
         with:

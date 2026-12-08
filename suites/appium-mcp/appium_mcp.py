@@ -12,12 +12,11 @@ import contextlib
 import json
 import os
 import pathlib
-import shutil
-import subprocess
 from typing import AsyncIterator
 
 import allure
 
+import android_device
 from showcase_mcp import McpClient, mcp_session
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -36,17 +35,6 @@ def capabilities() -> str:
         "appium:disableWindowAnimation": True,
         "appium:autoGrantPermissions": True,
     })
-
-
-def wait_for_device(timeout_s: int = 120) -> None:
-    """A precondition, not a retry: the emulator is online and booted before a
-    session is created. A device that drops mid-test still fails the test."""
-    adb = shutil.which("adb") or "adb"
-    with allure.step(f"Wait for {SERIAL} to be online and booted"):
-        subprocess.run([adb, "-s", SERIAL, "wait-for-device"], check=True, timeout=timeout_s)
-        boot = subprocess.run([adb, "-s", SERIAL, "shell", "getprop", "sys.boot_completed"],
-                              capture_output=True, text=True, timeout=30)
-        assert boot.stdout.strip() == "1", f"{SERIAL} is online but not booted: {boot.stdout!r}"
 
 
 async def answer_not_responding(client: McpClient) -> None:
@@ -82,10 +70,14 @@ async def appium_mcp(open_session: bool = True) -> AsyncIterator[McpClient]:
                            screenshot_args={"returnRawBase64": True}) as client:
         if open_session:
             with allure.step(f"Start the test's Appium session on {SERIAL}"):
-                wait_for_device()
-                await client.ok("select_device", platform="android", deviceUdid=SERIAL)
-                await client.ok("appium_session_management", action="create", platform="android",
-                                capabilities=capabilities())
+                android_device.wait_until_ready()
+
+                async def create():
+                    await client.ok("select_device", platform="android", deviceUdid=SERIAL)
+                    await client.ok("appium_session_management", action="create", platform="android",
+                                    capabilities=capabilities())
+                # Once more only if the device dropped while the session started (android_device.py).
+                await android_device.asetup("the Appium session start", create)
             await answer_not_responding(client)
         try:
             yield client

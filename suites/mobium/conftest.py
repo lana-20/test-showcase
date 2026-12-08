@@ -11,10 +11,15 @@ import os
 import pathlib
 import shutil
 import subprocess
+import sys
 
 import allure
 import pytest
 from mobium import start
+
+# Waits for the emulator, and retries a session setup the device dropped (android_device.py).
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "android-common"))
+import android_device  # noqa: E402
 
 from screens.mobiumapp import PACKAGE, DialogScreen, FeedScreen, FormScreen, HomeScreen, LoginScreen
 
@@ -50,6 +55,13 @@ class StepDevice:
 
 
 def _start_session():
+    """Waits for the device, then starts a session: once more only if the device
+    dropped while it started."""
+    android_device.wait_until_ready()
+    return android_device.setup("the Mobium session start", _open_session)
+
+
+def _open_session():
     d = start(platform="android", device=os.environ.get("ANDROID_SERIAL"), call_timeout=300)
     # A CI emulator sometimes raises "<app> isn't responding" (Close app / Wait) over
     # the app; the Pixel Launcher did on CI. This rule presses Wait wherever

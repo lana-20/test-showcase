@@ -13,6 +13,7 @@ from typing import AsyncIterator
 
 import allure
 
+import android_device
 from showcase_mcp import McpClient, mcp_session
 
 MOBIUM = os.environ.get("MOBIUM_BIN", "mobium")
@@ -28,7 +29,9 @@ async def mobium_mcp(*flags: str, open_session: bool = True) -> AsyncIterator[Mc
     async with mcp_session(MOBIUM, ["mcp", "--device", SERIAL, *flags], screenshot_tool="app_screenshot") as client:
         if open_session:
             with allure.step(f"Start the test's Mobium session on {SERIAL}"):
-                await client.ok("app_session", action="start")
+                android_device.wait_until_ready()
+                # Once more only if the device dropped while the session started.
+                await android_device.asetup("the Mobium session start", lambda: client.ok("app_session", action="start"))
                 # A CI emulator sometimes raises "<app> isn't responding" (Close app / Wait) over
                 # the app; the Pixel Launcher did over MobiumApp. This rule presses Wait wherever
                 # an action or a wait meets that dialog, and carries on. No test is retried.

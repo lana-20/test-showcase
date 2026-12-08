@@ -48,7 +48,7 @@ public sealed class DeviceSession : IDisposable
             .CallTimeout(TimeSpan.FromMinutes(5));
         var serial = Environment.GetEnvironmentVariable("ANDROID_SERIAL");
         if (!string.IsNullOrEmpty(serial)) builder.OnDevice(serial);
-        var device = builder.Start();
+        var device = StartOnce(builder);
         try
         {
             // A CI emulator sometimes raises "System UI isn't responding" over
@@ -66,6 +66,29 @@ public sealed class DeviceSession : IDisposable
             throw;
         }
         return device;
+    }
+
+    /// <summary>
+    /// Starts the session. If that fails and the device is then offline or
+    /// missing, waits for it and starts once more, as its own Allure step with
+    /// the first error attached. A failure on a healthy device is thrown as it
+    /// is, and a test's body is never retried.
+    /// </summary>
+    static Device StartOnce(DeviceBuilder builder)
+    {
+        try
+        {
+            return builder.Start();
+        }
+        catch (Exception first) when (Adb.Problem() is { } problem)
+        {
+            return Steps.Run($"The device was {problem} when the session started: wait for it, then try once more", () =>
+            {
+                Steps.Attach("first error", "text/plain", System.Text.Encoding.UTF8.GetBytes(first.ToString()), "txt");
+                Adb.WaitUntilReady();
+                return builder.Start();
+            });
+        }
     }
 
     /// <summary>Installs MobiumApp once per run, from a session that quits right after.</summary>

@@ -10,3 +10,4 @@ import sys
 
 # The MCP client shared with the other MCP server suites.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "mcp-common"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "android-common"))

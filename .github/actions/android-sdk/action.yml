@@ -1,0 +1,26 @@
+name: Android SDK for the emulator
+description: >
+  Restores the Android system image from the Actions cache, then installs
+  everything android-emulator-runner needs, retrying a broken download.
+  Run it right before ReactiveCircus/android-emulator-runner, with the same
+  api-level, target and arch.
+inputs:
+  api-level: { description: Android API level, default: "35" }
+  target: { description: System image target, default: google_apis }
+  arch: { description: System image architecture, default: x86_64 }
+runs:
+  using: composite
+  steps:
+    - name: Find the Android SDK
+      shell: bash
+      run: echo "ANDROID_SDK_DIR=$ANDROID_HOME" >> "$GITHUB_ENV"
+    # The image is about 1.5 GB from Google on every run without this; from
+    # the Actions cache it restores without touching Google's servers.
+    - name: Restore the system image
+      uses: actions/cache@v6.1.0
+      with:
+        path: ${{ env.ANDROID_SDK_DIR }}/system-images/android-${{ inputs.api-level }}/${{ inputs.target }}/${{ inputs.arch }}
+        key: android-system-image-${{ inputs.api-level }}-${{ inputs.target }}-${{ inputs.arch }}-v1
+    - name: Install the SDK packages, retrying a broken download
+      shell: bash
+      run: ci/android/install-sdk.sh "${{ inputs.api-level }}" "${{ inputs.target }}" "${{ inputs.arch }}"
