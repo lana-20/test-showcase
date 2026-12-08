@@ -28,7 +28,7 @@
   "suites": [
     {
       "id": "playwright",
-      "title": "Playwright",
+      "title": "Playwright · TypeScript",
       "proves": "Page objects, fixtures and web-first assertions keep a UI suite fast and free of sleeps.",
       "description": "Tests sign in, manage tasks and search a device catalog in the Tidepool demo app, which CI serves from this repo. Page objects own the locators (roles, labels, test ids). Every test is atomic and they run in parallel: fixtures start each test's own browser context, sign a user in, and close the context after the test. Assertions retry until the app settles, so the app's random delays never need a sleep. On a failure, Allure gets the screenshot and the trace. The same image also runs as a Kubernetes Job on a kind cluster.",
       "tags": [
@@ -147,7 +147,7 @@
     },
     {
       "id": "mobium",
-      "title": "Mobium",
+      "title": "Mobium · Python client",
       "proves": "Mobium's map → ref → act loop drives a real Android app and does its own scrolling and waiting.",
       "description": "Pytest tests use the Mobium Python client and the pinned v0.1.0-rc1 binary to drive MobiumApp (mobiumdev/mobium-app, pinned v1.0.0 APK, checksum-verified), an app built to be driven: each screen reports its own outcome on a line of text, on an Android 15 emulator. Screen objects own every locator. Every test starts its own Mobium session, finds MobiumApp launched fresh, and quits its session when it ends; the tests take turns on the one emulator. They map the home screen to @refs, sign in with a wrong and a right password, set and unset a checkbox and a switch and pick a radio, read the form's state line, answer a two-button dialog, tap a row on the feed's next page (Mobium scrolls to it as the page loads), and expect a missing element to be refused with a named error. Every client call is an Allure step. On failure, the screenshot, the screen map and the raw hierarchy are attached.",
       "tags": [
@@ -169,7 +169,7 @@
     },
     {
       "id": "selenium-bidi",
-      "title": "Selenium WebDriver BiDi",
+      "title": "Selenium WebDriver BiDi · Java",
       "proves": "W3C-standard WebDriver BiDi on Chrome, Firefox and Edge: tests react to the browser's own log, network and script events, so nothing sleeps.",
       "description": "JUnit tests drive the Tidepool demo app through a Selenium Grid that runs on Kubernetes, and every test class runs once per browser: Chrome, Firefox and Edge, in parallel. A JUnit extension listens to BiDi log events and fails any test that hits an uncaught JavaScript error or a console.error. One test injects both errors to prove the check really fails. Network interception mocks the device catalog, forces a 500 to check the error state, holds a request to check the loading state, and checks the request the app sends (its bearer token, sent once). The BiDi auth handler answers a Basic auth challenge. A preload script fixes the clock before the app's code runs. Redirects and new tabs are awaited as browsing-context events, and element and full-page screenshots are attached to Allure. Every feature works on all three browsers, so no test is skipped. No CDP and no sleeps. The build is Maven, run through the Maven Wrapper, and the suite's Docker image runs dependency:go-offline at build time, so a test run downloads no dependencies.",
       "tags": [

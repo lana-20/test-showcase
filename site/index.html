@@ -34,7 +34,7 @@
 
   <main id="main">
     <div class="wrap deck" id="top">
-      <section class="pnl op" aria-labelledby="name">
+      <section class="pnl op c-mobile" aria-labelledby="name">
         <div class="pnl-h"><h2>Operator</h2><span class="code">SDET · Seattle</span></div>
         <div class="id">
           <div class="portrait"><img src="lana.jpg" alt="Lana Begunova" width="480" height="480" decoding="async"></div>
@@ -51,9 +51,14 @@
         </ul>
       </section>
 
-      <section class="pnl fig-pnl" aria-labelledby="fig-title">
+      <section class="pnl fig-pnl c-web" aria-labelledby="fig-title">
         <div class="pnl-h"><h2 id="fig-title">Systems schematic</h2><span class="code" id="fig-code">Awaiting telemetry</span></div>
         <div class="fig" id="schematic" role="img" aria-label="Each suite as a node on its group's orbit, coloured by its last run"></div>
+        <ul class="legend" aria-label="Orbits and status colours">
+          <li><span class="ring c-web"></span>Web</li>
+          <li><span class="ring c-mobile"></span>Mobile</li>
+          <li><span class="ring c-agent"></span>Agent tooling</li>
+        </ul>
         <ul class="legend" aria-label="Status colours">
           <li><span class="lamp nominal"></span>Nominal: passed</li>
           <li><span class="lamp caution"></span>Caution: run broke</li>
@@ -62,27 +67,27 @@
         </ul>
       </section>
 
-      <section class="pnl tel" aria-labelledby="tel-title" aria-live="polite">
+      <section class="pnl tel c-ok" aria-labelledby="tel-title" aria-live="polite">
         <div class="pnl-h"><h2 id="tel-title">Telemetry</h2><span class="code">Latest run</span></div>
         <dl class="readouts" id="readouts">
           <div class="wide"><dt class="lbl">Tests passing</dt><dd data-k="passed">…</dd></div>
           <div><dt class="lbl">Failing</dt><dd data-k="failed">…</dd></div>
           <div><dt class="lbl">Pass rate</dt><dd data-k="rate">…</dd></div>
           <div><dt class="lbl">Suites nominal</dt><dd data-k="suites">…</dd></div>
-          <div><dt class="lbl">Last run</dt><dd data-k="last">…</dd></div>
-          <div><dt class="lbl">CI targets</dt><dd data-k="ci">…</dd></div>
-          <div><dt class="lbl">Slowest suite</dt><dd data-k="slow">…</dd></div>
+          <div style="--c:var(--g-web)"><dt class="lbl">Last run</dt><dd data-k="last">…</dd></div>
+          <div style="--c:var(--g-mobile)"><dt class="lbl">CI targets</dt><dd data-k="ci">…</dd></div>
+          <div style="--c:var(--g-agent)"><dt class="lbl">Slowest suite</dt><dd data-k="slow">…</dd></div>
         </dl>
-        <p class="state-line" id="state-line"><span class="lamp standby"></span><span>Reading status files</span></p>
+        <p class="status-block standby" id="state-line">Reading status files</p>
         <p class="tel-note">No retries anywhere: a flaky test shows as a failure here.</p>
       </section>
     </div>
 
     <div class="wrap">
-      <section class="pnl runs" aria-labelledby="runs-title">
-        <div class="pnl-h"><h2 id="runs-title">Run time by suite</h2><span class="code" id="runs-code"></span></div>
+      <section class="pnl runs c-agent" aria-labelledby="runs-title">
+        <div class="pnl-h"><h2 id="runs-title">Test matrix: one block per test</h2><span class="code" id="runs-code"></span></div>
         <ul class="run-rows" id="run-rows">
-          <li class="runs-head" aria-hidden="true"><span>Suite</span><span></span><span>Tests</span><span>Time</span></li>
+          <li class="runs-head" aria-hidden="true"><span>Suite</span><span>Tests</span><span>Passed</span><span>Time</span></li>
         </ul>
       </section>
     </div>
@@ -93,7 +98,7 @@
           <div>
             <p class="kicker">Live test suites</p>
             <h2 id="systems-title">Fourteen suites, one set of practices</h2>
-            <p class="sec-intro">Every suite uses page or screen objects, starts and quits its own session per test, and never sleeps or retries. Each one runs on every push to main and nightly; the results are read from that run.</p>
+            <p class="sec-intro">Every suite uses page or screen objects, starts and quits its own session per test, and never sleeps or retries. Each one runs on every push to main and nightly; the results are read from that run. <strong>Replay last run</strong> types out a suite’s latest result, then opens its Allure report. Runs start from CI, not from this page.</p>
           </div>
         </header>
         <div id="suite-groups">
@@ -112,7 +117,7 @@
           </div>
         </header>
         <div class="split">
-          <div class="pnl prose">
+          <div class="pnl prose c-web">
             <div class="pnl-h"><h3>Work</h3></div>
             <p>
               I created <a href="https://github.com/mobiumdev/mobium">Mobium</a>, open-source mobile app automation
@@ -130,7 +135,7 @@
               MCP server.
             </p>
           </div>
-          <div class="pnl">
+          <div class="pnl c-mobile">
             <div class="pnl-h"><h3>Talks and writing</h3></div>
             <ul class="entries">
               <li><span class="lbl">Talk</span><span>Microsoft Reactor (InnovateQA): “Configuring and Launching Appium Mobile Sessions in 30 Minutes”</span></li>
@@ -282,6 +287,7 @@
       <dl class="meta"></dl>
       <ul class="extra"></ul>
       <details class="more"><summary>How it works</summary><p class="desc"></p></details>
+      <pre class="term" hidden aria-live="polite"></pre>
       <div class="actions"></div>
     </article>
   </template>

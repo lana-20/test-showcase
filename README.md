@@ -6,12 +6,12 @@ Fourteen small, real test suites. Each one has its own CI, runs from one script,
 
 | # | Suite | Stack | Target | CI |
 |---|---|---|---|---|
-| 1 | Playwright | TypeScript, `@playwright/test`, allure-playwright | Demo web app (Chromium) | GitHub Actions in 3 shards, plus a Kubernetes Job on kind |
+| 1 | Playwright · TypeScript | TypeScript, `@playwright/test`, allure-playwright | Demo web app (Chromium) | GitHub Actions in 3 shards, plus a Kubernetes Job on kind |
 | 2 | Vibium · Python client | Python, pytest, pytest-xdist, `vibium`, allure-pytest | Demo web app (Chrome over WebDriver BiDi) | GitLab CI |
 | 3 | Appium · Java | Java 21, JUnit 6, Appium java-client, allure-jupiter, Gradle (Kotlin DSL) | MobiumApp on an Android 15 emulator | Jenkins (declarative Jenkinsfile in Jenkinsfile Runner) |
 | 4 | Vibium · MCP server | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `vibium mcp` over stdio, driving the demo app | Azure Pipelines |
-| 5 | Mobium | Python, Mobium client, pytest, allure-pytest | MobiumApp on an Android 15 emulator | CircleCI |
-| 6 | Selenium WebDriver BiDi | Java 21, Selenium 4.54, JUnit 5, allure-junit5, Maven | Demo web app on Chrome, Firefox and Edge (WebDriver BiDi) | Selenium Grid on Kubernetes (kind), from GitHub Actions |
+| 5 | Mobium · Python client | Python, Mobium client, pytest, allure-pytest | MobiumApp on an Android 15 emulator | CircleCI |
+| 6 | Selenium WebDriver BiDi · Java | Java 21, Selenium 4.54, JUnit 5, allure-junit5, Maven | Demo web app on Chrome, Firefox and Edge (WebDriver BiDi) | Selenium Grid on Kubernetes (kind), from GitHub Actions |
 | 7 | Mobium · C# (.NET) | C#, .NET 10, Mobium .NET client, NUnit, xUnit and MSTest, Allure | MobiumApp on an Android 15 emulator | GitHub Actions, one job and emulator per runner |
 | 8 | Playwright · CLI | TypeScript, `@playwright/test`, playwright-cli, allure-playwright | Demo web app and its planted-bug variants (Chromium) | GitHub Actions |
 | 9 | Vibium · CLI | TypeScript, `@playwright/test`, vibium CLI, allure-playwright | Demo web app and its planted-bug variants (Chrome for Testing) | GitHub Actions |

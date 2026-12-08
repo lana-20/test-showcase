@@ -36,7 +36,7 @@
   const STATE_WORD = { nominal: "Nominal", caution: "Caution", critical: "Critical", standby: "Standby" };
   // Short names for the schematic, where space is tight.
   const short = (title) => title.replace(" · MCP server", " MCP").replace(" · Python client", " Python").replace(" · C# (.NET)", " .NET")
-    .replace(" · Java", " Java").replace(" · CLI", " CLI").replace("Selenium WebDriver BiDi", "Selenium BiDi");
+    .replace(" · Java", " Java").replace(" · TypeScript", " TS").replace(" · CLI", " CLI").replace("Selenium WebDriver BiDi", "Selenium BiDi");
 
   function el(tag, props = {}, ...children) {
     const node = document.createElement(tag);
@@ -104,9 +104,47 @@
     return box;
   }
 
+  // Replay last run: types the suite's latest result out in a terminal, read
+  // fresh from its status file, then opens its Allure report. It starts no run.
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  function replayButton(node, suite, status) {
+    const button = el("button", { type: "button", class: "replay", text: "Replay last run" });
+    button.addEventListener("click", async () => {
+      const term = node.querySelector(".term");
+      button.disabled = true;
+      term.hidden = false;
+      term.textContent = "";
+      const st = (await getJSON(`data/status/${suite.id}.json`)) || status;
+      const lines = [`$ ci/run-${suite.id}.sh   # replaying the latest run`, `> reading data/status/${suite.id}.json`,
+        `> ran ${ago(st.finished_at)} on ${st.ran_on?.name ?? "unknown"}${st.commit ? ` at ${st.commit.slice(0, 7)}` : ""}`];
+      for (const sh of st.shards || []) lines.push(`> shard ${sh.label ?? `${sh.index}/${sh.of}`}: ${sh.passed}/${sh.total} passed${sh.duration_ms != null ? ` in ${duration(sh.duration_ms)}` : ""}`);
+      lines.push(`> ${st.passed} passed · ${failedOf(st)} failed · ${st.skipped || 0} skipped${st.duration_ms != null ? ` in ${duration(st.duration_ms)}` : ""}`,
+        `> ${{ passed: "PASS", failed: "FAIL" }[st.outcome] ?? "ERROR"}`, "> opening the Allure report");
+      if (reduceMotion) {
+        term.textContent = lines.join("\n");
+      } else {
+        let done = "";
+        for (const line of lines) {
+          for (let i = 0; i <= line.length; i += 3) {
+            term.replaceChildren(done + line.slice(0, i), el("span", { class: "cursor", text: " " }));
+            await pause(14);
+          }
+          done += `${line}\n`;
+          await pause(160);
+        }
+      }
+      await pause(reduceMotion ? 300 : 600);
+      location.href = `reports/${suite.id}/`;
+      button.disabled = false;
+    });
+    return button;
+  }
+
   function card(suite, status, extras, ci) {
     const node = document.getElementById("suite-template").content.firstElementChild.cloneNode(true);
     node.id = suite.id;
+    node.classList.add(`c-${suite.group}`);
     node.setAttribute("aria-labelledby", `${suite.id}-title`);
     const title = node.querySelector(".suite-title");
     title.id = `${suite.id}-title`;
@@ -133,6 +171,7 @@
     for (const [k, v] of rows) if (v) dl.append(el("dt", { text: k }), el("dd", {}, v));
 
     const actions = node.querySelector(".actions");
+    if (status) actions.append(replayButton(node, suite, status));
     if (status || !suite.optional) actions.append(el("a", { class: "report", href: `reports/${suite.id}/`, text: "Open Allure report" }));
     if (status?.merged_html) actions.append(el("a", { href: status.merged_html, text: "Merged HTML report" }));
     if (status?.ran_on?.url) actions.append(el("a", { href: status.ran_on.url, text: "CI run log" }));
@@ -164,12 +203,12 @@
       const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, "aria-hidden": "false" });
       const defs = svg("defs");
       const grad = svg("linearGradient", { id: "sw", x1: "0", y1: "0", x2: "1", y2: "0" });
-      grad.append(svg("stop", { offset: "0", "stop-color": "#38d6ff", "stop-opacity": "0" }), svg("stop", { offset: "1", "stop-color": "#38d6ff", "stop-opacity": ".28" }));
+      grad.append(svg("stop", { offset: "0", "stop-color": "#38d6ff", "stop-opacity": "0" }), svg("stop", { offset: "1", "stop-color": "#33d6ff", "stop-opacity": ".32" }));
       defs.append(grad);
       s.append(defs);
       // crosshair and range ticks
-      s.append(svg("path", { d: `M${cx - RX - 10} ${cy}H${cx + RX + 10}M${cx} ${cy - RY - 10}V${cy + RY + 10}`, stroke: "#19303f", "stroke-dasharray": "2 6" }));
-      const ticks = svg("g", { stroke: "#2f6f95" });
+      s.append(svg("path", { d: `M${cx - RX - 10} ${cy}H${cx + RX + 10}M${cx} ${cy - RY - 10}V${cy + RY + 10}`, stroke: "#33408a", "stroke-dasharray": "2 6" }));
+      const ticks = svg("g", { stroke: "#4054c4" });
       for (let k = 0; k < 72; k++) {
         const a = (k / 72) * 2 * Math.PI, len = k % 6 ? 4 : 10;
         const x1 = cx + (RX + 8) * Math.cos(a), y1 = cy + (RY + 8) * Math.sin(a);
@@ -189,9 +228,10 @@
       const nodes = svg("g");
       rings.forEach((ring, r) => {
         const f = fractions[r] ?? 1, rx = RX * f, ry = RY * f;
-        s.append(svg("ellipse", { cx, cy, rx, ry, fill: "none", stroke: "#2f6f95", "stroke-opacity": r === rings.length - 1 ? "1" : ".7" }));
+        const gc = `var(--g-${ring.g.id})`;
+        s.append(svg("ellipse", { cx, cy, rx, ry, fill: "none", stroke: gc, "stroke-width": "1.5", "stroke-opacity": ".85" }));
         if (!narrow || r === rings.length - 1) {
-          s.append(svg("text", { x: cx, y: cy + ry + 4, "text-anchor": "middle", class: "ring-l" }, ring.g.title.toUpperCase()));
+          s.append(svg("text", { x: cx, y: cy + ry + 4, "text-anchor": "middle", class: "ring-l", fill: gc }, ring.g.title.toUpperCase()));
         }
         const n = ring.members.length;
         ring.members.forEach(([suite, st], k) => {
@@ -200,8 +240,8 @@
           const c = `var(--${state(st)})`;
           const link = svg("a", { href: `#${suite.id}` });
           link.append(svg("title", {}, `${suite.title}: ${STATE_WORD[state(st)]}${st ? `, ${st.passed} of ${st.total} passed` : ""}`));
-          link.append(svg("circle", { cx: x, cy: y, r: 14, fill: "var(--glass)", stroke: c, "stroke-opacity": ".5", class: "halo" }));
-          link.append(svg("circle", { cx: x, cy: y, r: 6, fill: c }));
+          link.append(svg("circle", { cx: x, cy: y, r: 14, fill: "var(--glass)", stroke: gc, "stroke-width": "2", class: "halo" }));
+          link.append(svg("circle", { cx: x, cy: y, r: 7, fill: c }));
           if (!narrow) {
             const cos = Math.cos(a), sin = Math.sin(a);
             const anchor = cos > 0.3 ? "start" : cos < -0.3 ? "end" : "middle";
@@ -214,7 +254,7 @@
       });
       // core: the pass rate
       const core = Math.min(RX, RY) * 0.27;
-      s.append(svg("circle", { cx, cy, r: core, fill: "var(--glass-2)", stroke: "#38d6ff", "stroke-opacity": ".6" }));
+      s.append(svg("circle", { cx, cy, r: core, fill: "var(--glass-2)", stroke: "var(--nominal)", "stroke-width": "2" }));
       if (total) {
         const rate = (100 * passed) / total;
         s.append(svg("text", { x: cx, y: cy + 6, "text-anchor": "middle", class: "core-n" }, `${rate % 1 ? rate.toFixed(1) : rate}%`));
@@ -233,14 +273,14 @@
     const set = (k, text, cls, title) => {
       const dd = board.querySelector(`[data-k="${k}"]`);
       dd.textContent = text;
-      if (cls) dd.classList.add(cls);
+      if (cls) dd.parentElement.classList.add(cls);
       if (title) dd.title = title;
     };
     const ran = statuses.filter(Boolean);
     const line = document.getElementById("state-line");
     if (!ran.length) {
       for (const k of ["passed", "failed", "rate", "suites", "last", "ci", "slow"]) set(k, "–");
-      line.replaceChildren(el("span", { class: "lamp standby" }), el("span", { text: "No status files yet" }));
+      line.textContent = "No status files yet";
       return;
     }
     const passed = ran.reduce((n, s) => n + s.passed, 0);
@@ -254,12 +294,12 @@
     const slow = config.suites.map((s, i) => [s, statuses[i]]).filter(([, st]) => st?.duration_ms != null)
       .sort((a, b) => b[1].duration_ms - a[1].duration_ms)[0];
     const rate = total ? (100 * passed) / total : 0;
-    set("passed", passed.toLocaleString());
+    set("passed", passed.toLocaleString(), "nominal");
     set("failed", String(failed), failed ? "critical" : "nominal");
     set("rate", `${rate.toFixed(rate === 100 ? 0 : 1)}%`, rate === 100 ? "nominal" : "caution");
     const sd = board.querySelector('[data-k="suites"]');
     sd.replaceChildren(String(nominal), el("small", { text: `/ ${statuses.length}` }));
-    sd.classList.add(nominal === statuses.length ? "nominal" : "caution");
+    sd.parentElement.classList.add(nominal === statuses.length ? "nominal" : "caution");
     set("last", ago(latest), null, when(latest));
     set("ci", String(ciIds.size));
     if (slow) set("slow", duration(slow[1].duration_ms), null, slow[0].title);
@@ -269,27 +309,38 @@
       critical: `Critical: ${failed} test${failed === 1 ? "" : "s"} failing`,
       standby: "Some suites on standby",
     };
-    line.replaceChildren(el("span", { class: `lamp ${worst}` }), el("span", { text: words[worst] }));
+    line.className = `status-block ${worst}`;
+    line.replaceChildren(words[worst], el("small", { text: `${passed} of ${total} tests passed · ${ago(latest)}` }));
     document.getElementById("fig-code").textContent = `${nominal} of ${statuses.length} nominal`;
     document.getElementById("systems-title").textContent =
       nominal === statuses.length ? `${statuses.length} suites, all passing` : `${nominal} of ${statuses.length} suites passing`;
   }
 
+  // The test matrix: one row per suite, grouped like decks, one block per test.
   function runRows(config, statuses) {
     const list = document.getElementById("run-rows");
-    const rows = config.suites.map((s, i) => [s, statuses[i]]).filter(([, st]) => st?.duration_ms != null)
-      .sort((a, b) => b[1].duration_ms - a[1].duration_ms);
-    if (!rows.length) return;
-    const max = rows[0][1].duration_ms;
-    for (const [s, st] of rows) {
-      list.append(el("li", {},
-        el("a", { href: `#${s.id}` }, el("span", { class: `lamp ${state(st)}` }), s.title),
-        el("span", { class: `track ${state(st)}`, "aria-hidden": "true" }, el("i", { style: `width:${Math.max(1, (100 * st.duration_ms) / max)}%` })),
-        el("span", { class: "v", text: `${st.passed}/${st.total}` }),
-        el("span", { class: "v", text: duration(st.duration_ms) })));
+    let sum = 0, first = true;
+    for (const group of config.groups) {
+      const members = config.suites.map((s, i) => [s, statuses[i]]).filter(([s]) => s.group === group.id);
+      if (!members.length) continue;
+      if (!first) list.append(el("li", { class: "run-gap", "aria-hidden": "true" }));
+      first = false;
+      for (const [s, st] of members) {
+        const cells = el("span", { class: "cells", role: "img",
+          "aria-label": st ? `${st.passed} passed, ${failedOf(st)} failed, ${st.skipped || 0} skipped` : "No run yet" });
+        if (st) {
+          const blocks = [["p", st.passed], ["f", failedOf(st)], ["s", st.skipped || 0]];
+          for (const [k, n] of blocks) for (let j = 0; j < n; j++) cells.append(el("i", { class: k }));
+          sum += st.duration_ms || 0;
+        }
+        list.append(el("li", { class: `c-${group.id}`, style: `--g:var(--g-${group.id})` },
+          el("a", { href: `#${s.id}` }, s.title),
+          cells,
+          el("span", { class: "v", text: st ? `${st.passed}/${st.total}` : "–" }),
+          el("span", { class: "v", text: st ? duration(st.duration_ms) ?? "–" : "–" })));
+      }
     }
-    const sum = rows.reduce((n, [, st]) => n + st.duration_ms, 0);
-    document.getElementById("runs-code").textContent = `${duration(sum)} of test time across ${rows.length} suites`;
+    if (sum) document.getElementById("runs-code").textContent = `${duration(sum)} of test time`;
   }
 
   function render(config, statuses, extras) {
@@ -298,7 +349,7 @@
       const members = config.suites.map((s, i) => [s, i]).filter(([s]) => s.group === group.id);
       if (!members.length) continue;
       const passing = members.filter(([, i]) => statuses[i]?.outcome === "passed").length;
-      root.append(el("section", { class: "group", id: `group-${group.id}`, "aria-labelledby": `group-${group.id}-title` },
+      root.append(el("section", { class: `group c-${group.id}`, id: `group-${group.id}`, "aria-labelledby": `group-${group.id}-title` },
         el("header", { class: "group-h" },
           el("h3", { id: `group-${group.id}-title`, text: group.title }),
           el("span", { class: "tally", text: `${passing} of ${members.length} passing` }),
