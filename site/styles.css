@@ -184,6 +184,7 @@ code { font: 13px/1.4 var(--mono); overflow-wrap: anywhere; }
 @media (max-width: 600px) {
   .run-rows { grid-template-columns: minmax(0, 1fr) max-content max-content; }
   .run-rows .cells, .runs-head span:nth-child(2) { display: none; }
+  .run-rows a { white-space: normal; }
 }
 
 /* Sections */
