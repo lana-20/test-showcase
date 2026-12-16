@@ -16,7 +16,8 @@ RUN cd suites/selenium-bidi && ./mvnw -B -ntp -q dependency:go-offline
 COPY --chown=tester:tester ci/ ci/
 COPY --chown=tester:tester suites/selenium-bidi/src/ suites/selenium-bidi/src/
 # Compile now, and let Surefire fetch its JUnit provider, so a run needs no downloads.
-RUN cd suites/selenium-bidi && ./mvnw -B -ntp -q test -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false
+# The class must exist: with no matching class, Surefire stops before fetching it.
+RUN cd suites/selenium-bidi && ./mvnw -B -ntp -q test -Dtest='ConsoleGuardTest#noSuchMethod' -Dsurefire.failIfNoSpecifiedTests=false
 ARG IMAGE_REF=""
 ENV SHOWCASE_IMAGE=${IMAGE_REF}
 CMD ["ci/run-selenium-bidi.sh"]
