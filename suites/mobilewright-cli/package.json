@@ -1,0 +1,8 @@
+{
+  "name": "showcase-mobilewright-cli",
+  "private": true,
+  "description": "The mobilewright-cli command line, run by the pytest tests in this folder",
+  "devDependencies": {
+    "@mobilewright/cli": "1.3.0"
+  }
+}

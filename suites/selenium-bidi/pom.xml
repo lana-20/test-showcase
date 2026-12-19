@@ -6,7 +6,7 @@
   <groupId>showcase</groupId>
   <artifactId>selenium-bidi</artifactId>
   <version>1.0.0</version>
-  <name>Selenium WebDriver BiDi suite (Tidepool on Chrome, Firefox and Edge through Selenium Grid)</name>
+  <name>Selenium WebDriver BiDi suite (Morpho Market and Tidepool on Chrome, Firefox and Edge through Selenium Grid)</name>
 
   <properties>
     <maven.compiler.release>21</maven.compiler.release>

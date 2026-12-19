@@ -18,8 +18,8 @@ from showcase_mcp import McpClient, mcp_session
 
 MOBIUM = os.environ.get("MOBIUM_BIN", "mobium")
 SERIAL = os.environ.get("ANDROID_SERIAL", "emulator-5554")
-APK = pathlib.Path(os.environ.get("APP_PATH", "apps/MobiumApp-android.apk")).resolve()
-PACKAGE = "dev.mobium.mobiumapp"
+APK = pathlib.Path(os.environ.get("APP_PATH", "apps/MorphoMarket-android.apk")).resolve()
+PACKAGE = "dev.mobium.shop"
 
 
 @contextlib.asynccontextmanager
@@ -33,7 +33,7 @@ async def mobium_mcp(*flags: str, open_session: bool = True) -> AsyncIterator[Mc
                 # Once more only if the device dropped while the session started.
                 await android_device.asetup("the Mobium session start", lambda: client.ok("app_session", action="start"))
                 # A CI emulator sometimes raises "<app> isn't responding" (Close app / Wait) over
-                # the app; the Pixel Launcher did over MobiumApp. This rule presses Wait wherever
+                # the app; the Pixel Launcher did on CI. This rule presses Wait wherever
                 # an action or a wait meets that dialog, and carries on. No test is retried.
                 # "responding" alone, because newer Android writes "isn’t" with a typographic
                 # apostrophe. The .NET suite declares the same rule (DeviceSession.cs).
@@ -47,9 +47,9 @@ async def mobium_mcp(*flags: str, open_session: bool = True) -> AsyncIterator[Mc
                     await client.call("app_session", action="end")
 
 
-def install_mobiumapp() -> None:
-    """Install MobiumApp once per run, from a short MCP session of its own."""
-    assert APK.exists(), f"MobiumApp APK not found at {APK}; set APP_PATH"
+def install_store() -> None:
+    """Install Morpho Market once per run, from a short MCP session of its own."""
+    assert APK.exists(), f"Morpho Market APK not found at {APK}; set APP_PATH"
 
     async def install():
         async with mobium_mcp() as mcp:

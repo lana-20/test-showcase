@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Mobium (Python client) driving MobiumApp on a booted Android emulator.
+# Mobium (Python client) buying from Morpho Market on a booted Android emulator.
 SUITE=mobium
 source "$(dirname "$0")/lib/common.sh"
 cd "$SUITE_DIR"
-export APP_PATH="${APP_PATH:-$REPO/apps/MobiumApp-android.apk}"
-[ -f "$APP_PATH" ] || "$REPO/ci/android/fetch-apk.sh"
+export APP_PATH="${APP_PATH:-$REPO/apps/MorphoMarket-android.apk}"
+[ -f "$APP_PATH" ] || "$REPO/ci/android/fetch-apk.sh" morpho-market
 command -v mobium >/dev/null || "$REPO/ci/android/install-mobium.sh"
 "$REPO/ci/android/quiet-system-dialogs.sh"   # no launcher ANR dialog over the app
 PY="${PYTHON:-python3}"

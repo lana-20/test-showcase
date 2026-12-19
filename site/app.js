@@ -151,7 +151,7 @@
     title.querySelector(".t").textContent = suite.title;
     title.querySelector(".lamp").classList.add(state(status));
     node.querySelector(".pnl-h .code").textContent = suite.id;
-    node.querySelector(".check-head").append(badge(status), " ", tally(status));
+    node.querySelector(".check-head").append(badge(status), " ", tally(status) ?? "");
     node.querySelector(".gauge-bar").replaceWith(gaugeBar(status));
     node.querySelector(".proves").textContent = suite.proves;
     node.querySelector(".highlights").append(...(suite.highlights || []).map((h) => el("li", { text: h })));
@@ -223,16 +223,15 @@
       sweepHost.append(sweep);
       s.append(sweepHost);
 
-      const fractions = [0.42, 0.71, 1];
-      const offsets = [-90, -60, -90 + 22.5];
+      // Chosen so no label touches another node or label at 3, 4 and 10 suites
+      // a ring; check again when a suite is added.
+      const fractions = [0.46, 0.75, 1];
+      const offsets = [-70, -72, -70];
       const nodes = svg("g");
       rings.forEach((ring, r) => {
         const f = fractions[r] ?? 1, rx = RX * f, ry = RY * f;
         const gc = `var(--g-${ring.g.id})`;
         s.append(svg("ellipse", { cx, cy, rx, ry, fill: "none", stroke: gc, "stroke-width": "1.5", "stroke-opacity": ".85" }));
-        if (!narrow || r === rings.length - 1) {
-          s.append(svg("text", { x: cx, y: cy + ry + 4, "text-anchor": "middle", class: "ring-l", fill: gc }, ring.g.title.toUpperCase()));
-        }
         const n = ring.members.length;
         ring.members.forEach(([suite, st], k) => {
           const a = ((offsets[r] ?? -90) + (360 * k) / n) * (Math.PI / 180);

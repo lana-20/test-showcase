@@ -1,32 +1,31 @@
+"""Fixtures. Each test starts and quits its own Vibium MCP server and browser
+with `async with vibium_mcp()` (mcp_client.py), so tests share nothing and run in
+parallel (pytest-xdist)."""
+
 from __future__ import annotations
 
-import functools
-import http.server
-import os
+import contextlib
 import pathlib
-import threading
-
 import sys
 
 import pytest
 
-DEMO_DIR = pathlib.Path(__file__).resolve().parents[2] / "demo-app"
-# The MCP client shared with the Playwright MCP suite.
+# The MCP client, the store's pages and tests, and the demo app's server.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "mcp-common"))
+pytest.register_assert_rewrite("store_pages", "store_tests")
+
+from demo_app import base_url  # noqa: E402,F401
 
 
-class _QuietHandler(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+@pytest.fixture
+def store():
+    """Opens this suite's server and browser for one test: `async with store() as browser`."""
+    from browser import VibiumBrowser
+    from mcp_client import vibium_mcp
 
+    @contextlib.asynccontextmanager
+    async def opened():
+        async with vibium_mcp() as mcp:
+            yield VibiumBrowser(mcp)
 
-@pytest.fixture(scope="session")
-def base_url():
-    if os.environ.get("DEMO_URL"):
-        yield os.environ["DEMO_URL"].rstrip("/") + "/"
-        return
-    handler = functools.partial(_QuietHandler, directory=str(DEMO_DIR))
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{server.server_port}/"
-    server.shutdown()
+    return opened

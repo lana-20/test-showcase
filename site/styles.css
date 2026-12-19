@@ -125,7 +125,6 @@ code { font: 13px/1.4 var(--mono); overflow-wrap: anywhere; }
 .fig { position: relative; flex: 1; min-height: 360px; }
 .fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .fig text { font: 500 13px var(--display); letter-spacing: .04em; fill: var(--ink); paint-order: stroke; stroke: var(--glass); stroke-width: 4px; }
-.fig .ring-l { font-weight: 600; font-size: 13px; letter-spacing: .12em; }
 .fig .core-n { font: 600 30px var(--mono); fill: var(--nominal); }
 .fig .core-l { fill: var(--ink-2); }
 .fig a:hover text, .fig a:focus text { fill: #fff; }

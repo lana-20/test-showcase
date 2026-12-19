@@ -1,0 +1,39 @@
+{
+  "about": "The purchase every suite makes in Morpho Market, on the web and on Android: the same steps, in this order, with these inputs and these expected texts. Each suite's test reads this file and reports one top-level Allure step per entry in steps; ci/lib/check_purchase.py compares them. The amounts are worked example A in the store's SPEC.md.",
+  "test": "two tees and a mug are bought with a discount code",
+  "tag": "purchase-e2e",
+  "steps": [
+    "Open the store with an empty cart",
+    "Open the Logo Tee",
+    "Choose size M and quantity 2, and add to the cart",
+    "Go back to the catalog",
+    "Open the Wait For It Mug",
+    "Add one to the cart",
+    "Open the cart and see 3 items",
+    "Apply the code WELCOME10",
+    "Check out with standard delivery",
+    "Enter the delivery address",
+    "Pay with the approved test card",
+    "Check every line of the order summary",
+    "Place the order",
+    "See the order confirmed and the cart empty",
+    "Find the order in Orders"
+  ],
+  "input": {
+    "items": [
+      {"product": "tee", "title": "Logo Tee", "size": "M", "quantity": 2},
+      {"product": "mug", "title": "Wait For It Mug", "quantity": 1}
+    ],
+    "code": "WELCOME10",
+    "delivery": "standard",
+    "address": {"name": "Ada Lovelace", "street": "1 Main St", "city": "New York", "state": "NY", "zip": "10001", "email": "ada@example.com"},
+    "card": {"number": "4242 4242 4242 4242", "expiry": "12/30", "cvc": "123", "name": "Ada Lovelace"}
+  },
+  "expected": {
+    "cartCount": 3,
+    "codeMessage": "WELCOME10 applied: 10% off merchandise.",
+    "summary": {"merchandise": "$64.00", "discount": "-$6.40", "shipping": "$5.99", "tax": "$5.64", "total": "$69.23"},
+    "orderNumber": "MS-000001",
+    "total": "$69.23"
+  }
+}

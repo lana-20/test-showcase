@@ -1,22 +1,21 @@
 // Fixtures give every test a clear start and quit, so tests are atomic and
 // run in parallel in any order. browserSession is a CLI browser session of the
-// test's own, started on its variant of the app before the test and quit
+// test's own, started before the test and quit
 // after it, then checked that nothing of it is still running.
 import { test as base } from "@playwright/test";
 import { attachment } from "allure-js-commons";
 import { BrowserSession, sessionFor, type DriverId } from "../lib/session";
-import { variantUrl, type Variant } from "../lib/variants";
+import { storeUrl } from "../lib/store";
 
-type Options = { driver: DriverId; variant: Variant };
+type Options = { driver: DriverId };
 type Fixtures = { browserSession: BrowserSession };
 
 export const test = base.extend<Options & Fixtures>({
   driver: ["playwright-cli", { option: true }],
-  variant: ["clean", { option: true }],
 
-  browserSession: async ({ driver, variant }, use, testInfo) => {
+  browserSession: async ({ driver }, use, testInfo) => {
     const session = sessionFor(driver, BrowserSession.nameFor(testInfo.testId), testInfo.outputPath("cli"));
-    await session.start(variantUrl(variant));
+    await session.start(storeUrl());
     try {
       await use(session);
     } finally {

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morpho Market</title>
+  <meta name="description" content="A demo store for test suites. Nothing is sold, and no card is charged.">
+  <link rel="icon" href="img/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="shop.css">
+  <script type="module" src="shop.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <a id="back" data-testid="backBtn" aria-label="Back" hidden><span aria-hidden="true">←</span></a>
+    <img class="mark" src="img/mark.svg" alt="" width="30" height="30">
+    <h1 id="title" data-testid="screenTitle" tabindex="-1">Morpho Market</h1>
+    <nav aria-label="Store">
+      <a href="#/" data-testid="tab_shop" aria-label="Shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/></svg>Shop</a>
+      <a href="#/cart" data-testid="tab_cart" aria-label="Cart, 0 items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h3l2.5 11h11L21 7H6M9 20h.01M17 20h.01"/></svg>Cart<span id="badge" aria-hidden="true" hidden></span></a>
+      <a href="#/orders" data-testid="tab_orders" aria-label="Orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2ZM9 8h6M9 12h6"/></svg>Orders</a>
+    </nav>
+  </header>
+  <p id="bugs" data-testid="bugBanner" role="status" hidden></p>
+  <main id="view"></main>
+  <footer>A demo store for test suites. Nothing is sold, and no card is charged.</footer>
+  <noscript>This demo store needs JavaScript.</noscript>
+</body>
+</html>

@@ -9,4 +9,8 @@
     <ProjectReference Include="$(MobiumClientProject)" />
     <PackageReference Include="Allure.Net.Commons" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The purchase every suite makes, beside each test project's output. -->
+    <Content Include="..\..\..\common\purchase.json" Link="purchase.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

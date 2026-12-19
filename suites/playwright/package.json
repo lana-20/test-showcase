@@ -1,7 +1,7 @@
 {
   "name": "showcase-playwright",
   "private": true,
-  "description": "Playwright suite against the Tidepool demo app",
+  "description": "Playwright suite against the Morpho Market web store",
   "scripts": {
     "test": "playwright test"
   },

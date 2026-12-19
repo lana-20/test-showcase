@@ -38,13 +38,13 @@ async def test_tool_catalog_has_core_tools_with_object_schemas():
 
 async def test_missing_element_is_an_error_result_and_session_survives(base_url):
     async with selenium_mcp() as mcp:
-        await mcp.ok("navigate", url=base_url + "index.html")
+        await mcp.ok("navigate", url=base_url + "shop/index.html")
         missing = await mcp.call("interact", action="click", by="id", value="does-not-exist", timeout=1000)
         assert missing.is_error
         assert "timed out" in missing.text.lower()
         # A tool error is a result, not a broken connection: keep going.
         title = await mcp.ok("execute_script", script="return document.title")
-        assert title.text == "Tidepool · Sign in"
+        assert title.text == "Morpho Market"
 
 
 async def test_unknown_tool_is_an_error_result():
@@ -55,7 +55,7 @@ async def test_unknown_tool_is_an_error_result():
 
 async def test_screenshot_returns_png(base_url):
     async with selenium_mcp() as mcp:
-        await mcp.ok("navigate", url=base_url + "index.html")
+        await mcp.ok("navigate", url=base_url + "shop/index.html")
         shot = await mcp.ok("take_screenshot")
         assert shot.images, "no image content block"
         assert shot.images[0][:8] == b"\x89PNG\r\n\x1a\n"

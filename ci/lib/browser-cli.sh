@@ -1,7 +1,7 @@
 # Sourced by ci/run-playwright-cli.sh and ci/run-vibium-cli.sh, with BROWSER_CLI
-# set. One CLI's scenarios, driven by test code with no model, against the demo
-# app and its planted-bug variants; plus the control tests that run the
-# scripted Playwright suite against the same variants. Both suites share
+# set. One CLI's scenarios, driven by test code with no model, against the web
+# store, as shipped and with planted bugs; plus the control tests that run the
+# scripted Playwright suite against the same bugs. Both suites share
 # suites/browser-cli and report under their own name.
 SUITE=browser-cli
 SHOWCASE_RESULTS_NAME="$BROWSER_CLI_SUITE"

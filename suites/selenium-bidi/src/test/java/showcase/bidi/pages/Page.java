@@ -8,7 +8,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import showcase.bidi.support.Config;
 
-/** Shared plumbing for the Tidepool page objects: test-id locators and explicit waits. */
+/** Shared plumbing for the page objects of both demo apps, Tidepool and Morpho Market: test-id locators and explicit waits. */
 public abstract class Page {
     protected final WebDriver driver;
     protected final WebDriverWait wait;

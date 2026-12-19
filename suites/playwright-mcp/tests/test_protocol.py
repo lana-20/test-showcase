@@ -7,10 +7,13 @@ import re
 
 import allure
 
-from pages.screens import find_ref
+from browser import find_ref
 from pw_mcp import playwright_mcp
+from store_pages import Element
 
 pytestmark = [allure.epic("Playwright MCP server"), allure.feature("Protocol")]
+
+DRINKWARE = Element("category_drinkware", "button", "Drinkware")
 
 CORE_TOOLS = {
     "browser_navigate", "browser_snapshot", "browser_click", "browser_type", "browser_select_option",
@@ -39,30 +42,30 @@ async def test_tool_catalog_has_core_tools_with_object_schemas(tmp_path):
 
 async def test_snapshot_gives_refs_for_roles_and_names(tmp_path, base_url):
     async with playwright_mcp(tmp_path) as mcp:
-        await mcp.ok("browser_navigate", url=base_url + "index.html")
+        await mcp.ok("browser_navigate", url=base_url + "shop/index.html")
         snapshot = (await mcp.ok("browser_snapshot")).text
-        for role, name in (("textbox", "Username"), ("textbox", "Password"), ("button", "Sign in")):
-            assert re.fullmatch(r"(f\d+)?e\d+", find_ref(snapshot, role, name))
+        for element in (Element("searchField", "searchbox", "Search"), Element("sortMenu", "combobox", "Sort"), DRINKWARE):
+            assert re.fullmatch(r"(f\d+)?e\d+", find_ref(snapshot, element))
 
 
 async def test_a_call_reports_the_playwright_code_it_ran(tmp_path, base_url):
     async with playwright_mcp(tmp_path) as mcp:
-        await mcp.ok("browser_navigate", url=base_url + "index.html")
-        ref = find_ref((await mcp.ok("browser_snapshot")).text, "button", "Sign in")
-        clicked = await mcp.ok("browser_click", target=ref, element='button "Sign in"')
+        await mcp.ok("browser_navigate", url=base_url + "shop/index.html")
+        ref = find_ref((await mcp.ok("browser_snapshot")).text, DRINKWARE)
+        clicked = await mcp.ok("browser_click", target=ref, element='button "Drinkware"')
         # The button has a data-testid, and Playwright MCP prefers it for the code it reports.
-        assert "await page.getByTestId('sign-in').click();" in clicked.text
+        assert "await page.getByTestId('category_drinkware').click();" in clicked.text
 
 
 async def test_unknown_ref_is_an_error_result_and_session_survives(tmp_path, base_url):
     async with playwright_mcp(tmp_path) as mcp:
-        await mcp.ok("browser_navigate", url=base_url + "index.html")
+        await mcp.ok("browser_navigate", url=base_url + "shop/index.html")
         missing = await mcp.call("browser_click", target="e999", element="a button that is not there")
         assert missing.is_error
         assert "not found" in missing.text.lower()
         # A tool error is a result, not a broken connection: keep going.
         title = await mcp.ok("browser_evaluate", function="() => document.title")
-        assert "Tidepool · Sign in" in title.text
+        assert "Morpho Market" in title.text
 
 
 async def test_unknown_tool_is_an_error_result(tmp_path):
@@ -74,7 +77,7 @@ async def test_unknown_tool_is_an_error_result(tmp_path):
 
 async def test_screenshot_returns_png(tmp_path, base_url):
     async with playwright_mcp(tmp_path) as mcp:
-        await mcp.ok("browser_navigate", url=base_url + "index.html")
+        await mcp.ok("browser_navigate", url=base_url + "shop/index.html")
         shot = await mcp.ok("browser_take_screenshot")
         assert shot.images, "no image content block"
         assert shot.images[0][:8] == b"\x89PNG\r\n\x1a\n"
@@ -84,10 +87,10 @@ async def test_a_ref_from_an_earlier_page_is_refused(tmp_path, base_url):
     """Refs belong to one page load. After a navigation, an old ref must be an
     error, not a click on whatever now has the same number."""
     async with playwright_mcp(tmp_path) as mcp:
-        await mcp.ok("browser_navigate", url=base_url + "index.html")
-        old = find_ref((await mcp.ok("browser_snapshot")).text, "button", "Sign in")
-        await mcp.ok("browser_navigate", url=base_url + "index.html?again=1")
-        new = find_ref((await mcp.ok("browser_snapshot")).text, "button", "Sign in")
+        await mcp.ok("browser_navigate", url=base_url + "shop/index.html")
+        old = find_ref((await mcp.ok("browser_snapshot")).text, DRINKWARE)
+        await mcp.ok("browser_navigate", url=base_url + "shop/index.html?again=1")
+        new = find_ref((await mcp.ok("browser_snapshot")).text, DRINKWARE)
         assert new != old, f"the same ref {old} after a navigation"
-        stale = await mcp.call("browser_click", target=old, element='button "Sign in" (before the navigation)')
+        stale = await mcp.call("browser_click", target=old, element='button "Drinkware" (before the navigation)')
         assert stale.is_error, stale.text
