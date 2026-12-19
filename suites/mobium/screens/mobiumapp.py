@@ -5,7 +5,11 @@ tests assert on that line."""
 
 from __future__ import annotations
 
+import time
+from contextlib import suppress
+
 import allure
+from mobium import MobiumError
 
 PACKAGE = "dev.mobium.mobiumapp"
 USER, PASSWORD = "mobium", "hunter2"
@@ -35,11 +39,32 @@ class HomeScreen(Screen):
         self.device.wait_for(self.READY)
         return self
 
+    # Android's "<app> isn't responding" dialog. The session's dialog rule
+    # presses Wait when an action or a wait meets it, but map only reads, so a
+    # map can show the dialog alone. A wait for the app can succeed under the
+    # dialog, so press its Wait button here and map again. An error from the
+    # press is not the verdict, the next map is: the dialog closes by itself when
+    # the app recovers, and a tap can report failure while the app still hangs.
+    NOT_RESPONDING_WAIT = tid("android:id/aerr_wait")
+
+    def elements(self, timeout_s: float = 30) -> list:
+        """Maps the home screen, answering a not-responding dialog the map shows."""
+        deadline = time.monotonic() + timeout_s
+        while True:
+            elements = self.device.map()
+            if self.NOT_RESPONDING_WAIT not in {e.locator for e in elements} or time.monotonic() > deadline:
+                return elements
+            with allure.step("The map shows an \"isn't responding\" dialog: press Wait"):
+                with suppress(MobiumError):
+                    self.device.tap(self.NOT_RESPONDING_WAIT)
+                with suppress(MobiumError):
+                    self.wait_shown()
+
     def labels(self) -> list[str]:
-        return [e.label for e in self.device.map()]
+        return [e.label for e in self.elements()]
 
     def refs(self) -> list[str]:
-        return [e.ref for e in self.device.map()]
+        return [e.ref for e in self.elements()]
 
     def open(self, screen: str) -> None:
         """Open a demo by its key: login, form, dialogs, feed."""

@@ -5,6 +5,8 @@ its own (app_wait_for) and scrolls to an element before it taps it."""
 
 from __future__ import annotations
 
+import time
+
 import allure
 
 from showcase_mcp import McpClient
@@ -46,8 +48,28 @@ class HomeScreen(Screen):
             await self.wait_for(self.READY)
         return self
 
-    async def map_lines(self) -> list[str]:
-        return (await self.mcp.ok("app_map")).text.splitlines()
+    # Android's "<app> isn't responding" dialog. The session's dialog rule
+    # presses Wait when an action or a wait meets it, but map only reads, so a
+    # map can show the dialog alone. A wait for the app can succeed under the
+    # dialog, so press its Wait button here and map again. An error from the
+    # press is not the verdict, the next map is: the dialog closes by itself when
+    # the app recovers, and a tap can report failure while the app still hangs.
+    NOT_RESPONDING_WAIT = tid("android:id/aerr_wait")
+    # Its buttons in app_map's text, the part this client reads.
+    NOT_RESPONDING_BUTTONS = (" Close app (button)", " Wait (button)")
+
+    async def map_lines(self, timeout_s: float = 30) -> list[str]:
+        """Maps the home screen, answering a not-responding dialog the map shows."""
+        deadline = time.monotonic() + timeout_s
+        while True:
+            lines = (await self.mcp.ok("app_map")).text.splitlines()
+            blocked = all(any(line.endswith(b) for line in lines) for b in self.NOT_RESPONDING_BUTTONS)
+            if not blocked or time.monotonic() > deadline:
+                return lines
+            with allure.step("The map shows an \"isn't responding\" dialog: press Wait"):
+                # call, not ok: an error here is not the verdict.
+                await self.mcp.call("app_tap", target=self.NOT_RESPONDING_WAIT)
+                await self.mcp.call("app_wait_for", target=self.READY)
 
     async def open(self, screen: str) -> None:
         """Open a demo by its key: login, form, dialogs, feed."""

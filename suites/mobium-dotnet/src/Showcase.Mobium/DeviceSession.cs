@@ -20,6 +20,8 @@ public sealed class DeviceSession : IDisposable
 {
     public const string Package = "dev.mobium.mobiumapp";
     public const string HomeReady = "testid=title";
+    const string NotRespondingWait = "testid=android:id/aerr_wait";
+    static readonly TimeSpan NotRespondingTimeout = TimeSpan.FromSeconds(30);
 
     public Device Device { get; }
     public string ApkPath { get; }
@@ -128,7 +130,30 @@ public sealed class DeviceSession : IDisposable
 
     public void Unset(string target) => Step("Unset", () => Device.Unset(target), target);
 
-    public IList<Element> Map() => Step("Map", () => Device.Map());
+    /// <summary>
+    /// Maps the screen that shows <paramref name="ready"/>. The dialog rule
+    /// answers an "isn't responding" dialog when an action or a wait meets it,
+    /// but Map only reads, so a map can show the dialog alone. A wait for
+    /// the app can succeed under the dialog, so this presses its Wait button
+    /// and maps again. An error from the press is not the verdict, the next
+    /// map is: the dialog closes by itself when the app recovers, and a tap
+    /// can report failure while the app still hangs.
+    /// </summary>
+    public IList<Element> Map(string ready)
+    {
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+        {
+            var elements = Step("Map", () => Device.Map());
+            if (elements.All(e => e.Locator != NotRespondingWait) || waited.Elapsed > NotRespondingTimeout)
+                return elements;
+            Steps.Run("The map shows an \"isn't responding\" dialog: press Wait", () =>
+            {
+                try { Device.Tap(NotRespondingWait); } catch (MobiumException) { }
+                try { Device.WaitFor(ready); } catch (MobiumException) { }
+            });
+        }
+    }
 
     public IDictionary<string, object?> MapDiff() => Step("MapDiff", () => Device.MapDiff());
 
