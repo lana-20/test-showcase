@@ -18,8 +18,10 @@ export const BIN = join(__dirname, "..", "node_modules", ".bin");
 
 export type DriverId = "playwright-cli" | "vibium";
 
-/** An element as the page objects name it: by role and accessible name, and by CSS. */
-export type Target = { role: string; name: string; css: string };
+/** An element as the page objects name it: by role and accessible name, and by
+ *  CSS. With `prefix`, the name only begins this way: a product's link goes on
+ *  with its price. */
+export type Target = { role: string; name: string; css: string; prefix?: boolean };
 
 export abstract class BrowserSession {
   abstract readonly driver: DriverId;
@@ -58,7 +60,8 @@ export abstract class BrowserSession {
   abstract goto(url: string): Promise<void>;
   abstract click(t: Target): Promise<void>;
   abstract fill(t: Target, text: string): Promise<void>;
-  abstract press(t: Target, key: string): Promise<void>;
+  /** Choose an option of a select. */
+  abstract choose(t: Target, value: string): Promise<void>;
   /** A JSON value computed in the page. */
   abstract read<T>(expression: string): Promise<T>;
 
@@ -93,13 +96,18 @@ export class PlaywrightCliSession extends BrowserSession {
     return new RegExp(`^- ${this.name}:`, "m").test(out);
   }
 
-  /** The ref of the one element with this role and accessible name, in a fresh snapshot. */
+  /** The ref of the one element with this role and accessible name. Takes fresh
+   *  snapshots until one has it: the commands do not wait for an element. */
   private async ref(t: Target): Promise<string> {
-    const snap = await this.cli("snapshot", [this.flag, "snapshot"]);
-    const esc = t.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const hits = [...snap.matchAll(new RegExp(`- ${t.role} "${esc}"[^\\n]*?\\[ref=((?:f\\d+)?e\\d+)\\]`, "g"))];
-    if (hits.length !== 1) throw new Error(`${hits.length} elements are ${t.role} "${t.name}" in the snapshot, not one`);
-    return hits[0][1];
+    const esc = t.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (t.prefix ? '[^"]*' : "");
+    const line = new RegExp(`- '?${t.role} "${esc}"[^\\n]*?\\[ref=((?:f\\d+)?e\\d+)\\]`, "g");
+    let refs: string[] = [];
+    await expect.poll(async () => {
+      const snapshot = await this.cli("snapshot", [this.flag, "snapshot"]);
+      refs = [...snapshot.matchAll(line)].map((m) => m[1]);
+      return refs.length;
+    }, { message: `${t.role} "${t.name}" is in the snapshot once`, timeout: 10_000 }).toBe(1);
+    return refs[0];
   }
 
   async goto(url: string) { await this.cli(`goto ${url}`, [this.flag, "goto", url]); }
@@ -107,9 +115,8 @@ export class PlaywrightCliSession extends BrowserSession {
   async fill(t: Target, text: string) {
     await this.cli(`fill ${t.role} "${t.name}"`, [this.flag, "fill", await this.ref(t), text]);
   }
-  async press(t: Target, key: string) {
-    await this.click(t); // focus it, then press on the focused element
-    await this.cli(`press ${key}`, [this.flag, "press", key]);
+  async choose(t: Target, value: string) {
+    await this.cli(`select ${t.role} "${t.name}"`, [this.flag, "select", await this.ref(t), value]);
   }
   async read<T>(expression: string): Promise<T> {
     // --raw prints the value as JSON: here, the JSON string that holds our JSON.
@@ -159,7 +166,7 @@ export class VibiumSession extends BrowserSession {
   async goto(url: string) { await this.cli(`go ${url}`, this.s("go", url)); }
   async click(t: Target) { await this.cli(`click ${t.css}`, this.s("click", t.css)); }
   async fill(t: Target, text: string) { await this.cli(`fill ${t.css}`, this.s("fill", t.css, text)); }
-  async press(t: Target, key: string) { await this.cli(`press ${key} ${t.css}`, this.s("press", key, t.css)); }
+  async choose(t: Target, value: string) { await this.cli(`select ${t.css}`, this.s("select", t.css, value)); }
   async read<T>(expression: string): Promise<T> {
     // vibium eval prints the value itself: our JSON, as text.
     const out = await this.cli(`eval ${expression}`, this.s("eval", `JSON.stringify(${expression})`));

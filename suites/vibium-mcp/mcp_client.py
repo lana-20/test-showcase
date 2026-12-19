@@ -7,11 +7,8 @@ import contextlib
 import os
 from typing import AsyncIterator
 
-from showcase_mcp import McpClient, ToolResult, mcp_session
+from showcase_mcp import McpClient, mcp_session
 from vibium.binary import find_vibium_bin
-
-VibiumMCP = McpClient  # the page objects' type name
-__all__ = ["VibiumMCP", "ToolResult", "vibium_mcp"]
 
 
 @contextlib.asynccontextmanager

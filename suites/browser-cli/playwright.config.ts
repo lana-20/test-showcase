@@ -1,12 +1,12 @@
 import { defineConfig } from "@playwright/test";
-import { ORIGIN, PORT, ensureTokens } from "./lib/variants";
+import { ORIGIN, PORT } from "./lib/store";
 
 // Tests drive a browser through a CLI (playwright-cli, the vibium CLI), each
-// in its own session, against the demo app and its planted-bug variants. The
-// control tests run the scripted Playwright suite against the same variants.
+// in its own session, against the Morpho Market store, as shipped and with
+// planted bugs. The control tests run the scripted Playwright suite against the
+// same bugs.
 // BROWSER_CLI=playwright-cli or vibium runs one CLI's tests (plus the
 // controls); unset, both.
-ensureTokens();
 
 export default defineConfig({
   testDir: "./tests",
@@ -31,8 +31,7 @@ export default defineConfig({
   webServer: {
     command: `node ../../demo-app/serve.mjs ${PORT}`,
     url: `${ORIGIN}/index.html`,
-    reuseExistingServer: false, // the server must know this run's variant tokens
-    env: { TIDEPOOL_VARIANTS: process.env.TIDEPOOL_VARIANTS! },
+    reuseExistingServer: !process.env.CI,
     stdout: "ignore",
     stderr: "pipe",
   },

@@ -1,11 +1,13 @@
 {
-  "tests/test_browsing.py::test_add_and_complete_task": 4.68,
-  "tests/test_browsing.py::test_catalog_search_ignores_case": 3.18,
-  "tests/test_browsing.py::test_sign_in_flow": 4.83,
-  "tests/test_browsing.py::test_wrong_password_message": 2.23,
-  "tests/test_protocol.py::test_handshake_identifies_selenium": 3.04,
-  "tests/test_protocol.py::test_missing_element_is_an_error_result_and_session_survives": 4.38,
-  "tests/test_protocol.py::test_screenshot_returns_png": 2.08,
-  "tests/test_protocol.py::test_tool_catalog_has_core_tools_with_object_schemas": 1.04,
-  "tests/test_protocol.py::test_unknown_tool_is_an_error_result": 1.86
+  "tests/test_protocol.py::test_handshake_identifies_selenium": 2.47,
+  "tests/test_protocol.py::test_missing_element_is_an_error_result_and_session_survives": 3.71,
+  "tests/test_protocol.py::test_screenshot_returns_png": 3.06,
+  "tests/test_protocol.py::test_tool_catalog_has_core_tools_with_object_schemas": 2.54,
+  "tests/test_protocol.py::test_unknown_tool_is_an_error_result": 2.56,
+  "tests/test_store.py::test_address_form_says_what_is_missing": 3.92,
+  "tests/test_store.py::test_declined_card_places_no_order": 6.33,
+  "tests/test_store.py::test_refused_code_says_why_and_takes_nothing_off": 3.63,
+  "tests/test_store.py::test_removing_the_last_item_asks_first": 3.77,
+  "tests/test_store.py::test_search_finds_a_product_by_part_of_its_name": 3.2,
+  "tests/test_store.py::test_two_tees_and_a_mug_are_bought_with_a_discount_code": 6.8
 }
