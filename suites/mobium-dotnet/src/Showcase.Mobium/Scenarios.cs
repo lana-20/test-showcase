@@ -69,7 +69,7 @@ public static class Scenarios
     public static IList<Change> MapDiffAfterTicking(DeviceSession s)
     {
         s.LaunchFresh().Open("form", "formState");
-        s.Map();
+        s.Map("testid=formState");
         var form = new FormScreen(s);
         form.Set("termsCheck");
         form.WaitForState("terms=true");
