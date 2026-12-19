@@ -7,17 +7,14 @@ namespace Showcase.Mobium;
 /// </summary>
 public static class ScenarioData
 {
-    /// <summary>
-    /// A demo's key on the home screen, and a control its screen shows once it
-    /// is open. A control, not a line of text: only what can be acted on has a ref.
-    /// </summary>
-    public static readonly (string Key, string Ready)[] Demos =
+    /// <summary>A product's id, and the title its page shows. The stickers start below the fold.</summary>
+    public static readonly (string Product, string Title)[] Products =
     [
-        ("login", "username"),
-        ("form", "termsCheck"),
-        ("dialogs", "twoButtonBtn"),
-        ("feed", "feedRow1"),
+        ("tee", "Logo Tee"),
+        ("hoodie", "Map Before You Tap Hoodie"),
+        ("mug", "Wait For It Mug"),
+        ("stickers", "CHALLENGES Sticker Pack"),
     ];
 
-    public static IEnumerable<object[]> DemoScreens => Demos.Select(d => new object[] { d.Key, d.Ready });
+    public static IEnumerable<object[]> ProductPages => Products.Select(p => new object[] { p.Product, p.Title });
 }

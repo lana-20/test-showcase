@@ -47,12 +47,12 @@ async def test_one_session_is_open_for_the_test():
 
 async def test_missing_element_is_an_error_result_and_session_survives():
     async with appium_mcp() as mcp:
-        missing = await mcp.call("appium_find_element", strategy="id", selector="dev.mobium.mobiumapp:id/nope")
+        missing = await mcp.call("appium_find_element", strategy="id", selector="dev.mobium.shop:id/nope")
         assert missing.is_error
         assert "could not be located" in missing.text
         # A tool error is a result, not a broken connection: keep going.
-        found = await mcp.ok("appium_find_element", strategy="accessibility id", selector="Login Demo")
-        assert "elementId" in found.text
+        source = await mcp.ok("appium_get_page_source")
+        assert "dev.mobium.shop" in source.text
 
 
 async def test_unknown_tool_is_a_protocol_error():

@@ -6,7 +6,7 @@ import java.net.URI;
 import java.time.Duration;
 
 public final class DriverFactory {
-    public static final String APP_PACKAGE = "dev.mobium.mobiumapp";
+    public static final String APP_PACKAGE = "dev.mobium.shop";
 
     private DriverFactory() {}
 

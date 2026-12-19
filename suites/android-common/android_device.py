@@ -1,5 +1,5 @@
 """The emulator's health, as adb reports it, for the Android suites' session
-setup (suites/appium-mcp, mobium, mobium-cli, mobium-mcp; the Java and .NET
+setup (suites/appium-mcp, mobium*, mobilewright-*; the Java and .NET
 suites have the same rule in DeviceReadiness.java and Adb.cs).
 
 A CI emulator can drop offline for a moment. Before a session, the suites wait
@@ -50,6 +50,16 @@ def wait_until_ready(timeout_s: int = 120) -> None:
         while (now := state()) != "ready":
             assert time.monotonic() < deadline, f"{SERIAL} not ready after {timeout_s} s: {now}"
             time.sleep(0.5)
+
+
+def wait_until_keyboard_gone(timeout_s: int = 10) -> None:
+    """After a press on Back. The keyboard takes about half a second to slide
+    away, and until then a tap on what it covered lands on a key instead."""
+    with allure.step("Wait for the keyboard to slide away"):
+        deadline = time.monotonic() + timeout_s
+        while "isOnScreen=true" in _adb("shell", "dumpsys", "window", "InputMethod").stdout:
+            assert time.monotonic() < deadline, f"the keyboard is still on screen after {timeout_s} s"
+            time.sleep(0.05)
 
 
 @contextlib.contextmanager

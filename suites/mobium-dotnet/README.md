@@ -1,7 +1,7 @@
 # Mobium · C# (.NET): one suite, three runners
 
 The same Mobium device tests, written once in C# and run under the three main .NET test runners:
-**NUnit**, **xUnit** and **MSTest**. They drive [MobiumApp](https://github.com/mobiumdev/mobium-app) on an Android 15 emulator through
+**NUnit**, **xUnit** and **MSTest**. They drive [Morpho Market](https://github.com/mobiumdev/morpho-market) on an Android 15 emulator through
 [Mobium's .NET client](https://github.com/mobiumdev/mobium/tree/v0.1.0-rc1/clients/dotnet).
 
 ```
@@ -22,14 +22,14 @@ every check is a `WaitFor` with an `Until` condition.
 
 | Scenario | Cases |
 |---|---|
-| The session is on an Android emulator, with MobiumApp installed | 1 |
-| The home map lists a demo, and every element has an `@e` ref | 3 (inline data) |
-| A demo opens its screen | 4 (shared data source) |
-| A sign-in reports its outcome: a wrong password's error, a right one's welcome | 2 (inline data) |
-| Form controls report their state on the app's `formState` line | 1 |
-| `map_diff` reports the checkbox a tap changed | 1 |
-| A two-button dialog is read with `alert`, and the app reports the button that answered it | 1 |
-| A tap scrolls to a row on the feed's next page, which loads as the list scrolls | 1 |
+| The session is on an Android emulator, with Morpho Market installed | 1 |
+| The catalog map lists a product, and every element has an `@e` ref | 3 (inline data) |
+| A product opens its page | 4 (shared data source) |
+| A discount code reports its outcome: an expired one's refusal, a valid one's discount | 2 (inline data) |
+| The address form says what is missing | 1 |
+| `map_diff` reports the size a tap chose | 1 |
+| Removing the last item asks first | 1 |
+| The purchase every suite makes, end to end (`suites/common/purchase.json`) | 1 |
 | A missing element is refused with `NoSuchElementException` | 1 |
 | A screenshot is a PNG | 1 |
 
@@ -77,8 +77,8 @@ The client is not on NuGet yet. `fetch-client.sh` clones `mobiumdev/mobium` at `
 pinned binary, checks that the tag points to the expected commit, and the solution builds the client as a
 project reference. It is the client's real API: `Device.Builder().Platform("android").Start()`, `Install`,
 `Launch`, `Terminate`, `Map`, `MapDiff`, `Tap`, `Fill`, `Set`/`Unset`, `WaitFor` with `Until`, `Text`,
-`Screenshot`, `Devices`, and the typed `MobiumException` subclasses. The one thing it leaves to the platform
-here is opening an activity by class name, which uses `adb shell am start`, as the Python suite does.
+`Screenshot`, `Devices`, and the typed `MobiumException` subclasses. The one thing it leaves to the platform here is
+waiting for the emulator to be online and booted, which uses `adb`, as the Python suites do.
 
 ## Run it locally
 
@@ -86,14 +86,14 @@ Needs the .NET 10 SDK, an Android emulator or device (`adb devices`), and Mobium
 
 ```sh
 ci/android/install-mobium.sh                 # pinned v0.1.0-rc1 release, checksum-verified (Linux)
-ci/run-mobium-dotnet.sh                      # fetches MobiumApp and the client, builds, runs all three
+ci/run-mobium-dotnet.sh                      # fetches Morpho Market and the client, builds, runs all three
 ```
 
 One runner, or one category, by hand:
 
 ```sh
 suites/mobium-dotnet/fetch-client.sh
-export APP_PATH=$PWD/apps/MobiumApp-android.apk  # from ci/android/fetch-apk.sh
+export APP_PATH=$PWD/apps/MorphoMarket-android.apk  # from ci/android/fetch-apk.sh morpho-market
 cd suites/mobium-dotnet
 dotnet test tests/Showcase.Mobium.NUnit --filter TestCategory=smoke
 dotnet test tests/Showcase.Mobium.Xunit --filter Category=smoke

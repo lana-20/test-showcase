@@ -4,10 +4,10 @@ namespace Showcase.Mobium;
 
 /// <summary>
 /// One Mobium session on the Android emulator for one test. Every test is
-/// atomic: it starts its own session (<see cref="Start"/>), finds MobiumApp
+/// atomic: it starts its own session (<see cref="Start"/>), finds Morpho Market
 /// launched fresh, and quits the session when it ends (<see cref="Dispose"/>).
 /// Each runner does this in its own per-test hook (NUnit [SetUp] and
-/// [TearDown], the xUnit and MSTest Run wrappers). MobiumApp is installed once
+/// [TearDown], the xUnit and MSTest Run wrappers). Morpho Market is installed once
 /// per run, by <see cref="InstallApp"/>, from a short session of its own.
 /// </summary>
 /// <remarks>
@@ -18,8 +18,8 @@ namespace Showcase.Mobium;
 /// </remarks>
 public sealed class DeviceSession : IDisposable
 {
-    public const string Package = "dev.mobium.mobiumapp";
-    public const string HomeReady = "testid=title";
+    public const string Package = "dev.mobium.shop";
+    public const string CatalogReady = "testid=catalogList";
     const string NotRespondingWait = "testid=android:id/aerr_wait";
     static readonly TimeSpan NotRespondingTimeout = TimeSpan.FromSeconds(30);
 
@@ -34,9 +34,9 @@ public sealed class DeviceSession : IDisposable
 
     static string ApkFile()
     {
-        var apk = Path.GetFullPath(Environment.GetEnvironmentVariable("APP_PATH") ?? "apps/MobiumApp-android.apk");
+        var apk = Path.GetFullPath(Environment.GetEnvironmentVariable("APP_PATH") ?? "apps/MorphoMarket-android.apk");
         if (!File.Exists(apk))
-            throw new FileNotFoundException($"MobiumApp APK not found at {apk}; set APP_PATH", apk);
+            throw new FileNotFoundException($"Morpho Market APK not found at {apk}; set APP_PATH", apk);
         return apk;
     }
 
@@ -93,7 +93,7 @@ public sealed class DeviceSession : IDisposable
         }
     }
 
-    /// <summary>Installs MobiumApp once per run, from a session that quits right after.</summary>
+    /// <summary>Installs Morpho Market once per run, from a session that quits right after.</summary>
     public static void InstallApp()
     {
         var apk = ApkFile();
@@ -106,13 +106,12 @@ public sealed class DeviceSession : IDisposable
     public static DeviceSession Start() =>
         Steps.Run("Start the test's Mobium session on Android", () => new DeviceSession(Connect(), ApkFile()));
 
-    /// <summary>MobiumApp, stopped and launched again, on its home screen.</summary>
-    public HomeScreen LaunchFresh()
+    /// <summary>The store as a fresh install shows it: empty cart, no orders, no code used.</summary>
+    public CatalogScreen LaunchFresh()
     {
-        Step("Terminate", () => Device.Terminate(Package), Package);
+        Step("ClearData", () => { Device.ClearData(Package); }, Package);
         Step("Launch", () => Device.Launch(Package), Package);
-        WaitFor(HomeReady);
-        return new HomeScreen(this);
+        return new CatalogScreen(this).WaitShown();
     }
 
     // -- Mobium calls, each as an Allure step ------------------------------
@@ -126,9 +125,13 @@ public sealed class DeviceSession : IDisposable
 
     public void Fill(string target, string text) => Step("Fill", () => Device.Fill(target, text), target, text);
 
-    public void Set(string target) => Step("Set", () => Device.Set(target), target);
+    public void ScrollTo(string target) => Step("ScrollTo", () => { Device.ScrollTo(target); }, target);
 
-    public void Unset(string target) => Step("Unset", () => Device.Unset(target), target);
+    public void HideKeyboard() => Step("Keyboard", () => { Device.Keyboard(hide: true); }, "hide");
+
+    /// <summary>Waits until the element reads exactly <paramref name="text"/>.</summary>
+    public void ExpectText(string target, string text, int seconds = 10) =>
+        WaitFor(target, Until.ExactText(text).Timeout(TimeSpan.FromSeconds(seconds)), $"text \"{text}\"");
 
     /// <summary>
     /// Maps the screen that shows <paramref name="ready"/>. The dialog rule
@@ -157,9 +160,10 @@ public sealed class DeviceSession : IDisposable
 
     public IDictionary<string, object?> MapDiff() => Step("MapDiff", () => Device.MapDiff());
 
-    public string Text() => Step("Text", () => Device.Text());
-
     public string Alert() => Step("Alert", () => Device.Alert());
+
+    public void PressAlertButton(string button) =>
+        Step("PressAlertButton", () => { Device.PressAlertButton(button); }, button);
 
     public string Text(string target) => Step("Text", () => Device.Text(target), target);
 

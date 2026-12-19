@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # The Appium MCP server (appium-mcp), driven over stdio by the Python MCP SDK,
-# against MobiumApp on a booted Android emulator. appium-mcp needs Node 24.22
+# against Morpho Market on a booted Android emulator. appium-mcp needs Node 24.22
 # or later; NODE_BIN can point at one.
 SUITE=appium-mcp
 source "$(dirname "$0")/lib/common.sh"
 cd "$SUITE_DIR"
-export APP_PATH="${APP_PATH:-$REPO/apps/MobiumApp-android.apk}"
-[ -f "$APP_PATH" ] || "$REPO/ci/android/fetch-apk.sh"
+export APP_PATH="${APP_PATH:-$REPO/apps/MorphoMarket-android.apk}"
+[ -f "$APP_PATH" ] || "$REPO/ci/android/fetch-apk.sh" morpho-market
 "$REPO/ci/android/quiet-system-dialogs.sh"   # no launcher ANR dialog over the app
 [ -f node_modules/appium-mcp/dist/index.js ] || npm ci --no-audit --no-fund
 PY="${PYTHON:-python3}"

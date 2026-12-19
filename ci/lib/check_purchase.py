@@ -1,30 +1,41 @@
-"""Every mobile suite must make the same purchase. Compares the top-level Allure
-steps of the test tagged purchase-e2e with suites/android-common/purchase.json:
+"""Every suite must make the same purchase. Compares the top-level Allure
+steps of the test tagged purchase-e2e with suites/common/purchase.json:
 the same names, in the same order, none missing and none added. A failed
-purchase stops early, so its steps need only be the start of the list.
+purchase stops early, so its steps need only be the start of the list. The
+steps a framework or a session adds around the purchase (SESSION) are left out:
+each suite starts and quits its session its own way.
 
-  python3 ci/lib/check_purchase.py <allure-results-dir>...
+  python3 ci/lib/check_purchase.py [--shard] <allure-results-dir>...
+
+With --shard, results without the purchase are fine: another shard ran it.
 """
 
 import json
 import pathlib
+import re
 import sys
 
-SPEC = json.loads((pathlib.Path(__file__).resolve().parents[2] / "suites/android-common/purchase.json").read_text())
+SPEC = json.loads((pathlib.Path(__file__).resolve().parents[2] / "suites/common/purchase.json").read_text())
+
+SESSION = re.compile(r"Start the test's |Quit the test's |Wait for .* to be online and booted$"
+                     r"|Start a \w+ session with WebDriver BiDi |Answer an \"isn't responding\" dialog|The device (was|dropped) "
+                     r"|Capture the screen on failure$|(Before|After) Hooks$|Worker Cleanup$")
 
 
-def problems(results: pathlib.Path) -> list[str]:
-    runs = []
-    for path in sorted(results.glob("*-result.json")):
-        result = json.loads(path.read_text())
-        if any(l["name"] == "tag" and l["value"] == SPEC["tag"] for l in result.get("labels", [])):
-            runs.append(result)
+def purchases(results: pathlib.Path) -> list[dict]:
+    found = [json.loads(p.read_text()) for p in sorted(results.glob("*-result.json"))]
+    return [r for r in found if any(l["name"] == "tag" and l["value"] == SPEC["tag"] for l in r.get("labels", []))]
+
+
+def problems(results: pathlib.Path, shard: bool) -> list[str]:
+    runs = purchases(results)
     if not runs:
-        return [f"{results}: no test is tagged {SPEC['tag']}"]
+        return [] if shard else [f"{results}: no test is tagged {SPEC['tag']}"]
     found = []
     for run in runs:
-        steps, want = [s["name"] for s in run.get("steps", [])], SPEC["steps"]
-        if run["status"] != "passed":
+        steps = [s["name"] for s in run.get("steps", []) if not SESSION.match(s["name"])]
+        want = SPEC["steps"]
+        if run.get("status") != "passed":
             want = want[:len(steps)]
         if steps != want:
             at = next((i for i, (a, b) in enumerate(zip(steps, want)) if a != b), min(len(steps), len(want)))
@@ -35,8 +46,10 @@ def problems(results: pathlib.Path) -> list[str]:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
+    dirs = [pathlib.Path(a) for a in sys.argv[1:] if a != "--shard"]
+    if not dirs:
         sys.exit(__doc__)
-    found = [p for d in sys.argv[1:] for p in problems(pathlib.Path(d))]
-    print("\n".join(found) or f"The purchase has the {len(SPEC['steps'])} shared steps, in order")
+    found = [p for d in dirs for p in problems(d, "--shard" in sys.argv)]
+    print("\n".join(found) or (f"The purchase has the {len(SPEC['steps'])} shared steps, in order" if any(map(purchases, dirs))
+                              else "The purchase ran in another shard"))
     sys.exit(bool(found))

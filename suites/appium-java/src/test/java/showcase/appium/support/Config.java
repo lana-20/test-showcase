@@ -11,9 +11,9 @@ public final class Config {
         return env("APPIUM_URL", "http://127.0.0.1:4723");
     }
 
-    /** Absolute path to MobiumApp-debug.apk. */
+    /** Absolute path to the Morpho Market APK. */
     public static String appPath() {
-        return Path.of(env("APP_PATH", "apps/MobiumApp-android.apk")).toAbsolutePath().toString();
+        return Path.of(env("APP_PATH", "apps/MorphoMarket-android.apk")).toAbsolutePath().toString();
     }
 
     public static String udid() {

@@ -15,7 +15,5 @@ log "Running Mobium suite"
 set +e
 "$PY" -m pytest --alluredir="$RESULTS" --clean-alluredir
 code=$?
-# The purchase must be the one every mobile suite makes.
-python3 "$REPO/ci/lib/check_purchase.py" "$RESULTS" || [ $code -ne 0 ] || code=1
 set -e
 finish $code

@@ -7,7 +7,7 @@ namespace Showcase.Mobium.MSTest;
 
 /// <summary>
 /// MSTest: [AssemblyInitialize] runs once before the first test in the
-/// assembly; it must be static and live in a [TestClass]. It installs MobiumApp
+/// assembly; it must be static and live in a [TestClass]. It installs Morpho Market
 /// once per run. Every test starts and quits its own session (<see cref="MobiumTest"/>).
 /// </summary>
 [TestClass]

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Download a pinned app under test and check its digest (the release's
 # SHA256SUMS lists the same value).
-#   fetch-apk.sh                 MobiumApp, for most Android suites
-#   fetch-apk.sh morpho-market   Morpho Market, the store, for the Mobium Python suite
+#   fetch-apk.sh                 MobiumApp, for the Firebase Robo crawl
+#   fetch-apk.sh morpho-market   Morpho Market, the store every Android suite tests
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 case "${1:-mobiumapp}" in

@@ -1,11 +1,12 @@
 using System.Collections;
+using Allure.Net.Commons;
 using Mobium;
 
 namespace Showcase.Mobium;
 
 /// <summary>
-/// The test scenarios, as plain methods. Each one drives MobiumApp and returns
-/// what it saw, usually the line the app reports about itself; the test
+/// The test scenarios, as plain methods. Each one drives Morpho Market and returns
+/// what it saw, usually the line the store shows; the test
 /// projects decide how to assert on it, in their own runner's style. Waiting
 /// is Mobium's: every action re-resolves its target and every check is a
 /// WaitFor, so nothing here sleeps.
@@ -14,65 +15,99 @@ public static class Scenarios
 {
     public sealed record SessionFacts(string Platform, bool EmulatorListed, bool AppInstalled);
 
-    public sealed record FormStates(string AfterSetting, string AfterUnsetting);
-
-    public sealed record DialogOutcome(string TextWhileOpen, string Outcome);
+    /// <summary>What the address form says under each field it refuses.</summary>
+    public sealed record AddressErrors(string Name, string State, string Zip);
 
     /// <summary>One entry of map_diff's "changed" list: the element after the change, and what changed.</summary>
-    public sealed record Change(string Locator, string Label, string What)
-    {
-        public bool IsTheTermsCheckbox => Locator.Contains("termsCheck") || Label == "Accept terms";
-    }
+    public sealed record Change(string Locator, string Label, string What);
 
-    /// <summary>The session is on an Android emulator, and MobiumApp is installed on it.</summary>
+    /// <summary>The session is on an Android emulator, and Morpho Market is installed on it.</summary>
     public static SessionFacts SessionIsOnAnEmulator(DeviceSession s) => new(
         s.Device.Session?.Platform ?? "",
         s.Devices().Any(d => d.Platform == "android" && d.Emulator),
         Adb.Run("shell", "pm", "list", "packages", DeviceSession.Package).Contains(DeviceSession.Package));
 
-    /// <summary>Maps the home screen of a freshly launched app.</summary>
-    public static IList<Element> MapHome(DeviceSession s) => s.LaunchFresh().Map();
-
-    /// <summary>Opens a demo from the home screen and returns the element its screen shows when ready.</summary>
-    public static Element OpenDemo(DeviceSession s, string key, string ready)
+    /// <summary>
+    /// The purchase, end to end. Every suite runs it: its steps, inputs
+    /// and expected texts come from purchase.json, and every check is a wait
+    /// for exactly that text, so a wrong one throws here, under each runner.
+    /// </summary>
+    public static void BuyTwoTeesAndAMug(DeviceSession s)
     {
-        s.LaunchFresh().Open(key, ready);
-        return s.WaitFor($"testid={ready}")!;
+        var purchase = Purchase.Load();
+        AllureApi.SetTestName(purchase.Test);
+        AllureApi.AddTags(purchase.Tag);
+        var (order, expected) = (purchase.Input, purchase.Expected);
+        var (tee, mug) = (order.Items[0], order.Items[1]);
+
+        var catalog = Steps.Run("Open the store with an empty cart", s.LaunchFresh);
+        var product = Steps.Run("Open the Logo Tee", () => catalog.OpenProduct(tee.Product).ExpectTitle(tee.Title));
+        Steps.Run("Choose size M and quantity 2, and add to the cart", () => { product.AddToCart(tee.Size, tee.Quantity); });
+        Steps.Run("Go back to the catalog", () => { product.BackToCatalog(); });
+        product = Steps.Run("Open the Wait For It Mug", () => catalog.OpenProduct(mug.Product).ExpectTitle(mug.Title));
+        Steps.Run("Add one to the cart", () => { product.AddToCart(quantity: mug.Quantity); });
+        var cart = Steps.Run("Open the cart and see 3 items", () =>
+        {
+            var opened = product.ViewCart();
+            CartScreen.ExpectCount(s, expected.CartCount);
+            return opened;
+        });
+        Steps.Run("Apply the code WELCOME10", () => cart.ApplyCode(order.Code, expected.CodeMessage));
+        var checkout = Steps.Run("Check out with standard delivery", () => cart.Checkout().ChooseDelivery(order.Delivery));
+        Steps.Run("Enter the delivery address", () => checkout.EnterAddress(order.Address));
+        var review = Steps.Run("Pay with the approved test card", () => checkout.PayWith(order.Card));
+        Steps.Run("Check every line of the order summary", () => review.ExpectSummary(expected.Summary));
+        var orders = Steps.Run("Place the order", review.PlaceOrder);
+        Steps.Run("See the order confirmed and the cart empty", () =>
+        {
+            orders.ExpectPlaced(expected.OrderNumber, expected.Total);
+            CartScreen.ExpectCount(s, 0);
+        });
+        Steps.Run("Find the order in Orders", () =>
+        {
+            orders.OpenOrders();
+            orders.ExpectOnlyOrder(expected.OrderNumber);
+        });
     }
 
-    /// <summary>Signs in with <paramref name="password"/> and returns the line the app shows.</summary>
-    public static string SignIn(DeviceSession s, string password)
+    /// <summary>Maps the catalog of a freshly launched store.</summary>
+    public static IList<Element> MapCatalog(DeviceSession s) => s.LaunchFresh().Map();
+
+    /// <summary>Opens a product (Mobium scrolls to one below the fold) and returns the title its page shows.</summary>
+    public static string OpenProduct(DeviceSession s, string product) => s.LaunchFresh().OpenProduct(product).Title();
+
+    static CartScreen CartWithAMug(DeviceSession s) => s.LaunchFresh().OpenProduct("mug").AddToCart().ViewCart();
+
+    /// <summary>Applies a discount code to a cart with a mug and returns the line the store shows.</summary>
+    public static string ApplyCode(DeviceSession s, string code) => CartWithAMug(s).ApplyCode(code);
+
+    /// <summary>Takes the only mug off: Cancel keeps it, Remove empties the cart. Returns what the store asks.</summary>
+    public static string RemoveTheLastItem(DeviceSession s)
     {
-        s.LaunchFresh().Open("login", "username");
-        return new LoginScreen(s).SignIn(LoginScreen.User, password);
+        var cart = CartWithAMug(s);
+        var question = cart.TakeOneOff("mug");
+        cart.Answer("Cancel");
+        cart.ExpectQuantity("mug", 1);
+        cart.TakeOneOff("mug");
+        cart.Answer("Remove");
+        cart.ExpectEmpty();
+        return question;
     }
 
-    public const string FormAtStart = "notify=false terms=false plan=free theme=light";
-    public const string FormSet = "notify=false terms=true plan=pro theme=dark";
-    public const string FormUnset = "notify=false terms=false plan=pro theme=dark";
-
-    /// <summary>Ticks the terms, picks Pro and turns dark on; then unticks the terms.</summary>
-    public static FormStates SetAndUnsetControls(DeviceSession s)
+    /// <summary>Continues with only a short ZIP code, and returns what the form says under three fields.</summary>
+    public static AddressErrors SubmitAnIncompleteAddress(DeviceSession s)
     {
-        s.LaunchFresh().Open("form", "formState");
-        var form = new FormScreen(s);
-        form.WaitForState(FormAtStart);
-        form.Set("termsCheck");
-        form.ChoosePlan("Pro");
-        form.Set("darkSwitch");
-        var set = form.WaitForState(FormSet);
-        form.Unset("termsCheck");
-        return new FormStates(set, form.WaitForState(FormUnset));
+        var checkout = CartWithAMug(s).Checkout().ChooseDelivery("standard");
+        checkout.SubmitAddressWithOnlyZip("123");
+        return new AddressErrors(checkout.FieldError("name"), checkout.FieldError("state"), checkout.FieldError("zip"));
     }
 
-    /// <summary>Maps the form, ticks the terms, then returns what map_diff says changed.</summary>
-    public static IList<Change> MapDiffAfterTicking(DeviceSession s)
+    /// <summary>Maps the tee's page, chooses size M, then returns what map_diff says changed.</summary>
+    public static IList<Change> MapDiffAfterChoosingSizeM(DeviceSession s)
     {
-        s.LaunchFresh().Open("form", "formState");
-        s.Map("testid=formState");
-        var form = new FormScreen(s);
-        form.Set("termsCheck");
-        form.WaitForState("terms=true");
+        var tee = s.LaunchFresh().OpenProduct("tee").ExpectTitle("Logo Tee");
+        tee.Map();
+        tee.ChooseSize("M");
         var diff = s.MapDiff();
         var changed = new List<Change>();
         if (diff.TryGetValue("changed", out var raw) && raw is IEnumerable entries)
@@ -93,21 +128,6 @@ public static class Scenarios
         return changed;
     }
 
-    public static DialogOutcome AnswerTwoButtonDialog(DeviceSession s)
-    {
-        s.LaunchFresh().Open("dialogs", "dialogOutcome");
-        var dialogs = new DialogScreen(s);
-        var text = dialogs.OpenTwoButtonDialog();
-        return new DialogOutcome(text, dialogs.Press("Discard"));
-    }
-
-    /// <summary>Taps row 25, below the fold on a page not loaded yet, and returns feedState.</summary>
-    public static string TapRowOnTheNextPage(DeviceSession s)
-    {
-        s.LaunchFresh().Open("feed", "feedRow1");
-        return new FeedScreen(s).TapRow(25);
-    }
-
     /// <summary>Taps something that is not there. Mobium refuses with NoSuchElementException.</summary>
     public static void TapMissingElement(DeviceSession s)
     {
@@ -118,7 +138,7 @@ public static class Scenarios
     {
         s.LaunchFresh();
         var png = s.Screenshot();
-        Steps.Attach("home screen", "image/png", png, ".png");
+        Steps.Attach("catalog", "image/png", png, ".png");
         return png;
     }
 

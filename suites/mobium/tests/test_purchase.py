@@ -1,6 +1,6 @@
 """The purchase, end to end, and the two other ways a payment can go. The first
-test is the one every mobile suite runs: its steps, inputs and expected texts
-come from suites/android-common/purchase.json."""
+test is the one every suite runs: its steps, inputs and expected texts
+come from suites/common/purchase.json."""
 
 import json
 import pathlib
@@ -11,7 +11,7 @@ from screens.morphomarket import DECLINED, SLOW, Address, Card, CatalogScreen
 
 pytestmark = [allure.epic("Mobium on Android"), allure.feature("Morpho Market: purchase")]
 
-PURCHASE = json.loads((pathlib.Path(__file__).resolve().parents[2] / "android-common/purchase.json").read_text())
+PURCHASE = json.loads((pathlib.Path(__file__).resolve().parents[2] / "common/purchase.json").read_text())
 ADDRESS = Address(**PURCHASE["input"]["address"])
 
 

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # The same Mobium scenarios in C#, under NUnit, xUnit and MSTest, driving
-# MobiumApp on a booted Android emulator. On CI each runner is a shard: its own
+# Morpho Market on a booted Android emulator. On CI each runner is a shard: its own
 # job and emulator, at the same time. Run alone, the three take turns on the one
 # device. Either way their results are merged into one report, labeled by runner.
 SUITE=mobium-dotnet
 source "$(dirname "$0")/lib/common.sh"
 cd "$SUITE_DIR"
-export APP_PATH="${APP_PATH:-$REPO/apps/MobiumApp-android.apk}"
-[ -f "$APP_PATH" ] || "$REPO/ci/android/fetch-apk.sh"
+export APP_PATH="${APP_PATH:-$REPO/apps/MorphoMarket-android.apk}"
+[ -f "$APP_PATH" ] || "$REPO/ci/android/fetch-apk.sh" morpho-market
 command -v mobium >/dev/null || "$REPO/ci/android/install-mobium.sh"
 "$REPO/ci/android/quiet-system-dialogs.sh"   # no launcher ANR dialog over the app
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
@@ -58,6 +58,9 @@ python3 merge_results.py --out "$RESULTS" --counts "$RAW/runners.json" \
   --environment "Runners=NUnit, xUnit, MSTest" \
   --environment "Mobium=${MOBIUM_VERSION:-v0.1.0-rc1}" \
   "${SPECS[@]}"
+
+# The purchase must be the one every suite makes, under each runner.
+python3 "$REPO/ci/lib/check_purchase.py" "$RESULTS" || [ $code -ne 0 ] || code=1
 
 python3 "$REPO/ci/lib/status.py" --suite "$RESULTS_NAME" --results "$RESULTS" \
   --out "$STATUS_FILE" --exit-code "$code" || true

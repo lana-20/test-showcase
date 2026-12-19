@@ -1,5 +1,5 @@
 {
-  "about": "The purchase every mobile suite makes in Morpho Market: the same steps, in this order, with these inputs and these expected texts. Each suite's test reads this file and reports one top-level Allure step per entry in steps; ci/lib/check_purchase.py compares them. The amounts are worked example A in the store's SPEC.md.",
+  "about": "The purchase every suite makes in Morpho Market, on the web and on Android: the same steps, in this order, with these inputs and these expected texts. Each suite's test reads this file and reports one top-level Allure step per entry in steps; ci/lib/check_purchase.py compares them. The amounts are worked example A in the store's SPEC.md.",
   "test": "two tees and a mug are bought with a discount code",
   "tag": "purchase-e2e",
   "steps": [
