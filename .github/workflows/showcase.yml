@@ -512,7 +512,7 @@ jobs:
         run: |
           ci/android/install-mobium.sh
           pip install -r suites/mobium/requirements.txt
-          ci/android/fetch-apk.sh
+          ci/android/fetch-apk.sh morpho-market
       # The system image from the Actions cache, and a broken download retried.
       - uses: ./.github/actions/android-sdk
       - name: Boot the emulator and run the Mobium suite
