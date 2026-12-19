@@ -1,0 +1,8 @@
+{
+  "name": "showcase-mobilewright-mcp",
+  "private": true,
+  "description": "The Mobilewright MCP server, started by the Python MCP SDK tests in this folder",
+  "devDependencies": {
+    "@mobilewright/mcp": "1.1.0"
+  }
+}
