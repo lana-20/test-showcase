@@ -53,7 +53,7 @@ def wait_until_ready(timeout_s: int = 120) -> None:
 
 
 def wait_until_keyboard_gone(timeout_s: int = 10) -> None:
-    """After a press on Back. The keyboard takes about half a second to slide
+    """After something closes it. The keyboard takes about half a second to slide
     away, and until then a tap on what it covered lands on a key instead."""
     with allure.step("Wait for the keyboard to slide away"):
         deadline = time.monotonic() + timeout_s

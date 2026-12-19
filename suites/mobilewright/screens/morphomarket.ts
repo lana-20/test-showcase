@@ -41,6 +41,13 @@ class Screen {
     await this.el(testId).fill(text);
   }
 
+  /** The keyboard slides away for about half a second, and until then a tap on
+   *  what it covered lands on a key instead. */
+  protected async waitKeyboardGone() {
+    await expect.poll(() => adb("dumpsys", "window", "InputMethod"), { message: "the keyboard is gone" })
+      .not.toContain("isOnScreen=true");
+  }
+
   protected async expectText(testId: string, text: string, timeout?: number) {
     await expect(this.el(testId)).toHaveText(text, timeout ? { timeout } : undefined);
   }
@@ -115,9 +122,11 @@ export class ProductScreen extends Screen {
 }
 
 export class CartScreen extends Screen {
+  /** Apply closes the keyboard, which covers Checkout. */
   async applyCode(code: string) {
     await this.fillField("codeField", code);
     await this.el("applyCode").tap();
+    await this.waitKeyboardGone();
   }
 
   async expectCodeMessage(message: string) { await this.expectText("codeMessage", message); }
@@ -184,13 +193,10 @@ export class CheckoutScreens extends Screen {
     await this.el("continueBtn").tap();
   }
 
-  /** The keyboard covers the button under a long form, so Back puts it away
-   *  first. It slides away for about half a second, and until then a tap on
-   *  what it covered lands on a key instead. */
+  /** The keyboard covers the button under a long form, so Back puts it away first. */
   private async hideKeyboard() {
     await this.screen.pressButton("BACK");
-    await expect.poll(() => adb("dumpsys", "window", "InputMethod"), { message: "the keyboard is gone" })
-      .not.toContain("isOnScreen=true");
+    await this.waitKeyboardGone();
   }
 }
 

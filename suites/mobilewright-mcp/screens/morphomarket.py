@@ -184,6 +184,7 @@ class CartScreen(Screen):
         with allure.step(f"Apply the code {code}"):
             await self.fill("codeField", code)
             await self.tap("applyCode")
+            android_device.wait_until_keyboard_gone()  # Apply closes it, and it covers Checkout
 
     async def expect_code_message(self, message: str) -> None:
         await self.expect_text("codeMessage", message)
