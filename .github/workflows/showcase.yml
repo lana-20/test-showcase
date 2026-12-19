@@ -93,6 +93,17 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
 
+  # The demo store's own unit tests: prices, stock rules and saved state.
+  store-unit:
+    name: Demo store · unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with: { node-version: "24" }
+      - run: node --test 'demo-app/shop/*.test.mjs'
+
   # ---------- Web suites: same image as every other CI ----------
   # Sharded with Playwright's own --shard, for the demonstration: three jobs,
   # each running its part, then playwright-html merges their blob reports.
@@ -281,11 +292,11 @@ jobs:
         with: { node-version: "24" }
       - uses: actions/setup-python@v7.1.0
         with: { python-version: "3.12" }
-      - name: Install the suite and fetch MobiumApp
+      - name: Install the suite and fetch Morpho Market
         run: |
           (cd suites/appium-mcp && npm ci --no-audit --no-fund)   # appium-mcp needs Node 24.22+
           pip install -r suites/appium-mcp/requirements.txt
-          ci/android/fetch-apk.sh
+          ci/android/fetch-apk.sh morpho-market
       # The system image from the Actions cache, and a broken download retried.
       - uses: ./.github/actions/android-sdk
       - name: Boot the emulator and run the suite
@@ -319,11 +330,11 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-go@v7.1.0
         with: { go-version: "1.25" }
-      - name: Install the suite and fetch MobiumApp
+      - name: Install the suite and fetch Morpho Market
         run: |
           ci/android/install-mobium.sh
           pip install -r suites/mobium-mcp/requirements.txt
-          ci/android/fetch-apk.sh
+          ci/android/fetch-apk.sh morpho-market
       # The system image from the Actions cache, and a broken download retried.
       - uses: ./.github/actions/android-sdk
       - name: Boot the emulator and run the suite
@@ -357,11 +368,11 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-go@v7.1.0
         with: { go-version: "1.25" }
-      - name: Install the suite and fetch MobiumApp
+      - name: Install the suite and fetch Morpho Market
         run: |
           ci/android/install-mobium.sh
           pip install -r suites/mobium-cli/requirements.txt
-          ci/android/fetch-apk.sh
+          ci/android/fetch-apk.sh morpho-market
       # The system image from the Actions cache, and a broken download retried.
       - uses: ./.github/actions/android-sdk
       - name: Boot the emulator and run the suite
@@ -378,6 +389,48 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with: { name: results-mobium-cli, path: out/, if-no-files-found: warn, retention-days: 14 }
+
+  # One job and one emulator per Mobilewright surface.
+  mobilewright:
+    name: ${{ matrix.title }} · Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { suite: mobilewright, title: "Mobilewright · TypeScript" }
+          - { suite: mobilewright-cli, title: "Mobilewright · CLI" }
+          - { suite: mobilewright-mcp, title: "Mobilewright · MCP" }
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Enable KVM
+        run: ci/android/enable-kvm.sh
+      - uses: actions/setup-node@v7.1.0
+        with: { node-version: "24" }
+      - uses: actions/setup-python@v7.1.0
+        with: { python-version: "3.12" }
+      - name: Install the suite and fetch Morpho Market
+        run: |
+          (cd suites/${{ matrix.suite }} && npm ci --no-audit --no-fund)
+          if [ -f suites/${{ matrix.suite }}/requirements.txt ]; then pip install -r suites/${{ matrix.suite }}/requirements.txt; fi
+          ci/android/fetch-apk.sh morpho-market
+      # The system image from the Actions cache, and a broken download retried.
+      - uses: ./.github/actions/android-sdk
+      - name: Boot the emulator and run the suite
+        uses: ReactiveCircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash ci/run-${{ matrix.suite }}.sh
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with: { name: "results-${{ matrix.suite }}", path: out/, if-no-files-found: warn, retention-days: 14 }
 
   # ---------- Kubernetes: the Playwright image as a Job on kind ----------
   kubernetes:
@@ -468,8 +521,8 @@ jobs:
         run: |
           npm install -g appium@4.0.1
           appium driver install uiautomator2@10.4.0
-      - name: Download MobiumApp
-        run: ci/android/fetch-apk.sh
+      - name: Download Morpho Market
+        run: ci/android/fetch-apk.sh morpho-market
       - name: Pull the Jenkins runner image
         run: docker pull "$REGISTRY/test-showcase-jenkins-runner:$TAG"
       # No dependency cache step: the runner image already holds Gradle 9.9.3 and
@@ -556,10 +609,10 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('suites/mobium-dotnet/Directory.Packages.props', 'suites/mobium-dotnet/**/*.csproj') }}
           restore-keys: nuget-${{ runner.os }}-
-      - name: Install Mobium (pinned release), fetch its .NET client and MobiumApp, build
+      - name: Install Mobium (pinned release), fetch its .NET client and Morpho Market, build
         run: |
           ci/android/install-mobium.sh
-          ci/android/fetch-apk.sh
+          ci/android/fetch-apk.sh morpho-market
           suites/mobium-dotnet/fetch-client.sh
           dotnet build suites/mobium-dotnet/MobiumDotnet.sln -c Release
       # The system image from the Actions cache, and a broken download retried.
@@ -682,7 +735,7 @@ jobs:
   # ---------- Reports and Pages ----------
   report:
     name: Allure reports and site
-    needs: [playwright, playwright-html, vibium-python, vibium-mcp, kubernetes, selenium-bidi, appium-jenkins, mobium, mobium-dotnet, kernel, firebase-robo, browser-cli, playwright-mcp, selenium-mcp, appium-mcp, mobium-mcp, mobium-cli]
+    needs: [playwright, playwright-html, vibium-python, vibium-mcp, kubernetes, selenium-bidi, appium-jenkins, mobium, mobium-dotnet, kernel, firebase-robo, browser-cli, playwright-mcp, selenium-mcp, appium-mcp, mobium-mcp, mobium-cli, mobilewright, store-unit]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 20
