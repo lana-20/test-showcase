@@ -309,7 +309,7 @@ jobs:
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash ci/run-appium-mcp.sh
+          script: python3 ci/android/with_device_log.py appium-mcp bash ci/run-appium-mcp.sh
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with: { name: results-appium-mcp, path: out/, if-no-files-found: warn, retention-days: 14 }
@@ -347,7 +347,7 @@ jobs:
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash ci/run-mobium-mcp.sh
+          script: python3 ci/android/with_device_log.py mobium-mcp bash ci/run-mobium-mcp.sh
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with: { name: results-mobium-mcp, path: out/, if-no-files-found: warn, retention-days: 14 }
@@ -385,7 +385,7 @@ jobs:
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash ci/run-mobium-cli.sh
+          script: python3 ci/android/with_device_log.py mobium-cli bash ci/run-mobium-cli.sh
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with: { name: results-mobium-cli, path: out/, if-no-files-found: warn, retention-days: 14 }
@@ -427,7 +427,7 @@ jobs:
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash ci/run-${{ matrix.suite }}.sh
+          script: python3 ci/android/with_device_log.py ${{ matrix.suite }} bash ci/run-${{ matrix.suite }}.sh
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with: { name: "results-${{ matrix.suite }}", path: out/, if-no-files-found: warn, retention-days: 14 }
@@ -542,7 +542,7 @@ jobs:
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash ci/jenkins/run-on-host.sh
+          script: python3 ci/android/with_device_log.py appium-java bash ci/jenkins/run-on-host.sh
       - name: Make results readable (Jenkins ran as root)
         if: always()
         run: sudo chown -R "$(id -u):$(id -g)" out suites/appium-java || true
@@ -578,7 +578,7 @@ jobs:
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash ci/run-mobium.sh
+          script: python3 ci/android/with_device_log.py mobium bash ci/run-mobium.sh
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with: { name: results-mobium, path: out/, if-no-files-found: warn, retention-days: 14 }
@@ -627,7 +627,7 @@ jobs:
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash ci/run-mobium-dotnet.sh
+          script: python3 ci/android/with_device_log.py mobium-dotnet bash ci/run-mobium-dotnet.sh
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with: { name: "results-mobium-dotnet-shard-${{ matrix.index }}", path: out/, if-no-files-found: warn, retention-days: 14 }
