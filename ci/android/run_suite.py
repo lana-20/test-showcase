@@ -4,7 +4,9 @@
     python3 ci/android/run_suite.py mobium bash ci/run-mobium.sh
 
 The suite reaches the emulator over TCP (adb_tcp.py says why), through
-ANDROID_SERIAL. If ANDROID_SERIAL is already set, that device is used as it is.
+ANDROID_SERIAL. android-emulator-runner presets that to the emulator's own
+link, so an emulator-NNNN there is switched too. Any other device, such as a
+phone, is used as it is.
 
 If the device drops, or the suite fails, out/device-logs/<name>/ keeps:
 
@@ -169,7 +171,9 @@ def main() -> int:
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
 
-    serial = os.environ.get("ANDROID_SERIAL") or adb_tcp.connect(EMULATOR)
+    serial = os.environ.get("ANDROID_SERIAL") or EMULATOR
+    if serial.startswith("emulator-"):
+        serial = adb_tcp.connect(serial)
     os.environ["ANDROID_SERIAL"] = serial    # for the suite, and for every adb it calls
     log = DeviceLog(folder, serial)
     server_log = adb_server_log()
