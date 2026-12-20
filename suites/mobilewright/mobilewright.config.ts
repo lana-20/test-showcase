@@ -9,7 +9,7 @@ export default defineConfig({
   platform: "android",
   bundleId: "dev.mobium.shop",
   autoAppLaunch: false, // the catalog fixture clears the store's data, then launches it
-  // The AVD's name, as `mobilewright devices` lists it, not the adb serial.
+  // As `mobilewright devices` lists it: the AVD's name, or the address over TCP.
   deviceId: process.env.DEVICE_NAME,
   // Installed once per run.
   installApps: resolve(process.env.APP_PATH ?? "../../apps/MorphoMarket-android.apk"),

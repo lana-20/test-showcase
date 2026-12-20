@@ -23,5 +23,6 @@ trap 'sudo chown -R "$(id -u):$(id -g)" "$REPO/out" "$REPO/suites/appium-java" 2
 docker run --rm --network host \
   -v "$REPO:/workspace" -v "$REPO:$REPO" \
   -e APP_PATH="$REPO/apps/MorphoMarket-android.apk" \
+  ${ANDROID_SERIAL:+-e ANDROID_SERIAL} \
   -e HOST_CI_NAME="GitHub Actions" -e HOST_RUN_URL="${RUN_URL:-}" -e GIT_COMMIT="${GITHUB_SHA:-}" \
   "${JENKINS_IMAGE:?set JENKINS_IMAGE}"     # the launcher runs /workspace/Jenkinsfile
