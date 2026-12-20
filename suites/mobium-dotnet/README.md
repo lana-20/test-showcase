@@ -15,6 +15,8 @@ fetch-client.sh               checks out the Mobium .NET client source at the pi
 
 The scenarios in `Scenarios.cs` are plain methods. Each one drives the app and returns what it saw. Each test
 project asserts on that in its own runner's style, so the runner is the only difference between the three.
+The purchase and the shared tests report the Given, When and Then steps every Android suite does, from
+`suites/common`, and wait for each expected text themselves.
 Every device call is an Allure step, and nothing sleeps: Mobium re-resolves and scrolls to each target, and
 every check is a `WaitFor` with an `Until` condition.
 
@@ -25,10 +27,11 @@ every check is a `WaitFor` with an `Until` condition.
 | The session is on an Android emulator, with Morpho Market installed | 1 |
 | The catalog map lists a product, and every element has an `@e` ref | 3 (inline data) |
 | A product opens its page | 4 (shared data source) |
-| A discount code reports its outcome: an expired one's refusal, a valid one's discount | 2 (inline data) |
-| The address form says what is missing | 1 |
+| A product below the fold is scrolled to | 1, shared |
+| A refused code says why and takes nothing off | 1, shared |
+| The address form says what is missing | 1, shared |
 | `map_diff` reports the size a tap chose | 1 |
-| Removing the last item asks first | 1 |
+| Removing the last item asks first | 1, shared |
 | The purchase every suite makes, end to end (`suites/common/purchase.json`) | 1 |
 | A missing element is refused with `NoSuchElementException` | 1 |
 | A screenshot is a PNG | 1 |

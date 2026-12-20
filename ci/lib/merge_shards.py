@@ -6,7 +6,8 @@ its own Allure results, which the report job collects into one directory.
 This recounts the suite from those merged results, so the totals are the
 report's, and keeps each shard's own counts under "shards". A shard that
 wrote no status (its job ended before the tests) makes the suite an error,
-never a pass on the shards that did report.
+never a pass on the shards that did report. A shared test that no shard ran
+makes it a failure.
 
   python3 ci/lib/merge_shards.py --status collected/status \
       --results collected/allure-results [--html playwright=collected/playwright-html]
@@ -21,6 +22,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from check_shared_steps import check  # noqa: E402
 from status import count, judge  # noqa: E402
 
 SHARD_FILE = re.compile(r"^(?P<suite>.+)\.shard-(?P<index>\d+)\.json$")
@@ -37,6 +39,9 @@ def combine(suite: str, shards: list[dict], results: pathlib.Path) -> dict:
         outcome = "error"
         reason = (f"Shard {', '.join(f'{i}/{expected}' for i in missing)} reported nothing; "
                   "the results are incomplete.")
+    elif outcome == "passed" and (problems := check(suite, results / suite)[0]):
+        # Each shard could only check the shared tests it ran.
+        outcome, reason = "failed", "The shared steps differ: " + "; ".join(problems)
     first = shards[0]
     merged = {
         "suite": suite,

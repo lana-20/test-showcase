@@ -8,21 +8,13 @@ namespace Showcase.Mobium.MSTest;
 public sealed class StoreTests : MobiumTest
 {
     [TestMethod]
-    [DataRow("EXPIRED20", "That code has expired.")]
-    [DataRow("WELCOME10", "WELCOME10 applied: 10% off merchandise.")]
-    public void Discount_code_reports_its_outcome(string code, string expected) => Run(() =>
-    {
-        Assert.AreEqual(expected, Scenarios.ApplyCode(Device, code));
-    }, code, expected);
+    public void A_product_below_the_fold_is_scrolled_to() => Run(() => Scenarios.ScrollToAProductBelowTheFold(Device));
 
     [TestMethod]
-    public void Address_form_says_what_is_missing() => Run(() =>
-    {
-        var errors = Scenarios.SubmitAnIncompleteAddress(Device);
+    public void Refused_code_says_why_and_takes_nothing_off() => Run(() => Scenarios.ApplyARefusedCode(Device));
 
-        Assert.AreEqual(new Scenarios.AddressErrors(
-            "Enter your name.", "Choose a state.", "Enter a 5-digit ZIP code."), errors);
-    });
+    [TestMethod]
+    public void Address_form_says_what_is_missing() => Run(() => Scenarios.SubmitAnIncompleteAddress(Device));
 
     [TestMethod]
     public void Map_diff_reports_the_chosen_size() => Run(() =>
@@ -34,10 +26,7 @@ public sealed class StoreTests : MobiumTest
     });
 
     [TestMethod, TestCategory("cart")]
-    public void Removing_the_last_item_asks_first() => Run(() =>
-    {
-        StringAssert.StartsWith(Scenarios.RemoveTheLastItem(Device), "Remove Wait For It Mug?");
-    });
+    public void Removing_the_last_item_asks_first() => Run(() => Scenarios.RemoveTheLastItem(Device));
 
     [TestMethod, TestCategory("smoke")]
     public void Purchase_is_made_end_to_end() => Run(() => Scenarios.BuyTwoTeesAndAMug(Device));

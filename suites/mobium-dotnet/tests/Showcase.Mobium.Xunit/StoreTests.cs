@@ -6,22 +6,14 @@ namespace Showcase.Mobium.Xunit;
 [Trait("Category", "store")]
 public sealed class StoreTests(DeviceFixture fixture) : MobiumTest(fixture)
 {
-    [Theory]
-    [InlineData("EXPIRED20", "That code has expired.")]
-    [InlineData("WELCOME10", "WELCOME10 applied: 10% off merchandise.")]
-    public void Discount_code_reports_its_outcome(string code, string expected) => Run(() =>
-    {
-        Assert.Equal(expected, Scenarios.ApplyCode(Device, code));
-    });
+    [Fact]
+    public void A_product_below_the_fold_is_scrolled_to() => Run(() => Scenarios.ScrollToAProductBelowTheFold(Device));
 
     [Fact]
-    public void Address_form_says_what_is_missing() => Run(() =>
-    {
-        var errors = Scenarios.SubmitAnIncompleteAddress(Device);
+    public void Refused_code_says_why_and_takes_nothing_off() => Run(() => Scenarios.ApplyARefusedCode(Device));
 
-        Assert.Equal(new Scenarios.AddressErrors(
-            "Enter your name.", "Choose a state.", "Enter a 5-digit ZIP code."), errors);
-    });
+    [Fact]
+    public void Address_form_says_what_is_missing() => Run(() => Scenarios.SubmitAnIncompleteAddress(Device));
 
     [Fact]
     public void Map_diff_reports_the_chosen_size() => Run(() =>
@@ -32,10 +24,7 @@ public sealed class StoreTests(DeviceFixture fixture) : MobiumTest(fixture)
     });
 
     [Fact, Trait("Category", "cart")]
-    public void Removing_the_last_item_asks_first() => Run(() =>
-    {
-        Assert.StartsWith("Remove Wait For It Mug?", Scenarios.RemoveTheLastItem(Device));
-    });
+    public void Removing_the_last_item_asks_first() => Run(() => Scenarios.RemoveTheLastItem(Device));
 
     [Fact, Trait("Category", "smoke")]
     public void Purchase_is_made_end_to_end() => Run(() => Scenarios.BuyTwoTeesAndAMug(Device));

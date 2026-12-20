@@ -60,7 +60,7 @@ python3 merge_results.py --out "$RESULTS" --counts "$RAW/runners.json" \
   "${SPECS[@]}"
 
 # The purchase must be the one every suite makes, under each runner.
-python3 "$REPO/ci/lib/check_purchase.py" "$RESULTS" || [ $code -ne 0 ] || code=1
+python3 "$REPO/ci/lib/check_shared_steps.py" --suite "$SUITE" "$RESULTS" || [ $code -ne 0 ] || code=1
 
 python3 "$REPO/ci/lib/status.py" --suite "$RESULTS_NAME" --results "$RESULTS" \
   --out "$STATUS_FILE" --exit-code "$code" || true

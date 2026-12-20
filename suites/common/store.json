@@ -1,0 +1,91 @@
+{
+  "about": "The shorter tests the suites share on Morpho Market, beside the purchase in purchase.json. on says which suites run a test: web, android or both, listed in suites. Each run has the same name, the same steps, worded as Given, When and Then, in this order, with these inputs and these expected texts. The tests read this file, carry the tag, and report one top-level Allure step per entry in steps; ci/lib/check_shared_steps.py compares them, and fails a suite that leaves one out.",
+  "suites": {
+    "web": ["playwright", "vibium-python", "selenium-bidi", "browser-cli", "playwright-mcp", "vibium-mcp", "selenium-mcp"],
+    "android": ["appium-java", "mobium", "mobium-dotnet", "mobilewright", "appium-mcp", "mobium-mcp", "mobium-cli", "mobilewright-mcp", "mobilewright-cli"]
+  },
+  "tests": {
+    "search": {
+      "test": "a search finds a product by part of its name",
+      "tag": "store-search",
+      "on": ["web"],
+      "steps": [
+        "Given the store is open and shows 13 items",
+        "When mug is searched for",
+        "Then the catalog shows 1 item",
+        "And the Wait For It Mug can be opened"
+      ],
+      "input": {"query": "mug"},
+      "expected": {"all": "13 items", "found": "1 item"}
+    },
+    "refusedCode": {
+      "test": "a refused code says why and takes nothing off",
+      "tag": "store-refused-code",
+      "on": ["web", "android"],
+      "steps": [
+        "Given the cart is open with one mug in it",
+        "When the code EXPIRED20 is applied",
+        "Then the store says the code has expired",
+        "And nothing is taken off"
+      ],
+      "input": {"code": "EXPIRED20"},
+      "expected": {"codeMessage": "That code has expired."}
+    },
+    "removeLastItem": {
+      "test": "removing the last item asks first",
+      "tag": "store-remove-last-item",
+      "on": ["web", "android"],
+      "steps": [
+        "Given the cart is open with one mug in it",
+        "When the mug is taken off",
+        "Then the store asks before removing it",
+        "When the question is canceled",
+        "Then the cart still has one mug",
+        "When the mug is taken off again and that is confirmed",
+        "Then the cart is empty"
+      ],
+      "expected": {"question": "Remove Wait For It Mug?"}
+    },
+    "addressErrors": {
+      "test": "the address form says what is missing",
+      "tag": "store-address-errors",
+      "on": ["web", "android"],
+      "steps": [
+        "Given the cart is open with one mug in it",
+        "And standard delivery is chosen at checkout",
+        "When the address is submitted with only the ZIP 123",
+        "Then the form says what is wrong with the name, the state and the ZIP"
+      ],
+      "input": {"zip": "123"},
+      "expected": {"name": "Enter your name.", "state": "Choose a state.", "zip": "Enter a 5-digit ZIP code."}
+    },
+    "declinedCard": {
+      "test": "a declined card places no order",
+      "tag": "store-declined-card",
+      "on": ["web"],
+      "steps": [
+        "Given the cart is open with one mug in it",
+        "And standard delivery is chosen at checkout",
+        "And the delivery address is entered",
+        "And the declined test card is entered",
+        "When the order is placed",
+        "Then the card is declined and the mug is still in the cart",
+        "And no order is listed in Orders"
+      ],
+      "input": {"cardNumber": "4000 0000 0000 0002"},
+      "expected": {"paymentError": "Your card was declined."}
+    },
+    "belowTheFold": {
+      "test": "a product below the fold is scrolled to",
+      "tag": "store-below-the-fold",
+      "on": ["android"],
+      "steps": [
+        "Given the store is open with an empty cart",
+        "When the CHALLENGES Sticker Pack is opened from below the fold",
+        "Then its page shows its name"
+      ],
+      "input": {"product": "stickers"},
+      "expected": {"title": "CHALLENGES Sticker Pack"}
+    }
+  }
+}

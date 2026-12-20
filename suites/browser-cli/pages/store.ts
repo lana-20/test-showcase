@@ -25,6 +25,12 @@ export const PURCHASE: {
   };
 } = JSON.parse(readFileSync(join(__dirname, "../../common/purchase.json"), "utf8"));
 
+type SharedTest = { test: string; tag: string; input: Record<string, string>; expected: Record<string, string> };
+
+/** The five shorter tests every web suite runs: their names, tags, inputs and expected texts. */
+export const STORE: Record<"search" | "refusedCode" | "removeLastItem" | "addressErrors" | "declinedCard", SharedTest> =
+  JSON.parse(readFileSync(join(__dirname, "../../common/store.json"), "utf8")).tests;
+
 const el = (testId: string, role: string, name: string, prefix = false): Target =>
   ({ role, name, css: `[data-testid="${testId}"]`, prefix });
 
