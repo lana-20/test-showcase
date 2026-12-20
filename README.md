@@ -194,6 +194,10 @@ never another device. Run one suite at a time on an emulator: Appium's UiAutomat
 pinned Mobium installs, so after an Appium run, remove it (`adb uninstall io.appium.uiautomator2.server` and
 `io.appium.uiautomator2.server.test`) before a Mobium run. CI gives each suite its own emulator.
 
+On CI, `ci/android/with_device_log.py` watches the emulator during each suite. If it drops off `adb`, or the suite
+fails, the results artifact has `device-logs/`: every state change, the device log, the `adb` server log and the
+runner's load. A drop in a passing run shows as a warning.
+
 ```sh
 (cd suites/appium-mcp && npm ci)        # appium-mcp needs Node 24.22 or later (NODE_BIN can point at one)
 pip install -r suites/appium-mcp/requirements.txt -r suites/mobium-mcp/requirements.txt -r suites/mobium-cli/requirements.txt
