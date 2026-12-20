@@ -33,41 +33,41 @@ class PurchaseTest extends BaseTest {
         Purchase.Item tee = order.items().get(0);
         Purchase.Item mug = order.items().get(1);
 
-        CatalogScreen catalog = Allure.step("Open the store with an empty cart", () ->
+        CatalogScreen catalog = Allure.step("Given the store is open with an empty cart", () ->
                 new CatalogScreen(driver).launchFresh());
-        ProductScreen teePage = Allure.step("Open the Logo Tee", () ->
+        ProductScreen teePage = Allure.step("When the Logo Tee is opened", () ->
                 catalog.openProduct(tee.product()).expectTitle(tee.title()));
-        Allure.step("Choose size M and quantity 2, and add to the cart", () -> {
+        Allure.step("And 2 in size M are added to the cart", () -> {
             teePage.addToCart(tee.size(), tee.quantity());
         });
-        Allure.step("Go back to the catalog", () -> {
+        Allure.step("And the catalog is opened again", () -> {
             teePage.backToCatalog();
         });
-        ProductScreen mugPage = Allure.step("Open the Wait For It Mug", () ->
+        ProductScreen mugPage = Allure.step("And the Wait For It Mug is opened", () ->
                 catalog.openProduct(mug.product()).expectTitle(mug.title()));
-        Allure.step("Add one to the cart", () -> {
+        Allure.step("And 1 is added to the cart", () -> {
             mugPage.addToCart(mug.quantity());
         });
-        CartScreen cart = Allure.step("Open the cart and see 3 items", () -> {
+        CartScreen cart = Allure.step("Then the cart shows 3 items", () -> {
             CartScreen opened = mugPage.viewCart();
             opened.expectCartCount(expected.cartCount());
             return opened;
         });
-        Allure.step("Apply the code WELCOME10", () -> {
+        Allure.step("When the code WELCOME10 is applied", () -> {
             cart.applyCode(order.code());
             cart.expectCodeMessage(expected.codeMessage());
         });
-        CheckoutScreens checkout = Allure.step("Check out with standard delivery", () ->
+        CheckoutScreens checkout = Allure.step("And standard delivery is chosen at checkout", () ->
                 cart.checkout().chooseDelivery(order.delivery()));
-        Allure.step("Enter the delivery address", () -> checkout.enterAddress(order.address()));
-        ReviewScreen review = Allure.step("Pay with the approved test card", () -> checkout.payWith(order.card()));
-        Allure.step("Check every line of the order summary", () -> review.expectSummary(expected.summary()));
-        ConfirmationScreen confirmation = Allure.step("Place the order", review::placeOrder);
-        Allure.step("See the order confirmed and the cart empty", () -> {
+        Allure.step("And the delivery address is entered", () -> checkout.enterAddress(order.address()));
+        ReviewScreen review = Allure.step("And the approved test card is entered", () -> checkout.payWith(order.card()));
+        Allure.step("Then every line of the order summary is right", () -> review.expectSummary(expected.summary()));
+        ConfirmationScreen confirmation = Allure.step("When the order is placed", review::placeOrder);
+        Allure.step("Then the order is confirmed and the cart is empty", () -> {
             confirmation.expectPlaced(expected.orderNumber(), expected.total());
             confirmation.expectCartCount(0);
         });
-        Allure.step("Find the order in Orders", () -> confirmation.openOrders().expectOnly(expected.orderNumber()));
+        Allure.step("And the order is listed in Orders", () -> confirmation.openOrders().expectOnly(expected.orderNumber()));
     }
 
     @Test

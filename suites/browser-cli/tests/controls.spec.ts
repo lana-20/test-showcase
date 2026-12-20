@@ -10,16 +10,16 @@ import { join } from "node:path";
 import { test, expect } from "@playwright/test";
 import { attachment, epic, feature, parameter } from "allure-js-commons";
 import { BUGS, ORIGIN, type Bug } from "../lib/store";
-import { PURCHASE } from "../pages/store";
+import { PURCHASE, STORE } from "../pages/store";
 
 const SCRIPTED = join(__dirname, "..", "..", "playwright");
 
 const MUST_FAIL: Record<Bug | "as shipped", string[]> = {
   "as shipped": [],
   "tax-before-discount": [PURCHASE.test],
-  "expired-accepted": ["a refused code says why and takes nothing off"],
-  "stale-badge": [PURCHASE.test, "removing the last item asks first"], // the purchase empties the cart too
-  "declined-succeeds": ["a declined card places no order"],
+  "expired-accepted": [STORE.refusedCode.test],
+  "stale-badge": [PURCHASE.test, STORE.removeLastItem.test], // the purchase empties the cart too
+  "declined-succeeds": [STORE.declinedCard.test],
 };
 
 function outcomes(report: any): Map<string, string> {

@@ -10,13 +10,15 @@ Every suite buys two Logo Tees and a mug in Morpho Market with a discount code: 
 same receipt, down to the cent. Web suites use the store's web version, [`demo-app/shop/`](demo-app/shop/); Android
 suites use [the app](https://github.com/mobiumdev/morpho-market).
 
-- [`suites/common/purchase.json`](suites/common/purchase.json) holds the steps, the inputs and the expected texts.
-  Every suite reads it.
-- [`ci/lib/check_purchase.py`](ci/lib/check_purchase.py) reads each suite's Allure results after the run. A step that
-  is missing, renamed or out of order fails the suite.
+- [`suites/common/purchase.json`](suites/common/purchase.json) holds the steps, worded as Given, When and Then, the
+  inputs and the expected texts. Every suite reads it.
 - Every web suite also runs the same five shorter tests: a search, a refused code, removing the last item, the
-  address form's messages, and a declined card. The Android suites share theirs: scrolling to a product below the
-  fold, a refused code, removing the last item, and the address form.
+  address form's messages, and a declined card. Their steps, inputs and expected texts are in
+  [`suites/common/store.json`](suites/common/store.json), which every web suite reads.
+- [`ci/lib/check_shared_steps.py`](ci/lib/check_shared_steps.py) reads each suite's Allure results after the run. A
+  shared test that is missing fails the suite, and so does a step that is missing, renamed or out of order.
+- The Android suites share shorter tests of their own: scrolling to a product below the fold, a refused code, removing
+  the last item, and the address form.
 
 What else a suite tests is what its own tool adds: an MCP server's protocol, a CLI's exit codes, WebDriver BiDi's events.
 

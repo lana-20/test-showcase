@@ -40,30 +40,30 @@ public static class Scenarios
         var (order, expected) = (purchase.Input, purchase.Expected);
         var (tee, mug) = (order.Items[0], order.Items[1]);
 
-        var catalog = Steps.Run("Open the store with an empty cart", s.LaunchFresh);
-        var product = Steps.Run("Open the Logo Tee", () => catalog.OpenProduct(tee.Product).ExpectTitle(tee.Title));
-        Steps.Run("Choose size M and quantity 2, and add to the cart", () => { product.AddToCart(tee.Size, tee.Quantity); });
-        Steps.Run("Go back to the catalog", () => { product.BackToCatalog(); });
-        product = Steps.Run("Open the Wait For It Mug", () => catalog.OpenProduct(mug.Product).ExpectTitle(mug.Title));
-        Steps.Run("Add one to the cart", () => { product.AddToCart(quantity: mug.Quantity); });
-        var cart = Steps.Run("Open the cart and see 3 items", () =>
+        var catalog = Steps.Run("Given the store is open with an empty cart", s.LaunchFresh);
+        var product = Steps.Run("When the Logo Tee is opened", () => catalog.OpenProduct(tee.Product).ExpectTitle(tee.Title));
+        Steps.Run("And 2 in size M are added to the cart", () => { product.AddToCart(tee.Size, tee.Quantity); });
+        Steps.Run("And the catalog is opened again", () => { product.BackToCatalog(); });
+        product = Steps.Run("And the Wait For It Mug is opened", () => catalog.OpenProduct(mug.Product).ExpectTitle(mug.Title));
+        Steps.Run("And 1 is added to the cart", () => { product.AddToCart(quantity: mug.Quantity); });
+        var cart = Steps.Run("Then the cart shows 3 items", () =>
         {
             var opened = product.ViewCart();
             CartScreen.ExpectCount(s, expected.CartCount);
             return opened;
         });
-        Steps.Run("Apply the code WELCOME10", () => cart.ApplyCode(order.Code, expected.CodeMessage));
-        var checkout = Steps.Run("Check out with standard delivery", () => cart.Checkout().ChooseDelivery(order.Delivery));
-        Steps.Run("Enter the delivery address", () => checkout.EnterAddress(order.Address));
-        var review = Steps.Run("Pay with the approved test card", () => checkout.PayWith(order.Card));
-        Steps.Run("Check every line of the order summary", () => review.ExpectSummary(expected.Summary));
-        var orders = Steps.Run("Place the order", review.PlaceOrder);
-        Steps.Run("See the order confirmed and the cart empty", () =>
+        Steps.Run("When the code WELCOME10 is applied", () => cart.ApplyCode(order.Code, expected.CodeMessage));
+        var checkout = Steps.Run("And standard delivery is chosen at checkout", () => cart.Checkout().ChooseDelivery(order.Delivery));
+        Steps.Run("And the delivery address is entered", () => checkout.EnterAddress(order.Address));
+        var review = Steps.Run("And the approved test card is entered", () => checkout.PayWith(order.Card));
+        Steps.Run("Then every line of the order summary is right", () => review.ExpectSummary(expected.Summary));
+        var orders = Steps.Run("When the order is placed", review.PlaceOrder);
+        Steps.Run("Then the order is confirmed and the cart is empty", () =>
         {
             orders.ExpectPlaced(expected.OrderNumber, expected.Total);
             CartScreen.ExpectCount(s, 0);
         });
-        Steps.Run("Find the order in Orders", () =>
+        Steps.Run("And the order is listed in Orders", () =>
         {
             orders.OpenOrders();
             orders.ExpectOnlyOrder(expected.OrderNumber);

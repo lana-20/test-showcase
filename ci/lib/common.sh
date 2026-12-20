@@ -1,5 +1,5 @@
 # Sourced by ci/run-<suite>.sh. Sets REPO, OUT_DIR and RESULTS, and gives
-# finish(), which checks the shared purchase, writes the status JSON and passes the test exit code on.
+# finish(), which checks the shared steps, writes the status JSON and passes the test exit code on.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -27,8 +27,8 @@ log() { printf '\n\033[1m[%s] %s\033[0m\n' "$SUITE" "$*"; }
 
 finish() {
   local code=$1
-  # Whatever the tool, the purchase must be the one in suites/common/purchase.json.
-  python3 "$REPO/ci/lib/check_purchase.py" ${SHARD:+--shard} "$RESULTS" || [ "$code" -ne 0 ] || code=1
+  # Whatever the tool, the shared tests must be the ones in suites/common.
+  python3 "$REPO/ci/lib/check_shared_steps.py" --suite "$SUITE" ${SHARD:+--shard} "$RESULTS" || [ "$code" -ne 0 ] || code=1
   python3 "$REPO/ci/lib/status.py" --suite "$RESULTS_NAME" --results "$RESULTS" \
     --out "$STATUS_FILE" --exit-code "$code" || true
   exit "$code"
