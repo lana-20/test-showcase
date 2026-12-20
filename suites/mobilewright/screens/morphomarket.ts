@@ -29,6 +29,12 @@ export const PURCHASE: {
   };
 } = JSON.parse(readFileSync(join(__dirname, "../../common/purchase.json"), "utf8"));
 
+type SharedTest = { test: string; tag: string; input: Record<string, string>; expected: Record<string, string> };
+
+/** The shorter tests every Android suite runs: their names, tags, inputs and expected texts. */
+export const STORE: Record<"belowTheFold" | "refusedCode" | "removeLastItem" | "addressErrors", SharedTest> =
+  JSON.parse(readFileSync(join(__dirname, "../../common/store.json"), "utf8")).tests;
+
 class Screen {
   constructor(protected readonly screen: DeviceScreen, protected readonly device: Device) {}
 

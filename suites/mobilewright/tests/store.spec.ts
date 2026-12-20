@@ -1,11 +1,15 @@
-// One store behavior per test, short enough that a failure names its cause;
-// then what Mobilewright itself promises a test.
+// One store behavior per test, short enough that a failure names its cause:
+// their steps, inputs and expected texts come from suites/common/store.json.
+// Then what Mobilewright itself promises a test.
 import { epic, feature } from "allure-js-commons";
-import type { CatalogScreen } from "../screens/morphomarket";
+import { PURCHASE, STORE, type CatalogScreen } from "../screens/morphomarket";
 import { expect, test } from "./fixtures";
 
-const cartWithAMug = async (catalog: CatalogScreen) =>
-  (await (await catalog.openProduct("mug")).addToCart()).viewCart();
+const { belowTheFold, refusedCode, removeLastItem, addressErrors } = STORE;
+const MUG = PURCHASE.input.items[1].product;
+
+const cartWithAMug = (store: CatalogScreen) => test.step("Given the cart is open with one mug in it", async () =>
+  (await (await (await store.launchFresh()).openProduct(MUG)).addToCart()).viewCart());
 
 test.describe("Store", () => {
   test.beforeEach(async () => {
@@ -13,35 +17,50 @@ test.describe("Store", () => {
     await feature("Morpho Market: store");
   });
 
-  test("a product below the fold is scrolled to", async ({ catalog }) => {
-    await (await catalog.openProduct("stickers")).expectTitle("CHALLENGES Sticker Pack");
+  test(belowTheFold.test, { tag: `@${belowTheFold.tag}` }, async ({ store }) => {
+    const catalog = await test.step("Given the store is open with an empty cart", () => store.launchFresh());
+    const product = await test.step("When the CHALLENGES Sticker Pack is opened from below the fold", () =>
+      catalog.openProduct(belowTheFold.input.product));
+    await test.step("Then its page shows its name", () => product.expectTitle(belowTheFold.expected.title));
   });
 
-  test("a refused code says why and takes nothing off", async ({ catalog }) => {
-    const cart = await cartWithAMug(catalog);
-    await cart.applyCode("EXPIRED20");
-    await cart.expectCodeMessage("That code has expired.");
-    await cart.expectNoDiscount();
+  test(refusedCode.test, { tag: `@${refusedCode.tag}` }, async ({ store }) => {
+    const cart = await cartWithAMug(store);
+    await test.step("When the code EXPIRED20 is applied", () => cart.applyCode(refusedCode.input.code));
+    await test.step("Then the store says the code has expired", () =>
+      cart.expectCodeMessage(refusedCode.expected.codeMessage));
+    await test.step("And nothing is taken off", () => cart.expectNoDiscount());
   });
 
-  test("removing the last item asks first", async ({ catalog }) => {
-    const cart = await cartWithAMug(catalog);
-    await cart.takeOneOff("mug");
-    await cart.expectQuestion("Remove Wait For It Mug?");
-    await cart.answer("Cancel");
-    await cart.expectQuantity("mug", 1);
-    await cart.takeOneOff("mug");
-    await cart.answer("Remove");
-    await cart.expectEmpty();
+  test(removeLastItem.test, { tag: `@${removeLastItem.tag}` }, async ({ store }) => {
+    const cart = await cartWithAMug(store);
+    await test.step("When the mug is taken off", () => cart.takeOneOff(MUG));
+    await test.step("Then the store asks before removing it", () =>
+      cart.expectQuestion(removeLastItem.expected.question));
+    await test.step("When the question is canceled", () => cart.answer("Cancel"));
+    await test.step("Then the cart still has one mug", () => cart.expectQuantity(MUG, 1));
+    await test.step("When the mug is taken off again and that is confirmed", async () => {
+      await cart.takeOneOff(MUG);
+      await cart.answer("Remove");
+    });
+    await test.step("Then the cart is empty", () => cart.expectEmpty());
   });
 
-  test("the address form says what is missing", async ({ catalog }) => {
-    const checkout = await (await cartWithAMug(catalog)).checkout();
-    await checkout.chooseDelivery("standard");
-    await checkout.submitAddressWithOnlyZip("123");
-    await checkout.expectFieldError("name", "Enter your name.");
-    await checkout.expectFieldError("state", "Choose a state.");
-    await checkout.expectFieldError("zip", "Enter a 5-digit ZIP code.");
+  test(addressErrors.test, { tag: `@${addressErrors.tag}` }, async ({ store }) => {
+    const { input, expected } = addressErrors;
+    const cart = await cartWithAMug(store);
+    const checkout = await test.step("And standard delivery is chosen at checkout", async () => {
+      const opened = await cart.checkout();
+      await opened.chooseDelivery(PURCHASE.input.delivery);
+      return opened;
+    });
+    await test.step("When the address is submitted with only the ZIP 123", () =>
+      checkout.submitAddressWithOnlyZip(input.zip));
+    await test.step("Then the form says what is wrong with the name, the state and the ZIP", async () => {
+      await checkout.expectFieldError("name", expected.name);
+      await checkout.expectFieldError("state", expected.state);
+      await checkout.expectFieldError("zip", expected.zip);
+    });
   });
 });
 

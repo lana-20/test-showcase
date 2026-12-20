@@ -1,5 +1,6 @@
 """Every suite must make the same purchase (suites/common/purchase.json), and
-every web suite must run the same five shorter tests (suites/common/store.json).
+the suites must run the same shorter tests (suites/common/store.json): one set
+on the web, one on Android, with the tests both can run in both.
 Finds each shared test by its tag and compares its top-level Allure steps with
 the file: the same names, in the same order, none missing and none added. A
 failed test stops early, so its steps need only be the start of the list. The
@@ -29,7 +30,10 @@ SESSION = re.compile(r"Start the test's |Quit the test's |Wait for .* to be onli
 
 def shared_tests(suite: str) -> list[dict]:
     """The shared tests a suite must run, each with its test name, tag and steps."""
-    return [PURCHASE, *(STORE["tests"].values() if suite in STORE["suites"] else [])]
+    places = {place for place, suites in STORE["suites"].items() if suite in suites}
+    if not places:
+        sys.exit(f"{suite} is not listed under suites in suites/common/store.json")
+    return [PURCHASE, *(t for t in STORE["tests"].values() if places & set(t["on"]))]
 
 
 def tags(result: dict) -> set[str]:

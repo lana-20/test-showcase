@@ -15,9 +15,6 @@ public static class Scenarios
 {
     public sealed record SessionFacts(string Platform, bool EmulatorListed, bool AppInstalled);
 
-    /// <summary>What the address form says under each field it refuses.</summary>
-    public sealed record AddressErrors(string Name, string State, string Zip);
-
     /// <summary>One entry of map_diff's "changed" list: the element after the change, and what changed.</summary>
     public sealed record Change(string Locator, string Label, string What);
 
@@ -76,31 +73,66 @@ public static class Scenarios
     /// <summary>Opens a product (Mobium scrolls to one below the fold) and returns the title its page shows.</summary>
     public static string OpenProduct(DeviceSession s, string product) => s.LaunchFresh().OpenProduct(product).Title();
 
-    static CartScreen CartWithAMug(DeviceSession s) => s.LaunchFresh().OpenProduct("mug").AddToCart().ViewCart();
+    // The shorter tests every Android suite runs: their steps, inputs and
+    // expected texts come from store.json, and every check is a wait, so a
+    // wrong text throws here, under each runner.
 
-    /// <summary>Applies a discount code to a cart with a mug and returns the line the store shows.</summary>
-    public static string ApplyCode(DeviceSession s, string code) => CartWithAMug(s).ApplyCode(code);
-
-    /// <summary>Takes the only mug off: Cancel keeps it, Remove empties the cart. Returns what the store asks.</summary>
-    public static string RemoveTheLastItem(DeviceSession s)
+    public static void ScrollToAProductBelowTheFold(DeviceSession s)
     {
+        var fold = StoreScenario.Begin("belowTheFold");
+        var catalog = Steps.Run("Given the store is open with an empty cart", s.LaunchFresh);
+        var product = Steps.Run("When the CHALLENGES Sticker Pack is opened from below the fold", () =>
+            catalog.OpenProduct(fold.Input!["product"]));
+        Steps.Run("Then its page shows its name", () => { product.ExpectTitle(fold.Expected["title"]); });
+    }
+
+    public static void ApplyARefusedCode(DeviceSession s)
+    {
+        var refused = StoreScenario.Begin("refusedCode");
         var cart = CartWithAMug(s);
-        var question = cart.TakeOneOff("mug");
-        cart.Answer("Cancel");
-        cart.ExpectQuantity("mug", 1);
-        cart.TakeOneOff("mug");
-        cart.Answer("Remove");
-        cart.ExpectEmpty();
-        return question;
+        Steps.Run("When the code EXPIRED20 is applied", () => cart.ApplyCode(refused.Input!["code"]));
+        Steps.Run("Then the store says the code has expired", () => cart.ExpectCodeMessage(refused.Expected["codeMessage"]));
+        Steps.Run("And nothing is taken off", cart.ExpectNoDiscount);
     }
 
-    /// <summary>Continues with only a short ZIP code, and returns what the form says under three fields.</summary>
-    public static AddressErrors SubmitAnIncompleteAddress(DeviceSession s)
+    public static void RemoveTheLastItem(DeviceSession s)
     {
-        var checkout = CartWithAMug(s).Checkout().ChooseDelivery("standard");
-        checkout.SubmitAddressWithOnlyZip("123");
-        return new AddressErrors(checkout.FieldError("name"), checkout.FieldError("state"), checkout.FieldError("zip"));
+        var removal = StoreScenario.Begin("removeLastItem");
+        var cart = CartWithAMug(s);
+        var question = Steps.Run("When the mug is taken off", () => cart.TakeOneOff(Mug));
+        Steps.Run("Then the store asks before removing it", () =>
+        {
+            if (!question.StartsWith(removal.Expected["question"], StringComparison.Ordinal))
+                throw new InvalidOperationException($"the store asked {question}, not {removal.Expected["question"]}");
+        });
+        Steps.Run("When the question is canceled", () => cart.Answer("Cancel"));
+        Steps.Run("Then the cart still has one mug", () => cart.ExpectQuantity(Mug, 1));
+        Steps.Run("When the mug is taken off again and that is confirmed", () =>
+        {
+            cart.TakeOneOff(Mug);
+            cart.Answer("Remove");
+        });
+        Steps.Run("Then the cart is empty", cart.ExpectEmpty);
     }
+
+    public static void SubmitAnIncompleteAddress(DeviceSession s)
+    {
+        var errors = StoreScenario.Begin("addressErrors");
+        var cart = CartWithAMug(s);
+        var checkout = Steps.Run("And standard delivery is chosen at checkout", () =>
+            cart.Checkout().ChooseDelivery(Purchase.Load().Input.Delivery));
+        Steps.Run("When the address is submitted with only the ZIP 123", () =>
+            checkout.SubmitAddressWithOnlyZip(errors.Input!["zip"]));
+        Steps.Run("Then the form says what is wrong with the name, the state and the ZIP", () =>
+        {
+            foreach (var field in new[] { "name", "state", "zip" }) checkout.ExpectFieldError(field, errors.Expected[field]);
+        });
+    }
+
+    static string Mug => Purchase.Load().Input.Items[1].Product;
+
+    static CartScreen CartWithAMug(DeviceSession s) => Steps.Run("Given the cart is open with one mug in it", () =>
+        s.LaunchFresh().OpenProduct(Mug).AddToCart().ViewCart());
 
     /// <summary>Maps the tee's page, chooses size M, then returns what map_diff says changed.</summary>
     public static IList<Change> MapDiffAfterChoosingSizeM(DeviceSession s)

@@ -30,11 +30,7 @@ public sealed class CheckoutScreens(DeviceSession session)
     }
 
     /// <summary>The message the form shows under a field.</summary>
-    public string FieldError(string field)
-    {
-        session.WaitFor($"testid=error_{field}");
-        return session.Text($"testid=error_{field}");
-    }
+    public void ExpectFieldError(string field, string message) => session.ExpectText($"testid=error_{field}", message);
 
     public ReviewScreen PayWith(Card card)
     {

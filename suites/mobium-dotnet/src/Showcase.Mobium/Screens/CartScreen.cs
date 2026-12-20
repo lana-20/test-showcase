@@ -11,20 +11,22 @@ public sealed class CartScreen(DeviceSession session)
     public static void ExpectCount(DeviceSession session, int count) =>
         session.WaitFor($"label=\"Cart, {count} item{(count == 1 ? "" : "s")}\"");
 
-    /// <summary>Applies a code and returns what the store says about it.</summary>
-    public string ApplyCode(string code)
+    public void ApplyCode(string code)
     {
         session.Fill("testid=codeField", code);
         session.Tap("testid=applyCode");
-        session.WaitFor(CodeMessage);
-        return session.Text(CodeMessage);
     }
+
+    /// <summary>Waits until the store says exactly this about the code.</summary>
+    public void ExpectCodeMessage(string message) => session.ExpectText(CodeMessage, message);
+
+    public void ExpectNoDiscount() => session.WaitFor("testid=sumDiscount", Until.Hidden(), "hidden");
 
     /// <summary>Applies a code and waits until the store says exactly <paramref name="expected"/>.</summary>
     public void ApplyCode(string code, string expected)
     {
         ApplyCode(code);
-        session.ExpectText(CodeMessage, expected);
+        ExpectCodeMessage(expected);
     }
 
     /// <summary>Presses the line's minus; at one left, the store asks first. Returns what it asks.</summary>
