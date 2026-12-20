@@ -256,8 +256,12 @@
       s.append(svg("circle", { cx, cy, r: core, fill: "var(--glass-2)", stroke: "var(--nominal)", "stroke-width": "2" }));
       if (total) {
         const rate = (100 * passed) / total;
-        s.append(svg("text", { x: cx, y: cy + 6, "text-anchor": "middle", class: "core-n" }, `${rate % 1 ? rate.toFixed(1) : rate}%`));
-        if (core > 40) s.append(svg("text", { x: cx, y: cy + 28, "text-anchor": "middle", class: "core-l" }, `${total} tests`));
+        const label = `${rate % 1 ? rate.toFixed(1) : rate}%`;
+        // A character is 0.64 of the font size wide: "100%" and "99.6%" both stay inside the circle.
+        const size = Math.min(30, (1.6 * core) / (0.64 * label.length));
+        const roomy = core > 40;
+        s.append(svg("text", { x: cx, y: cy + (roomy ? 4 : 0.36 * size), "text-anchor": "middle", class: "core-n", style: `font-size: ${size.toFixed(1)}px` }, label));
+        if (roomy) s.append(svg("text", { x: cx, y: cy + 21, "text-anchor": "middle", class: "core-l" }, `${total} tests`));
       }
       s.append(nodes);
       box.replaceChildren(s);
