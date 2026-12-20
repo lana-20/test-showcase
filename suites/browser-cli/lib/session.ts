@@ -29,7 +29,7 @@ export abstract class BrowserSession {
   /** `dir` is the test's own folder: the CLI writes its snapshots and logs there, never in a shared one. */
   constructor(readonly name: string, readonly dir: string) {}
 
-  /** A session name unique to one test, so parallel tests never share a browser. */
+  /** A session name unique to one test, so two runs never share a browser. */
   static nameFor(testId: string): string {
     return `t${createHash("sha1").update(testId).digest("hex").slice(0, 10)}`;
   }

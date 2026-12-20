@@ -3,7 +3,7 @@ package showcase.bidi.pages;
 import java.util.Map;
 import org.openqa.selenium.WebDriver;
 
-public final class ReviewPage extends StorePage {
+public final class ReviewPage extends Page {
     public ReviewPage(WebDriver driver) {
         super(driver);
     }
@@ -19,9 +19,5 @@ public final class ReviewPage extends StorePage {
     public ConfirmationPage placeOrder() {
         click("placeOrder");
         return new ConfirmationPage(driver);
-    }
-
-    public void expectDeclined(String message) {
-        expectText("paymentError", message);
     }
 }

@@ -2,7 +2,7 @@
 
 **Live site: https://lana-20.github.io/test-showcase** · [All reports](https://lana-20.github.io/test-showcase/reports/) · [Web store](https://lana-20.github.io/test-showcase/demo/shop/)
 
-Seventeen small, real test suites. Each one runs from one script and publishes an Allure report with history to GitHub Pages.
+Seventeen suites that run the same end-to-end test with different tools, so the tools can be compared. Each one runs from one script and publishes an Allure report with history to GitHub Pages.
 
 ## One purchase, every suite
 
@@ -12,13 +12,12 @@ suites use [the app](https://github.com/mobiumdev/morpho-market).
 
 - [`suites/common/purchase.json`](suites/common/purchase.json) holds the steps, worded as Given, When and Then, the
   inputs and the expected texts. Every suite reads it.
-- [`suites/common/store.json`](suites/common/store.json) holds the shorter tests in the same way, and says where each
-  runs. Web and Android suites share three: a refused code, removing the last item, and the address form's messages.
-  Web suites add a search and a declined card; Android suites add scrolling to a product below the fold.
-- [`ci/lib/check_shared_steps.py`](ci/lib/check_shared_steps.py) reads each suite's Allure results after the run. A
-  shared test that is missing fails the suite, and so does a step that is missing, renamed or out of order.
+- [`ci/lib/check_purchase.py`](ci/lib/check_purchase.py) reads each suite's Allure results after the run. It fails the
+  suite if a step is missing, renamed or out of order, or if the suite runs anything else.
 
-What else a suite tests is what its own tool adds: an MCP server's protocol, a CLI's exit codes, WebDriver BiDi's events.
+So every suite is one test, and what differs is the tool. Two suites run that test more than once. Selenium BiDi counts
+Chrome, since the other web suites use Chrome or Chromium, and lists Firefox and Edge separately. Mobium .NET counts
+NUnit and lists xUnit and MSTest separately.
 
 The suites follow the AI-enhanced testing pyramid, with deterministic and agentic layers:
 
@@ -33,17 +32,17 @@ Deterministic tests guard correctness, AI guards sanity, and humans guard intent
 
 | # | Suite | Stack | Target | CI |
 |---|---|---|---|---|
-| 1 | Playwright · TypeScript | TypeScript, `@playwright/test`, allure-playwright | Web store (Chromium) | GitHub Actions in 3 shards, plus a Kubernetes Job on kind |
-| 2 | Vibium · Python | Python, pytest, pytest-xdist, `vibium`, allure-pytest | Web store (Chrome over WebDriver BiDi) | GitLab CI |
+| 1 | Playwright · TypeScript | TypeScript, `@playwright/test`, allure-playwright | Web store (Chromium) | GitHub Actions, plus a Kubernetes Job on kind |
+| 2 | Vibium · Python | Python, pytest, `vibium`, allure-pytest | Web store (Chrome over WebDriver BiDi) | GitLab CI |
 | 3 | Appium · Java | Java 21, JUnit 6, Appium java-client, allure-jupiter, Gradle (Kotlin DSL) | Morpho Market on an Android 15 emulator | Jenkins (declarative Jenkinsfile in Jenkinsfile Runner) |
-| 4 | Vibium · MCP | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `vibium mcp` over stdio, driving the web store | Azure Pipelines |
+| 4 | Vibium · MCP | Python, MCP SDK, pytest-asyncio, allure-pytest | `vibium mcp` over stdio, driving the web store | Azure Pipelines |
 | 5 | Mobium · Python | Python, Mobium client, pytest, allure-pytest | Morpho Market on an Android 15 emulator | CircleCI |
-| 6 | Selenium WebDriver BiDi · Java | Java 21, Selenium 4.54, JUnit 5, allure-junit5, Maven | Web store, and a small task app for BiDi events, on Chrome, Firefox and Edge | Selenium Grid on Kubernetes (kind), from GitHub Actions |
+| 6 | Selenium WebDriver BiDi · Java | Java 21, Selenium 4.54, JUnit 5, allure-junit5, Maven | Web store (Chrome, then Firefox and Edge) | Selenium Grid on Kubernetes (kind), from GitHub Actions |
 | 7 | Mobium · C# (.NET) | C#, .NET 10, Mobium .NET client, NUnit, xUnit and MSTest, Allure | Morpho Market on an Android 15 emulator | GitHub Actions, one job and emulator per runner |
-| 8 | Playwright · CLI | TypeScript, `@playwright/test`, playwright-cli, allure-playwright | Web store, as shipped and with planted bugs (Chromium) | GitHub Actions |
-| 9 | Vibium · CLI | TypeScript, `@playwright/test`, vibium CLI, allure-playwright | Web store, as shipped and with planted bugs (Chrome for Testing) | GitHub Actions |
-| 10 | Playwright · MCP | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@playwright/mcp` over stdio, driving the web store (Chromium) | GitHub Actions |
-| 11 | Selenium · MCP | Python, MCP SDK, pytest-asyncio, pytest-xdist, allure-pytest | `@angiejones/mcp-selenium` over stdio, driving the web store (Chrome) | GitHub Actions in 2 shards |
+| 8 | Playwright · CLI | TypeScript, `@playwright/test`, playwright-cli, allure-playwright | Web store (Chromium) | GitHub Actions |
+| 9 | Vibium · CLI | TypeScript, `@playwright/test`, vibium CLI, allure-playwright | Web store (Chrome for Testing) | GitHub Actions |
+| 10 | Playwright · MCP | Python, MCP SDK, pytest-asyncio, allure-pytest | `@playwright/mcp` over stdio, driving the web store (Chromium) | GitHub Actions |
+| 11 | Selenium · MCP | Python, MCP SDK, pytest-asyncio, allure-pytest | `@angiejones/mcp-selenium` over stdio, driving the web store (Chrome) | GitHub Actions |
 | 12 | Appium · MCP | Python, MCP SDK, pytest-asyncio, allure-pytest | `appium-mcp` over stdio, Morpho Market on an Android 15 emulator | GitHub Actions |
 | 13 | Mobium · MCP | Python, MCP SDK, pytest-asyncio, allure-pytest | `mobium mcp` over stdio, Morpho Market on an Android 15 emulator | GitHub Actions |
 | 14 | Mobium · CLI | Python, pytest, allure-pytest | `mobium --json` commands, Morpho Market on an Android 15 emulator | GitHub Actions |
@@ -52,20 +51,6 @@ Deterministic tests guard correctness, AI guards sanity, and humans guard intent
 | 17 | Mobilewright · CLI | Python, pytest, allure-pytest | `mobilewright-cli --json` commands, Morpho Market on an Android 15 emulator | GitHub Actions |
 
 Until an external CI account is connected, that suite runs on GitHub Actions from the same script and image. The page says so ("Ran on: GitHub Actions · GitLab CI pipeline ready") and never shows a CI that did not produce the report. [SETUP.md](SETUP.md) covers connecting each account.
-
-Sharding, three ways:
-
-- **Playwright:** its own `--shard=i/3`, three jobs. Each writes a blob report, and a later job joins them with
-  `npx playwright merge-reports` into one HTML report, published beside the Allure report.
-- **Selenium MCP:** `pytest-split`, two groups balanced by the test durations in
-  [`.test_durations`](suites/selenium-mcp/.test_durations). Each group still runs in parallel with
-  pytest-xdist.
-- **Mobium .NET:** split by runner. NUnit, xUnit and MSTest each get their own job and emulator, at the same time.
-
-Each shard writes its own status file, and [`ci/lib/merge_shards.py`](ci/lib/merge_shards.py) combines them,
-recounting from the merged Allure results. A shard that reports nothing makes its suite an error. The first two
-are demonstrations: at 6 and 11 tests, the split adds jobs without saving time. The third saves real time, since
-the runners no longer take turns on one device.
 
 Extra legs:
 
@@ -84,7 +69,6 @@ device clouds are written up, but not applied for, in [docs/cloud-oss-programs.m
 suites/<suite>/          the tests (page/screen objects, fixtures, Allure steps)
 suites/common/           the purchase every suite makes
 demo-app/shop/           Morpho Market's web store, which the web suites test (public copy at /demo/shop/ on the live site)
-demo-app/                Tidepool: a small task app for the WebDriver BiDi event tests (/lab needs Basic auth, so it runs locally only)
 ci/run-<suite>.sh        the one entry point every CI calls
 suites/mcp-common/       the MCP client every MCP server suite uses (Allure steps for every tool call)
 ci/lib/status.py         writes out/status/<suite>.json (counts, time, where it ran, run URL)
@@ -252,7 +236,7 @@ ci/run-mobium.sh
 
 ### Mobium · C# (.NET)
 
-The same scenarios under NUnit, xUnit and MSTest, one runner after the other. Needs the .NET 10 SDK, an
+The same purchase under NUnit, xUnit and MSTest, one runner after the other. Needs the .NET 10 SDK, an
 Android emulator or device, and Mobium (see above). Runner comparison: [suites/mobium-dotnet](suites/mobium-dotnet/README.md).
 
 ```sh
@@ -265,7 +249,7 @@ Needs JDK 21. The build is Maven, through the Maven Wrapper (`./mvnw`). Without 
 drivers, and Firefox if it is missing) and serves the demo app itself:
 
 ```sh
-ci/run-selenium-bidi.sh                       # all three browsers, headless
+ci/run-selenium-bidi.sh                       # Chrome, then Firefox, then Edge, headless
 BROWSERS=chrome,firefox HEADLESS=0 ci/run-selenium-bidi.sh
 ```
 
@@ -310,21 +294,22 @@ folder, `suites/browser-cli`, where both CLIs are pinned in `package.json`. `BRO
 script sets it and reports under its own suite name.
 
 ```sh
-(cd suites/playwright && npm ci && npx playwright install chromium)
 cd suites/browser-cli && npm ci && npx playwright-cli install-browser chromium && npx vibium install && cd ../..
 ci/run-playwright-cli.sh
 ci/run-vibium-cli.sh   # serves the demo app on port 4181, never sharing a server
 ```
 
-| Tests | What they show |
-|---|---|
-| Store tests (6 per suite) | The same six tests as every web suite, through that suite's CLI. |
-| Planted bugs (4 per suite) | Four of them again, on a store with a bug each must catch. |
-| Controls (5 per suite) | The scripted Playwright suite passes on the store as shipped and fails exactly the intended tests on each planted bug. Both suites run them, so each stands on its own. |
+The test has a clear start and quit (`tests/fixtures.ts`). The `browserSession` fixture starts the test's own CLI
+session before the test, quits it after, and fails if anything of it is still running.
 
-The planted bugs live in `demo-app/shop/store.js`. Each test has a clear
-start and quit (`tests/fixtures.ts`). The `browserSession` fixture starts the test's own CLI session before the test,
-quits it after, and fails if anything of it is still running.
+### See a suite fail
+
+The store has bugs that can be switched on by name; `demo-app/shop/store.js` lists them. `SHOP_BUGS` plants them for a
+web suite that serves the store itself, so you can check that the purchase catches one:
+
+```sh
+SHOP_BUGS=tax-before-discount ci/run-playwright.sh    # fails: the tax is wrong
+```
 
 ### View a report
 
@@ -335,9 +320,8 @@ npx allure-commandline@2.46.2 serve out/allure-results/playwright
 ## Good practice the suites show
 
 - Page or screen objects own every locator and action: roles, labels, test ids and resource ids. No brittle XPath, and
-  no raw locator in a test. Tests that check a tool's own contract (the MCP suites' protocol tests) call the tool
-  directly, because the tool is what they test.
-- No sleeps. Playwright uses web-first assertions. Vibium uses its own actionability waits plus `wait_for_function`. Appium uses explicit `WebDriverWait`s. Mobium uses `wait_for`. Selenium BiDi waits on the browser's own events (log, network, browsing context) and `WebDriverWait`. The MCP and CLI suites wait the way each tool offers: Mobium's `wait`, Playwright MCP's
+  no raw locator in a test.
+- No sleeps. Playwright uses web-first assertions. Vibium uses its own actionability waits plus `wait_for_function`. Appium uses explicit `WebDriverWait`s. Mobium uses `wait_for`. Selenium BiDi uses explicit `WebDriverWait`s. The MCP and CLI suites wait the way each tool offers: Mobium's `wait`, Playwright MCP's
   `browser_wait_for`, a promise WebDriver awaits for Selenium MCP. `appium_find_element` does not wait, so Appium MCP's
   screen objects ask again until a deadline, like WebDriverWait.
 - A clear session start and quit for every test. Web: a new browser context (Playwright, Vibium), a new WebDriver
@@ -347,11 +331,7 @@ npx allure-commandline@2.46.2 serve out/allure-results/playwright
 - Allure steps on every action, plus a screenshot (and page source or screen map) on failure.
 - Pinned versions everywhere: npm and pip packages, Maven and Gradle artifacts, the Maven and Gradle Wrappers (Gradle's distribution checksum-verified), Docker base images (the Jenkins runner by digest), GitHub Actions, the emulator image, and the Morpho Market and Mobium downloads (both checksum-verified).
 - No retries, so a flaky test shows up as flaky.
-- Atomic tests: each owns its session, data, workspace and output folder, and depends on no other test or order.
-  The web suites run in parallel (Playwright workers, pytest-xdist, JUnit concurrent mode). The Android suites take
-  turns because one emulator runs one app in front.
-- Every check is shown to be able to fail: the browser CLI suites rerun their tests on a store with planted bugs, and CI
-  fails if one goes unnoticed.
+- Atomic tests: each owns its session, data, workspace and output folder, and depends on no other run.
 
 ## License
 

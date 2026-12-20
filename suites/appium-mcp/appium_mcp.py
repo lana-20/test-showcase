@@ -59,7 +59,7 @@ async def capture_failure(client: McpClient) -> None:
 
 
 @contextlib.asynccontextmanager
-async def appium_mcp(open_session: bool = True) -> AsyncIterator[McpClient]:
+async def appium_mcp() -> AsyncIterator[McpClient]:
     """One server and one Appium session for one test; both end with the block."""
     assert APK.exists(), f"Morpho Market APK not found at {APK}; set APP_PATH"
     # appium-mcp needs Node 24.22 or later; NODE_BIN can point at one.
@@ -68,24 +68,21 @@ async def appium_mcp(open_session: bool = True) -> AsyncIterator[McpClient]:
     # appium_screenshot saves a file unless asked for the image itself.
     async with mcp_session(node, [str(SERVER)], screenshot_tool="appium_screenshot",
                            screenshot_args={"returnRawBase64": True}) as client:
-        if open_session:
-            with allure.step(f"Start the test's Appium session on {SERIAL}"):
-                android_device.wait_until_ready()
+        with allure.step(f"Start the test's Appium session on {SERIAL}"):
+            android_device.wait_until_ready()
 
-                async def create():
-                    await client.ok("select_device", platform="android", deviceUdid=SERIAL)
-                    await client.ok("appium_session_management", action="create", platform="android",
-                                    capabilities=capabilities())
-                # Once more only if the device dropped while the session started (android_device.py).
-                await android_device.asetup("the Appium session start", create)
-            await answer_not_responding(client)
+            async def create():
+                await client.ok("select_device", platform="android", deviceUdid=SERIAL)
+                await client.ok("appium_session_management", action="create", platform="android",
+                                capabilities=capabilities())
+            # Once more only if the device dropped while the session started (android_device.py).
+            await android_device.asetup("the Appium session start", create)
+        await answer_not_responding(client)
         try:
             yield client
         except BaseException:
-            if open_session:
-                await capture_failure(client)
+            await capture_failure(client)
             raise
         finally:
-            if open_session:
-                with allure.step("Quit the test's Appium session"):
-                    await client.call("appium_session_management", action="delete")
+            with allure.step("Quit the test's Appium session"):
+                await client.call("appium_session_management", action="delete")

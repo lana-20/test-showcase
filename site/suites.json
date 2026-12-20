@@ -29,8 +29,8 @@
     {
       "id": "playwright",
       "title": "Playwright · TypeScript",
-      "proves": "Page objects, fixtures and web-first assertions keep a UI suite fast and free of sleeps.",
-      "description": "Tests shop in Morpho Market's web store, which CI serves from this repo. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. Five more tests, also the same in every web suite, cover search, a refused discount code, the question before the last item goes, the address form's messages and a declined card. Page objects own the locators (roles, labels, test ids). Every test is atomic and they run in parallel, each in its own browser context, with the store's data empty at the start. Assertions retry until the page settles, so nothing sleeps. On a failure, Allure gets the screenshot and the trace. The same image also runs as a Kubernetes Job on a kind cluster.",
+      "proves": "The purchase with page objects, fixtures and web-first assertions, and no sleeps.",
+      "description": "The test shops in Morpho Market's web store, which CI serves from this repo. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. Page objects own the locators (roles, labels, test ids). The test gets its own browser context, with the store's data empty at the start. Assertions retry until the page settles, so nothing sleeps. On a failure, Allure gets the screenshot and the trace. The same image also runs as a Kubernetes Job on a kind cluster.",
       "tags": [
         "TypeScript",
         "@playwright/test",
@@ -51,22 +51,21 @@
           "label": "Playwright on a Kernel cloud browser",
           "optional": true,
           "pending": "Kernel: ready, pending account",
-          "about": "The same tests in a Kernel cloud browser over CDP, against the public copy of the web store. Runs nightly."
+          "about": "The same purchase in a Kernel cloud browser over CDP, against the public copy of the web store. Runs nightly."
         }
       ],
       "group": "web",
       "highlights": [
+        "The same 15-step purchase as every other suite",
         "Page objects own every locator: roles, labels and test ids",
-        "A browser context per test; tests run in parallel and never sleep",
         "The same image also runs as a Kubernetes Job on kind"
-      ],
-      "sharding": "Split with Playwright's own --shard=i/3 into three jobs. Each writes a blob report, and merge-reports joins them into one HTML report. For demonstration: at 11 tests, the split adds jobs without saving time."
+      ]
     },
     {
       "id": "vibium-python",
       "title": "Vibium · Python",
-      "proves": "The same flows on Vibium's WebDriver BiDi client, with explicit waits instead of sleeps.",
-      "description": "Pytest tests use Vibium's Python client to shop in Morpho Market's web store over WebDriver BiDi. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. Five more tests, also the same in every web suite, cover search, a refused discount code, the question before the last item goes, the address form's messages and a declined card. Page objects own every locator. Each test gets its own browser context, opened and closed as steps, and pytest-xdist runs the tests in parallel. Vibium waits for each element before it acts, and text that changes later is polled in the browser, so nothing sleeps.",
+      "proves": "The purchase on Vibium's WebDriver BiDi client, with explicit waits instead of sleeps.",
+      "description": "A pytest test uses Vibium's Python client to shop in Morpho Market's web store over WebDriver BiDi. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. Page objects own every locator. The test gets its own browser context, opened and closed as steps. Vibium waits for each element before it acts, and text that changes later is polled in the browser, so nothing sleeps.",
       "tags": [
         "Python",
         "pytest + Vibium 26.11",
@@ -82,13 +81,13 @@
           "label": "Vibium on a Kernel cloud browser",
           "optional": true,
           "pending": "Kernel: ready, pending account",
-          "about": "The same tests in a Kernel cloud browser over WebDriver BiDi (Vibium speaks W3C protocols, not CDP). Runs nightly."
+          "about": "The same purchase in a Kernel cloud browser over WebDriver BiDi (Vibium speaks W3C protocols, not CDP). Runs nightly."
         }
       ],
       "group": "web",
       "highlights": [
+        "The same 15-step purchase as every other suite",
         "Vibium's WebDriver BiDi client, driven from pytest",
-        "Page objects and a browser context per test, in parallel with pytest-xdist",
         "Vibium waits for each element; text that changes later is polled in the browser"
       ]
     },
@@ -96,7 +95,7 @@
       "id": "appium-java",
       "title": "Appium · Java",
       "proves": "Native Android UI automation in Java on an emulator, run by a real Jenkins pipeline.",
-      "description": "JUnit tests drive Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. The UiAutomator2 driver finds the store's test IDs, which reach Android as bare resource-ids, with UiSelector.resourceId(), behind screen objects with explicit WebDriverWaits. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. More tests cover the catalog, scrolling, a refused code, removing the last item, the address form and a declined card. A JUnit extension starts an Appium session before each test and quits it after, and attaches a screenshot and the page source on failure. The build is Gradle with the Kotlin DSL. The declarative Jenkinsfile runs in Jenkinsfile Runner, a throwaway Jenkins, with Gradle and every dependency already in its image. The emulator and the Appium server run on the host.",
+      "description": "A JUnit test drives Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. The UiAutomator2 driver finds the store's test IDs, which reach Android as bare resource-ids, with UiSelector.resourceId(), behind screen objects with explicit WebDriverWaits. A JUnit extension starts an Appium session before the test and quits it after, and attaches a screenshot and the page source on failure. The build is Gradle with the Kotlin DSL. The declarative Jenkinsfile runs in Jenkinsfile Runner, a throwaway Jenkins, with Gradle and every dependency already in its image. The emulator and the Appium server run on the host.",
       "tags": [
         "Java 21",
         "JUnit 6 + Appium java-client",
@@ -119,16 +118,16 @@
       ],
       "group": "mobile",
       "highlights": [
-        "JUnit 6 and Appium's UiAutomator2 driver on an Android emulator",
-        "Screen objects with explicit waits, and a fresh session per test",
+        "The same 15-step purchase as every other suite",
+        "JUnit 6 and Appium's UiAutomator2 driver, with explicit waits",
         "Runs in a real Jenkins pipeline, Jenkinsfile Runner on GitHub Actions"
       ]
     },
     {
       "id": "vibium-mcp",
       "title": "Vibium · MCP",
-      "proves": "An agent's tool layer can be tested like an API: handshake, schemas, calls and error results.",
-      "description": "Tests start vibium mcp over stdio with the official Python MCP SDK, the way an agent host does. They check the handshake and the tool catalog with its input schemas, act on @refs from a map, take a screenshot, and check that a failing or unknown tool comes back as an error result while the session keeps working. Then they shop in Morpho Market's web store through tool calls. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. Five more tests, also the same in every web suite, cover search, a refused discount code, the question before the last item goes, the address form's messages and a declined card. Those tests are written once for all three browser MCP suites; only the adapter that turns an action into a tool call differs. Every test starts its own server and browser and quits both. Each tool call is an Allure step with its arguments and result attached.",
+      "proves": "The purchase through Vibium's MCP server, with the tool calls an agent would make and no model.",
+      "description": "The test starts vibium mcp over stdio with the official Python MCP SDK, the way an agent host does, and shops in Morpho Market's web store through tool calls. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. The test is written once for all three browser MCP suites; only the adapter that turns an action into a tool call differs. It starts its own server and browser and quits both. Each tool call is an Allure step with its arguments and result attached.",
       "tags": [
         "Python",
         "MCP SDK + pytest-asyncio",
@@ -140,16 +139,16 @@
       "workflow": "showcase.yml",
       "group": "agent",
       "highlights": [
+        "The same 15-step purchase as every other suite",
         "Starts vibium mcp over stdio with the official Python MCP SDK",
-        "Checks the handshake, the tool catalog and error results",
-        "The same six store tests as every other web suite"
+        "One test for three browser MCP servers; only the adapter differs"
       ]
     },
     {
       "id": "mobium",
       "title": "Mobium · Python",
-      "proves": "Mobium's map → ref → act loop drives a real Android app and does its own scrolling and waiting.",
-      "description": "Pytest tests use the Mobium Python client and the pinned v0.1.0-rc1 binary to drive Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. More tests map the catalog to @refs, scroll to a product below the fold, refuse an expired code, ask before the last item goes, read the address form's messages, decline a card, wait for a slow payment, and expect a missing element to be refused with a remedy. Screen objects own every locator. Every test starts its own Mobium session, finds the store launched fresh, and quits its session when it ends. On failure, the screenshot, the screen map and the raw hierarchy are attached.",
+      "proves": "The purchase through Mobium's Python client on a real Android app: it does its own scrolling and waiting.",
+      "description": "A pytest test uses the Mobium Python client and the pinned v0.1.0-rc1 binary to drive Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. Screen objects own every locator. The test starts its own Mobium session, finds the store launched fresh, and quits its session when it ends. On failure, the screenshot, the screen map and the raw hierarchy are attached.",
       "tags": [
         "Python",
         "Mobium client + pytest",
@@ -162,16 +161,16 @@
       "workflow": "showcase.yml",
       "group": "mobile",
       "highlights": [
-        "Mobium's Python client buys two tees and a mug on an Android emulator",
-        "Every amount on the receipt is checked to the cent",
+        "The same 15-step purchase as every other suite",
+        "Mobium's Python client scrolls and waits on its own",
         "Screenshot, screen map and raw hierarchy attached on failure"
       ]
     },
     {
       "id": "selenium-bidi",
       "title": "Selenium WebDriver BiDi · Java",
-      "proves": "W3C-standard WebDriver BiDi on Chrome, Firefox and Edge: tests react to the browser's own log, network and script events, so nothing sleeps.",
-      "description": "JUnit tests run on a Selenium Grid on Kubernetes, once per browser: Chrome, Firefox and Edge, in parallel. They shop in Morpho Market's web store. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. Five more tests, also the same in every web suite, cover search, a refused discount code, the question before the last item goes, the address form's messages and a declined card. A second group uses what WebDriver BiDi adds, on a small task app made for it: network interception mocks, fails and holds a request; the auth handler answers a Basic auth challenge; a preload script fixes the clock; redirects and new tabs are awaited as browsing-context events. A JUnit extension listens to log events and fails any test that hits an uncaught JavaScript error or a console.error, and one test injects both to prove the check works. No CDP and no sleeps. The build is Maven, and the suite's image already holds its dependencies.",
+      "proves": "The purchase over W3C-standard WebDriver BiDi sessions on a Selenium Grid, failing on any JavaScript error the browser reports.",
+      "description": "A JUnit test runs on a Selenium Grid on Kubernetes and shops in Morpho Market's web store. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. This result is Chrome's, since the other web suites use Chrome or Chromium; the same test then runs on Firefox and on Edge, listed below. Page objects own every locator, with explicit waits. A JUnit extension listens to the browser's log events over WebDriver BiDi during the whole purchase, and fails the test on an uncaught JavaScript error or a console.error. No CDP and no sleeps. The build is Maven, and the suite's image already holds its dependencies.",
       "tags": [
         "Java",
         "Selenium 4",
@@ -187,16 +186,28 @@
       "workflow": "showcase.yml",
       "group": "web",
       "highlights": [
-        "Chrome, Firefox and Edge in parallel on a Selenium Grid in Kubernetes",
-        "The same six store tests as every other web suite",
-        "Tests also react to the browser's own log, network and script events"
+        "The same 15-step purchase as every other suite",
+        "On a Selenium Grid in Kubernetes; Firefox and Edge run it too",
+        "BiDi log events fail the test on any JavaScript error"
+      ],
+      "extra": [
+        {
+          "id": "selenium-bidi-firefox",
+          "label": "The same purchase on Firefox",
+          "about": "The same test on the Grid's Firefox node, over WebDriver BiDi."
+        },
+        {
+          "id": "selenium-bidi-edge",
+          "label": "The same purchase on Edge",
+          "about": "The same test on the Grid's Edge node, over WebDriver BiDi."
+        }
       ]
     },
     {
       "id": "mobium-dotnet",
       "title": "Mobium · C# (.NET)",
-      "proves": "The same device tests under NUnit, xUnit and MSTest, with shared scenarios, runner-native fixtures and data-driven tests.",
-      "description": "C# tests drive Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. Mobium's .NET client is built from the same pinned v0.1.0-rc1 release as the binary. One shared library holds the screen objects, the device session helper and the scenarios as plain methods, and three test projects call them, so the runner is the only difference. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. Other scenarios map the catalog, open products, try discount codes, read the address form's messages, see what map_diff reports after choosing a size, and refuse a missing element. Each runner sets up in its own way: NUnit with [SetUpFixture], [TestCase] and constraint asserts; xUnit with a collection fixture, [Theory] and [MemberData]; MSTest with [AssemblyInitialize], [DataRow] and [DynamicData]. A failing test gets a screenshot and the screen map. All three result sets are merged into one Allure report, grouped by runner.",
+      "proves": "The purchase through Mobium's .NET client, with the same code under NUnit, xUnit and MSTest.",
+      "description": "A C# test drives Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. Mobium's .NET client is built from the same pinned v0.1.0-rc1 release as the binary. One shared library holds the screen objects, the device session helper and the purchase as a plain method, and three test projects call it, so the runner is the only difference. This result is NUnit's; xUnit and MSTest make the same purchase, each on its own emulator, listed below. A failing test gets a screenshot and the screen map.",
       "tags": [
         "C#",
         ".NET 10",
@@ -213,17 +224,28 @@
       "workflow": "showcase.yml",
       "group": "mobile",
       "highlights": [
-        "The same purchase and scenarios under NUnit, xUnit and MSTest",
-        "Runner-native fixtures and data-driven tests in each",
-        "Three result sets merged into one Allure report"
+        "The same 15-step purchase as every other suite",
+        "Mobium's .NET client, built from the pinned release",
+        "xUnit and MSTest run the same code, each on its own emulator"
       ],
-      "sharding": "Split by runner: NUnit, xUnit and MSTest each get their own job and emulator, at the same time, instead of taking turns on one device. The three result sets merge into one Allure report."
+      "extra": [
+        {
+          "id": "mobium-dotnet-xunit",
+          "label": "The same purchase under xUnit",
+          "about": "The same code, called from the xUnit project, on an emulator of its own."
+        },
+        {
+          "id": "mobium-dotnet-mstest",
+          "label": "The same purchase under MSTest",
+          "about": "The same code, called from the MSTest project, on an emulator of its own."
+        }
+      ]
     },
     {
       "id": "mobilewright",
       "title": "Mobilewright · TypeScript",
-      "proves": "Playwright-style tests on a real Android app: fixtures, locators and retrying assertions, on an emulator.",
-      "description": "Tests written with @mobilewright/test drive Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. Four more tests scroll to a product below the fold, refuse an expired code, ask before the last item goes and read the address form's messages. Others list the catalog, refuse a missing element and take a screenshot. Screen objects own every locator, found by test ID. A fixture connects to the device before each test and disconnects after it, with the store's data cleared and the app launched fresh. Assertions retry until the screen settles, and typing waits until the field has the focus, so nothing sleeps. The tests take turns on the one emulator.",
+      "proves": "The purchase on a real Android app, Playwright style: fixtures, locators and retrying assertions.",
+      "description": "A test written with @mobilewright/test drives Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. Screen objects own every locator, found by test ID. A fixture connects to the device before the test and disconnects after it, with the store's data cleared and the app launched fresh. Assertions retry until the screen settles, and typing waits until the field has the focus, so nothing sleeps.",
       "tags": [
         "TypeScript",
         "@mobilewright/test",
@@ -236,17 +258,17 @@
       "workflow": "showcase.yml",
       "group": "mobile",
       "highlights": [
+        "The same 15-step purchase as every other suite",
         "Playwright's fixtures and retrying assertions, on an Android app",
-        "Screen objects find every element by test ID",
-        "The same 15-step purchase as every other suite"
+        "Screen objects find every element by test ID"
       ],
       "noImage": "None: runs on the emulator host"
     },
     {
       "id": "playwright-cli",
       "title": "Playwright · CLI",
-      "proves": "playwright-cli, the browser CLI coding agents use, tested without a model: the same store tests as the other web suites, and shown to catch planted bugs.",
-      "description": "Test code shops in Morpho Market's web store through playwright-cli, the commands a coding agent would type, with no model involved. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. Five more tests, also the same in every web suite, cover search, a refused discount code, the question before the last item goes, the address form's messages and a declined card. Page objects name each element once, by role and accessible name; the session finds it in a fresh accessibility snapshot and acts on its ref. Four of the tests run again on a store with a planted bug, and each must fail. Control tests run the scripted Playwright suite against the same bugs, to prove each one breaks exactly the tests it should. Checks poll the page, never sleep. A fixture starts each test's own CLI session, quits it, and checks that nothing of it is still running. Every command is an Allure step with its output attached.",
+      "proves": "The purchase through playwright-cli, the browser CLI coding agents use, with no model.",
+      "description": "Test code shops in Morpho Market's web store through playwright-cli, the commands a coding agent would type, with no model involved. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. Page objects name each element once, by role and accessible name; the session finds it in a fresh accessibility snapshot and acts on its ref. Checks poll the page, never sleep. A fixture starts the test's own CLI session, quits it, and checks that nothing of it is still running. Every command is an Allure step with its output attached.",
       "tags": [
         "TypeScript",
         "@playwright/test",
@@ -260,16 +282,16 @@
       "workflow": "showcase.yml",
       "group": "agent",
       "highlights": [
+        "The same 15-step purchase as every other suite",
         "Test code drives playwright-cli, with no model",
-        "Elements by role and name from snapshots, acted on by ref",
-        "The same six store tests, four rerun on planted bugs"
+        "Elements by role and name from snapshots, acted on by ref"
       ]
     },
     {
       "id": "vibium-cli",
       "title": "Vibium · CLI",
-      "proves": "The vibium CLI, the browser CLI coding agents use, tested without a model: the same store tests as the other web suites, and shown to catch planted bugs.",
-      "description": "Test code shops in Morpho Market's web store through the vibium CLI, the commands a coding agent would type, with no model involved. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. Five more tests, also the same in every web suite, cover search, a refused discount code, the question before the last item goes, the address form's messages and a declined card. Page objects name each element once, by CSS selector. Each session runs its own vibium daemon, whose verbose log is attached when a test fails. Four of the tests run again on a store with a planted bug, and each must fail. Control tests run the scripted Playwright suite against the same bugs, to prove each one breaks exactly the tests it should. Checks poll the page, never sleep. A fixture starts each test's own CLI session, quits it, and checks that nothing of it is still running. Every command is an Allure step with its output attached.",
+      "proves": "The purchase through the vibium CLI, a browser CLI coding agents use, with no model.",
+      "description": "Test code shops in Morpho Market's web store through the vibium CLI, the commands a coding agent would type, with no model involved. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. Page objects name each element once, by CSS selector. The session runs its own vibium daemon, whose verbose log is attached when the test fails. Checks poll the page, never sleep. A fixture starts the test's own CLI session, quits it, and checks that nothing of it is still running. Every command is an Allure step with its output attached.",
       "tags": [
         "TypeScript",
         "@playwright/test",
@@ -283,22 +305,21 @@
       "workflow": "showcase.yml",
       "group": "agent",
       "highlights": [
+        "The same 15-step purchase as every other suite",
         "Test code drives the vibium CLI, with no model",
-        "Elements by CSS selector; a daemon per session, its log kept on failure",
-        "The same six store tests, four rerun on planted bugs"
+        "Elements by CSS selector; a daemon per session, its log kept on failure"
       ]
     },
     {
       "id": "playwright-mcp",
       "title": "Playwright · MCP",
-      "proves": "Playwright's MCP server tested like an API, the way an agent host uses it: elements by ref from an accessibility snapshot, and every call reports the Playwright code it ran.",
-      "description": "Tests start @playwright/mcp over stdio with the official Python MCP SDK, through the same client as the other MCP suites. They check the handshake, the tool catalog with its input schemas, and that refs come from browser_snapshot's accessibility tree and belong to one page load: after a navigation an old ref is refused. A call reports the Playwright code it ran, and unknown refs and tools come back as error results while the session keeps working. Then they shop in Morpho Market's web store. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. Five more tests, also the same in every web suite, cover search, a refused discount code, the question before the last item goes, the address form's messages and a declined card. Page objects find each element by role and accessible name in a fresh snapshot. Every test starts its own server and in-memory browser and quits both. Each tool call is an Allure step with its arguments and result attached.",
+      "proves": "The purchase through Playwright's MCP server, with the tool calls an agent would make and no model.",
+      "description": "The test starts @playwright/mcp over stdio with the official Python MCP SDK, through the same client as the other MCP suites, and shops in Morpho Market's web store. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. Page objects find each element by role and accessible name in a fresh accessibility snapshot, and act on its ref. The test starts its own server and in-memory browser and quits both. Each tool call is an Allure step with its arguments and result attached.",
       "tags": [
         "Python",
         "MCP SDK + pytest-asyncio",
         "@playwright/mcp",
         "MCP stdio → Chromium",
-        "pytest-xdist",
         "allure-pytest"
       ],
       "targetCi": "github-actions",
@@ -307,22 +328,21 @@
       "workflow": "showcase.yml",
       "group": "agent",
       "highlights": [
-        "Tests @playwright/mcp the way an agent host uses it",
-        "Elements by role and name from accessibility snapshots, acted on by ref",
-        "An old ref is refused after a navigation; each call reports the code it ran"
+        "The same 15-step purchase as every other suite",
+        "Drives @playwright/mcp the way an agent host does",
+        "Elements by role and name from accessibility snapshots, acted on by ref"
       ]
     },
     {
       "id": "selenium-mcp",
       "title": "Selenium · MCP",
-      "proves": "A Selenium MCP server tested like an API, the way an agent host uses it: WebDriver locator strategies, waits inside each call, and error results that keep the session alive.",
-      "description": "Tests start @angiejones/mcp-selenium, a community server (the Selenium project publishes none), over stdio with the official Python MCP SDK, through the same client as the other MCP suites. They check the handshake, the tool catalog with its input schemas, and that a missing element comes back as an error result after its timeout while the session keeps working. Then they shop in Morpho Market's web store. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. Five more tests, also the same in every web suite, cover search, a refused discount code, the question before the last item goes, the address form's messages and a declined card. Page objects own every locator and tool call, and wait for text inside the browser with a promise that WebDriver awaits, never a sleep. Every test starts its own server and Chrome session and quits both. Each tool call is an Allure step with its arguments and result attached.",
+      "proves": "The purchase through a Selenium MCP server, with the tool calls an agent would make and no model.",
+      "description": "The test starts @angiejones/mcp-selenium, a community server (the Selenium project publishes none), over stdio with the official Python MCP SDK, through the same client as the other MCP suites, and shops in Morpho Market's web store. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. Page objects own every locator and tool call, and wait for text inside the browser with a promise that WebDriver awaits, never a sleep. The test starts its own server and Chrome session and quits both. Each tool call is an Allure step with its arguments and result attached.",
       "tags": [
         "Python",
         "MCP SDK + pytest-asyncio",
         "@angiejones/mcp-selenium",
         "MCP stdio → Chrome",
-        "pytest-xdist",
         "allure-pytest"
       ],
       "targetCi": "github-actions",
@@ -331,17 +351,16 @@
       "workflow": "showcase.yml",
       "group": "agent",
       "highlights": [
-        "Tests a community Selenium MCP server; Selenium publishes none",
-        "WebDriver locator strategies, waits inside each call, error results",
-        "The same six store tests as every other web suite"
-      ],
-      "sharding": "Split with pytest-split into two jobs, balanced by the test durations recorded on CI. Each group still runs in parallel with pytest-xdist. For demonstration: the suite takes under a minute either way."
+        "The same 15-step purchase as every other suite",
+        "Drives a community Selenium MCP server; Selenium publishes none",
+        "WebDriver locator strategies, with waits inside each call"
+      ]
     },
     {
       "id": "appium-mcp",
       "title": "Appium · MCP",
-      "proves": "Appium's MCP server driving a real Android app on an emulator, tested like an API: sessions, locator strategies, gestures and error results.",
-      "description": "Tests start appium-mcp over stdio with the official Python MCP SDK and drive Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. The UiAutomator2 driver runs inside the server, so there is no separate Appium server. Protocol tests check the handshake, the catalog and its locator strategies, that one session is open per test, that a missing element is an error result while the session keeps working, and that an unknown tool is refused at the JSON-RPC level. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. Four more tests scroll to a product below the fold, refuse an expired code, ask before the last item goes and read the address form's messages. Screen objects own every locator and tool call, and because finding an element does not wait, they wait explicitly, like WebDriverWait. The suite pins @opentelemetry/api, which appium-mcp 2.1.1 imports but lists only as optional. Only the emulator is ever selected, and the iOS preparation tools are never called.",
+      "proves": "The purchase through Appium's MCP server on a real Android app, with the tool calls an agent would make and no model.",
+      "description": "The test starts appium-mcp over stdio with the official Python MCP SDK and drives Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. The UiAutomator2 driver runs inside the server, so there is no separate Appium server. Screen objects own every locator and tool call, and because finding an element does not wait, they wait explicitly, like WebDriverWait. The suite pins @opentelemetry/api, which appium-mcp 2.1.1 imports but lists only as optional. Only the emulator is ever selected, and the iOS preparation tools are never called.",
       "tags": [
         "Python",
         "MCP SDK + pytest-asyncio",
@@ -357,16 +376,16 @@
       "workflow": "showcase.yml",
       "group": "agent",
       "highlights": [
-        "Tests appium-mcp and its embedded UiAutomator2 driver",
-        "Protocol tests: sessions, locator strategies, JSON-RPC errors",
+        "The same 15-step purchase as every other suite",
+        "Drives appium-mcp and its embedded UiAutomator2 driver",
         "Explicit waits around tool calls that do not wait on their own"
       ]
     },
     {
       "id": "mobium-mcp",
       "title": "Mobium · MCP",
-      "proves": "Mobium's MCP server driving a real Android app on an emulator, tested like an API: map and @refs, waits, read-only mode and error results with a remedy.",
-      "description": "Tests start mobium mcp, built from Mobium's main branch, over stdio with the official Python MCP SDK and drive Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. Protocol tests check the handshake and the catalog, that a server started with --read-only refuses even to start a session and names the flag, that a missing element is an error result that says what to do next, and that a screenshot is a PNG. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. Four more tests scroll to a product below the fold, refuse an expired code, ask before the last item goes and read the address form's messages. Each test opens its own Mobium session and ends it, which puts back anything the session changed. Screen objects own every locator and tool call, and wait with app_wait_for, never a sleep.",
+      "proves": "The purchase through Mobium's MCP server on a real Android app, with the tool calls an agent would make and no model.",
+      "description": "The test starts mobium mcp, built from Mobium's main branch, over stdio with the official Python MCP SDK and drives Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. The test opens its own Mobium session and ends it, which puts back anything the session changed. Screen objects own every locator and tool call, and wait with app_wait_for, never a sleep.",
       "tags": [
         "Python",
         "MCP SDK + pytest-asyncio",
@@ -381,16 +400,16 @@
       "workflow": "showcase.yml",
       "group": "agent",
       "highlights": [
-        "Tests mobium mcp against Morpho Market on an Android emulator",
-        "Protocol tests: read-only mode, and errors with a remedy",
+        "The same 15-step purchase as every other suite",
+        "Drives mobium mcp the way an agent host does",
         "Screen objects over tool calls, waiting with app_wait_for"
       ]
     },
     {
       "id": "mobium-cli",
       "title": "Mobium · CLI",
-      "proves": "Mobium's command line driving a real Android app, the commands a person or a coding agent types, run by test code with no model involved.",
-      "description": "Pytest tests run the mobium command line, built from Mobium's main branch, with --json, against Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. Four more tests scroll to a product below the fold, refuse an expired code, ask before the last item goes and read the address form's messages. Others map the catalog to @refs, write a screenshot, and check that a missing element exits non-zero with the error code no_such_element. Every test starts its own session, ends it, and checks that session status lists none open. Screen objects own every locator and command, and wait with mobium wait, never a sleep. Every command is an Allure step with the command line and its JSON output attached.",
+      "proves": "The purchase through Mobium's command line on a real Android app, run by test code with no model.",
+      "description": "A pytest test runs the mobium command line, built from Mobium's main branch, with --json, against Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. The test starts its own session, ends it, and checks that session status lists none open. Screen objects own every locator and command, and wait with mobium wait, never a sleep. Every command is an Allure step with the command line and its JSON output attached.",
       "tags": [
         "Python",
         "pytest",
@@ -405,16 +424,16 @@
       "workflow": "showcase.yml",
       "group": "agent",
       "highlights": [
+        "The same 15-step purchase as every other suite",
         "The mobium command line, run with --json from pytest",
-        "A session started and ended per test, then checked as closed",
-        "A missing element exits non-zero with the code no_such_element"
+        "A session started and ended by the test, then checked as closed"
       ]
     },
     {
       "id": "mobilewright-mcp",
       "title": "Mobilewright · MCP",
-      "proves": "Mobilewright's MCP server driving a real Android app on an emulator, tested like an API: handshake, schemas, calls and error results.",
-      "description": "Tests start @mobilewright/mcp over stdio with the official Python MCP SDK, through the same client as the other MCP suites, and drive Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. Protocol tests check the handshake, the tool catalog with its input schemas, that an unknown device is refused while the server keeps working, and that a screenshot is an image. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. Four more tests scroll to a product below the fold, refuse an expired code, ask before the last item goes and read the address form's messages. Every test starts its own server and quits it. Screen objects own every locator and tool call, and read the screen again until a deadline, never a fixed sleep. Each tool call is an Allure step with its arguments and result attached.",
+      "proves": "The purchase through Mobilewright's MCP server on a real Android app, with the tool calls an agent would make and no model.",
+      "description": "The test starts @mobilewright/mcp over stdio with the official Python MCP SDK, through the same client as the other MCP suites, and drives Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. The test starts its own server and quits it. Screen objects own every locator and tool call, and read the screen again until a deadline, never a fixed sleep. Each tool call is an Allure step with its arguments and result attached.",
       "tags": [
         "Python",
         "MCP SDK + pytest-asyncio",
@@ -428,17 +447,17 @@
       "workflow": "showcase.yml",
       "group": "agent",
       "highlights": [
-        "Tests @mobilewright/mcp the way an agent host uses it",
-        "Protocol tests: handshake, schemas, an unknown device refused",
-        "The same 15-step purchase as every other suite"
+        "The same 15-step purchase as every other suite",
+        "Drives @mobilewright/mcp the way an agent host does",
+        "The screen is read again until a deadline, never a fixed sleep"
       ],
       "noImage": "None: runs on the emulator host"
     },
     {
       "id": "mobilewright-cli",
       "title": "Mobilewright · CLI",
-      "proves": "Mobilewright's command line driving a real Android app, the commands a coding agent types, run by test code with no model involved.",
-      "description": "Pytest tests run mobilewright-cli with --json against Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. The purchase is the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ. Four more tests scroll to a product below the fold, refuse an expired code, ask before the last item goes and read the address form's messages. Others check that find returns refs for the products, that a failed expectation exits non-zero with a message, that an unknown ref is refused, and that a screenshot is a PNG. Every test uses its own named session, which keeps its refs between commands. Screen objects own every locator and command, and wait with the CLI's own expect, never a sleep. Every command is an Allure step with the command line and its JSON output attached.",
+      "proves": "The purchase through Mobilewright's command line on a real Android app, run by test code with no model.",
+      "description": "A pytest test runs mobilewright-cli with --json against Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. The test uses its own named session, which keeps its refs between commands. Screen objects own every locator and command, and wait with the CLI's own expect, never a sleep. Every command is an Allure step with the command line and its JSON output attached.",
       "tags": [
         "Python",
         "pytest",
@@ -452,9 +471,9 @@
       "workflow": "showcase.yml",
       "group": "agent",
       "highlights": [
+        "The same 15-step purchase as every other suite",
         "mobilewright-cli, run with --json from pytest",
-        "A named session per test, its refs kept between commands",
-        "A failed expectation exits non-zero and says why"
+        "A named session, its refs kept between commands"
       ],
       "noImage": "None: runs on the emulator host"
     }
@@ -463,17 +482,17 @@
     {
       "id": "web",
       "title": "Web automation",
-      "about": "The same six tests through three different drivers, on Morpho Market's web store, which this repo serves."
+      "about": "One purchase through three different drivers, in Morpho Market's web store, which this repo serves."
     },
     {
       "id": "mobile",
       "title": "Mobile automation",
-      "about": "The same purchase on an Android emulator through three different tools, in Morpho Market, an open-source demo store."
+      "about": "The same purchase on an Android emulator through four different tools, in Morpho Market, an open-source demo store."
     },
     {
       "id": "agent",
       "title": "Agent tooling",
-      "about": "The MCP servers and command lines AI agents use, tested like APIs by plain test code, on the same store."
+      "about": "The same purchase through the MCP servers and command lines AI agents use, run by plain test code, with no model."
     }
   ]
 }

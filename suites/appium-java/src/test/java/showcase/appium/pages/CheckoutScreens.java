@@ -32,25 +32,6 @@ public final class CheckoutScreens extends Screen {
         });
     }
 
-    public void enterPickupContact(String name, String email) {
-        Allure.step("Pickup for " + name, () -> {
-            type("field_name", name);
-            type("field_email", email);
-            submitAddress();
-        });
-    }
-
-    public void submitAddressWithOnlyZip(String zip) {
-        Allure.step("Continue with only the ZIP code " + zip, () -> {
-            type("field_zip", zip);
-            submitAddress();
-        });
-    }
-
-    public void expectFieldError(String field, String message) {
-        expectText("error_" + field, message);
-    }
-
     public ReviewScreen payWith(Map<String, String> card) {
         String number = card.get("number");
         Allure.step("Pay with the card ending " + number.substring(number.length() - 4), () -> {

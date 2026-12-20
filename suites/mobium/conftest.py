@@ -1,16 +1,11 @@
-"""Fixtures. Every test is atomic: it starts its own Mobium session, finds
-Morpho Market freshly launched with an empty cart, and quits its session when it ends.
-
-The tests take turns, because one emulator runs one app in front: they are
-independent, but not run at the same time. Morpho Market is installed once per
-run, from a short session of its own."""
+"""Fixtures. The test starts its own Mobium session, finds Morpho Market freshly
+launched with an empty cart, and quits its session when it ends. Morpho Market is
+installed once per run, from a short session of its own."""
 
 from __future__ import annotations
 
 import os
 import pathlib
-import shutil
-import subprocess
 import sys
 
 import allure
@@ -21,18 +16,8 @@ from mobium import start
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "android-common"))
 import android_device  # noqa: E402
 
-from screens.morphomarket import CatalogScreen
 
 APK = pathlib.Path(os.environ.get("APP_PATH", "apps/MorphoMarket-android.apk")).resolve()
-
-
-def adb(*args: str) -> str:
-    """adb for the two things Mobium leaves to the platform here: opening an
-    activity by name, and reading the package list in a sanity check."""
-    cmd = [shutil.which("adb") or "adb"]
-    if os.environ.get("ANDROID_SERIAL"):
-        cmd += ["-s", os.environ["ANDROID_SERIAL"]]
-    return subprocess.run(cmd + list(args), check=True, capture_output=True, text=True, timeout=60).stdout
 
 
 class StepDevice:
@@ -108,12 +93,6 @@ def device(installed_apk, request):
     finally:
         with allure.step("Quit the test's Mobium session"):
             d.quit()
-
-
-@pytest.fixture
-def catalog(device):
-    """Morpho Market's catalog, launched with its data cleared."""
-    return CatalogScreen(device).launch_fresh()
 
 
 @pytest.hookimpl(hookwrapper=True, tryfirst=True)

@@ -1,6 +1,5 @@
-"""Fixtures. Each test starts and quits its own Playwright MCP server and browser
-with `async with playwright_mcp(tmp_path)` (pw_mcp.py), so tests share nothing and run in
-parallel (pytest-xdist)."""
+"""Fixtures. The test starts and quits its own Playwright MCP server and browser,
+with `async with playwright_mcp(tmp_path)` (pw_mcp.py)."""
 
 from __future__ import annotations
 
@@ -10,9 +9,9 @@ import sys
 
 import pytest
 
-# The MCP client, the store's pages and tests, and the demo app's server.
+# The MCP client, the store's pages, the purchase, and the demo app's server.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "mcp-common"))
-pytest.register_assert_rewrite("store_pages", "store_tests")
+pytest.register_assert_rewrite("store_pages", "purchase_test")
 
 from demo_app import base_url  # noqa: E402,F401
 

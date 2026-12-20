@@ -60,13 +60,6 @@ class CatalogPage(Page):
         self.expect_visible("catalogList")
         return self
 
-    def search(self, text: str) -> None:
-        with allure.step(f'Search for "{text}"'):
-            self.fill("searchField", text)
-
-    def expect_result_count(self, text: str) -> None:
-        self.expect_text("resultCount", text)
-
     def open_product(self, product: str, title: str) -> "ProductPage":
         with allure.step(f"Open {title}"):
             self.click(f"product_{product}")
@@ -105,29 +98,6 @@ class CartPage(Page):
     def expect_code_message(self, message: str) -> None:
         self.expect_text("codeMessage", message)
 
-    def expect_no_discount(self) -> None:
-        self.expect_visible("sumDiscount", False)
-
-    def take_one_off(self, product: str) -> None:
-        """Press the line's minus; at one left, the store asks first."""
-        self.click(f"lineMinus_{product}")
-
-    def expect_question(self, question: str) -> None:
-        with allure.step(f'The store asks "{question}"'):
-            self.page.find(role="dialog", text=question).wait_until("visible")
-
-    def answer(self, button: str) -> None:
-        """Cancel or Remove."""
-        self.click({"Cancel": "removeCancel", "Remove": "removeConfirm"}[button])
-
-    def expect_quantity(self, product: str, quantity: int) -> None:
-        self.expect_text(f"lineQty_{product}", str(quantity))
-
-    def expect_empty(self) -> None:
-        self.expect_visible("emptyCart")
-        self.expect("checkoutBtn", "e.disabled")
-        self.expect_cart_count(0)
-
     def checkout(self) -> "CheckoutPages":
         self.click("checkoutBtn")
         return CheckoutPages(self.page)
@@ -147,14 +117,6 @@ class CheckoutPages(Page):
             self.find("statePicker").select_option(to["state"])
             self._fill(zip=to["zip"], email=to["email"])
             self._continue()
-
-    def submit_address_with_only_zip(self, zip_code: str) -> None:
-        with allure.step(f"Continue with only the ZIP code {zip_code}"):
-            self._fill(zip=zip_code)
-            self._continue()
-
-    def expect_field_error(self, field: str, message: str) -> None:
-        self.expect_text(f"error_{field}", message)
 
     def pay_with(self, card: dict) -> "ReviewPage":
         with allure.step(f"Pay with the card ending {card['number'][-4:]}"):
@@ -184,9 +146,6 @@ class ReviewPage(Page):
         self.click("placeOrder")
         return ConfirmationPage(self.page)
 
-    def expect_declined(self, message: str) -> None:
-        self.expect_text("paymentError", message)
-
 
 class ConfirmationPage(Page):
     def expect_placed(self, number: str, total: str) -> None:
@@ -198,6 +157,3 @@ class OrdersPage(Page):
     def expect_only(self, number: str) -> None:
         self.expect_text("orderCount", "1 order")
         self.expect_visible(f"order_{number}")
-
-    def expect_none(self) -> None:
-        self.expect_visible("noOrders")

@@ -2,7 +2,7 @@ package showcase.bidi.pages;
 
 import org.openqa.selenium.WebDriver;
 
-public final class ConfirmationPage extends StorePage {
+public final class ConfirmationPage extends Page {
     public ConfirmationPage(WebDriver driver) {
         super(driver);
     }

@@ -1,7 +1,7 @@
 """A thin, test-friendly MCP client, shared by the MCP server suites.
 
 The tests talk to an MCP server exactly the way an agent host does: they
-spawn it over stdio, run the MCP handshake, list tools and call them. Every
+spawn it over stdio, run the MCP handshake and call its tools. Every
 tool call is an Allure step with the request and the response attached.
 
 Each test starts its own server with `async with mcp_session(...)` and quits
@@ -26,7 +26,6 @@ from mcp.client.stdio import stdio_client
 class ToolResult:
     is_error: bool
     texts: list[str]
-    images: list[bytes]
 
     @property
     def text(self) -> str:
@@ -34,16 +33,8 @@ class ToolResult:
 
 
 class McpClient:
-    def __init__(self, session: ClientSession, server_info: Any):
+    def __init__(self, session: ClientSession):
         self.session = session
-        self.server_info = server_info
-
-    async def tools(self) -> dict[str, Any]:
-        with allure.step("tools/list"):
-            listed = await self.session.list_tools()
-            names = sorted(t.name for t in listed.tools)
-            allure.attach("\n".join(names), name="tools", attachment_type=allure.attachment_type.TEXT)
-            return {t.name: t for t in listed.tools}
 
     async def call(self, name: str, **arguments: Any) -> ToolResult:
         """Call a tool and return its result, error or not."""
@@ -60,7 +51,7 @@ class McpClient:
                 texts.append(block.text)
             elif block.type == "image":
                 images.append(base64.b64decode(block.data))
-        result = ToolResult(bool(raw.is_error), texts, images)
+        result = ToolResult(bool(raw.is_error), texts)
         allure.attach(("ERROR: " if result.is_error else "") + result.text or "(no text)",
                       name="result", attachment_type=allure.attachment_type.TEXT)
         for i, png in enumerate(images):
@@ -113,8 +104,8 @@ async def _mcp_session(command: str, args: list[str], *, screenshot_tool: str,
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:
             with allure.step("Start the test's MCP session (server, handshake)"):
-                init = await session.initialize()
-            client = McpClient(session, init.server_info)
+                await session.initialize()
+            client = McpClient(session)
             try:
                 yield client
             except BaseException:

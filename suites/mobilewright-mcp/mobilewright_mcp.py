@@ -33,27 +33,25 @@ def device_name() -> str:
 
 
 @contextlib.asynccontextmanager
-async def mobilewright_mcp(open_session: bool = True) -> AsyncIterator[McpClient]:
+async def mobilewright_mcp() -> AsyncIterator[McpClient]:
     """One server for one test; it ends with the block. The server has no session
     to open: every call names the device. So a test's session is the server and
     the app, which is terminated at the end."""
     async with mcp_session("node", [str(SERVER)], screenshot_tool="mobile_take_screenshot",
                            screenshot_args={"device": device_name()}) as client:
-        if open_session:
-            with allure.step(f"Start the test's Mobilewright session on {SERIAL}"):
-                android_device.wait_until_ready()
+        with allure.step(f"Start the test's Mobilewright session on {SERIAL}"):
+            android_device.wait_until_ready()
 
-                async def see_the_device():
-                    listed = await client.ok("mobile_list_available_devices")
-                    assert device_name() in listed.text, listed.text
-                # Once more only if the device dropped (android_device.py).
-                await android_device.asetup("the session start", see_the_device)
+            async def see_the_device():
+                listed = await client.ok("mobile_list_available_devices")
+                assert device_name() in listed.text, listed.text
+            # Once more only if the device dropped (android_device.py).
+            await android_device.asetup("the session start", see_the_device)
         try:
             yield client
         finally:
-            if open_session:
-                with allure.step("Quit the test's Mobilewright session"):
-                    await client.call("mobile_terminate_app", device=device_name(), packageName=PACKAGE)
+            with allure.step("Quit the test's Mobilewright session"):
+                await client.call("mobile_terminate_app", device=device_name(), packageName=PACKAGE)
 
 
 def install_store() -> None:

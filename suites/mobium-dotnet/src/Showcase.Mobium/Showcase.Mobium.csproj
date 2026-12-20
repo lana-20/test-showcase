@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- What the three test projects share: the device fixture helper, screen
-       objects and the scenarios. No test framework is referenced here, so the
+       objects and the purchase. No test framework is referenced here, so the
        runner is the only thing that differs between the three projects. -->
   <PropertyGroup>
     <RootNamespace>Showcase.Mobium</RootNamespace>
@@ -10,8 +10,7 @@
     <PackageReference Include="Allure.Net.Commons" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The purchase every suite makes and the shorter shared tests, beside each test project's output. -->
+    <!-- The purchase every suite makes, beside each test project's output. -->
     <Content Include="..\..\..\common\purchase.json" Link="purchase.json" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="..\..\..\common\store.json" Link="store.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

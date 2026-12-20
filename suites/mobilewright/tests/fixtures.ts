@@ -4,7 +4,7 @@
 import { test as base } from "@mobilewright/test";
 import { CatalogScreen } from "../screens/morphomarket";
 
-export const test = base.extend<{ store: CatalogScreen; catalog: CatalogScreen }>({
+export const test = base.extend<{ store: CatalogScreen }>({
   /** The store's screen objects, before the store is launched. */
   store: async ({ screen, device }, use) => {
     // A CI emulator sometimes raises "<app> isn't responding" (Close app / Wait)
@@ -15,8 +15,4 @@ export const test = base.extend<{ store: CatalogScreen; catalog: CatalogScreen }
     });
     await use(new CatalogScreen(screen, device));
   },
-  /** Morpho Market's catalog, launched with its data cleared. */
-  catalog: async ({ store }, use) => { await use(await store.launchFresh()); },
 });
-
-export { expect } from "@mobilewright/test";

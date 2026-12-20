@@ -18,7 +18,6 @@ from mobium_cli import Mobium
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "android-common"))
 import android_device  # noqa: E402
 
-from screens.morphomarket import CatalogScreen  # noqa: E402
 
 APK = pathlib.Path(os.environ.get("APP_PATH", "apps/MorphoMarket-android.apk")).resolve()
 
@@ -72,12 +71,6 @@ def mobium(installed_apk, request):
             cli.run("session", "end")
             status = cli.run("session", "status")
             assert status.get("sessions") == [], f"a session is still open: {status}"
-
-
-@pytest.fixture
-def catalog(mobium):
-    """Morpho Market's catalog, launched with its data cleared."""
-    return CatalogScreen(mobium).launch_fresh()
 
 
 @pytest.hookimpl(hookwrapper=True, tryfirst=True)

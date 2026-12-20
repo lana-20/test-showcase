@@ -1,5 +1,5 @@
 // The web store against Morpho Market's own pricing cases, the ones its Android
-// and iOS builds pass. Run: node --test demo-app/shop/
+// and iOS builds pass. Run: node --test 'demo-app/shop/*.test.mjs'
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";

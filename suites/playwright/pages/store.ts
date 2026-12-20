@@ -24,12 +24,6 @@ export const PURCHASE: {
   };
 } = JSON.parse(readFileSync(join(__dirname, "../../common/purchase.json"), "utf8"));
 
-type SharedTest = { test: string; tag: string; input: Record<string, string>; expected: Record<string, string> };
-
-/** The five shorter tests every web suite runs: their names, tags, inputs and expected texts. */
-export const STORE: Record<"search" | "refusedCode" | "removeLastItem" | "addressErrors" | "declinedCard", SharedTest> =
-  JSON.parse(readFileSync(join(__dirname, "../../common/store.json"), "utf8")).tests;
-
 abstract class Page {
   constructor(protected readonly page: BrowserPage) {}
 
@@ -62,9 +56,6 @@ export class CatalogPage extends Page {
     await expect(this.page.getByTestId("catalogList")).toBeVisible();
     return this;
   }
-
-  async search(text: string) { await this.page.getByRole("searchbox", { name: "Search" }).fill(text); }
-  async expectResultCount(text: string) { await this.expectText("resultCount", text); }
 
   async openProduct(title: string) {
     return step(`Open ${title}`, async () => {
@@ -108,19 +99,6 @@ export class CartPage extends Page {
   }
 
   async expectCodeMessage(message: string) { await this.expectText("codeMessage", message); }
-  async expectNoDiscount() { await expect(this.page.getByTestId("sumDiscount")).toBeHidden(); }
-
-  /** Press the line's minus; at one left, the store asks first. */
-  async takeOneOff(title: string) { await this.button(`One fewer ${title}`).click(); }
-  async expectQuestion(question: string) { await expect(this.page.getByRole("dialog", { name: question })).toBeVisible(); }
-  async answer(button: "Cancel" | "Remove") { await this.page.getByRole("dialog").getByRole("button", { name: button }).click(); }
-  async expectQuantity(product: string, quantity: number) { await this.expectText(`lineQty_${product}`, String(quantity)); }
-
-  async expectEmpty() {
-    await expect(this.page.getByTestId("emptyCart")).toBeVisible();
-    await expect(this.button("Checkout")).toBeDisabled();
-    await this.expectCartCount(0);
-  }
 
   async checkout() {
     await this.button("Checkout").click();
@@ -145,15 +123,6 @@ export class CheckoutPages extends Page {
       await this.button("Continue").click();
     });
   }
-
-  async submitAddressWithOnlyZip(zip: string) {
-    await step(`Continue with only the ZIP code ${zip}`, async () => {
-      await this.fill({ "ZIP code": zip });
-      await this.button("Continue").click();
-    });
-  }
-
-  async expectFieldError(field: string, message: string) { await this.expectText(`error_${field}`, message); }
 
   async payWith(card: Card) {
     return step(`Pay with the card ending ${card.number.slice(-4)}`, async () => {
@@ -184,8 +153,6 @@ export class ReviewPage extends Page {
     await this.button("Place order").click();
     return new ConfirmationPage(this.page);
   }
-
-  async expectDeclined(message: string) { await expect(this.page.getByRole("alert")).toHaveText(message); }
 }
 
 export class ConfirmationPage extends Page {
@@ -200,6 +167,4 @@ export class OrdersPage extends Page {
     await this.expectText("orderCount", "1 order");
     await expect(this.page.getByTestId(`order_${number}`)).toBeVisible();
   }
-
-  async expectNone() { await expect(this.page.getByTestId("noOrders")).toBeVisible(); }
 }

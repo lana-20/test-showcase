@@ -1,31 +1,25 @@
 import { defineConfig } from "@playwright/test";
+import type { DriverId } from "./lib/session";
 import { ORIGIN, PORT } from "./lib/store";
 
-// Tests drive a browser through a CLI (playwright-cli, the vibium CLI), each
-// in its own session, against the Morpho Market store, as shipped and with
-// planted bugs. The control tests run the scripted Playwright suite against the
-// same bugs.
-// BROWSER_CLI=playwright-cli or vibium runs one CLI's tests (plus the
-// controls); unset, both.
+// The purchase, made through a browser CLI in a session of the test's own.
+// BROWSER_CLI names the CLI: playwright-cli or vibium.
+const driver = process.env.BROWSER_CLI;
+if (driver !== "playwright-cli" && driver !== "vibium") throw new Error(`BROWSER_CLI must be playwright-cli or vibium, not ${driver}`);
 
-export default defineConfig({
+export default defineConfig<{ driver: DriverId }>({
   testDir: "./tests",
-  fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0, // a flaky test should show up as flaky
-  workers: process.env.CI ? 2 : 4,
   timeout: 2 * 60_000,
+  use: { driver },
   reporter: [
     ["list"],
     ["allure-playwright", {
       resultsDir: process.env.ALLURE_RESULTS_DIR ?? "allure-results",
       detail: true,
       suiteTitle: false,
-      environmentInfo: {
-        Suite: process.env.BROWSER_CLI ? `${process.env.BROWSER_CLI} CLI` : "Browser CLIs",
-        Drivers: process.env.BROWSER_CLI ?? "playwright-cli, vibium CLI",
-        Node: process.version,
-      },
+      environmentInfo: { Suite: `${driver} CLI`, Driver: driver, Node: process.version },
     }],
   ],
   webServer: {

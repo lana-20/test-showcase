@@ -2,7 +2,7 @@ package showcase.bidi.pages;
 
 import org.openqa.selenium.WebDriver;
 
-public final class ProductPage extends StorePage {
+public final class ProductPage extends Page {
     public ProductPage(WebDriver driver) {
         super(driver);
     }
@@ -22,9 +22,9 @@ public final class ProductPage extends StorePage {
         return addToCart(quantity);
     }
 
-    public StoreCatalogPage backToCatalog() {
+    public CatalogPage backToCatalog() {
         click("backBtn");
-        return new StoreCatalogPage(driver).waitUntilShown();
+        return new CatalogPage(driver).waitUntilShown();
     }
 
     public CartPage viewCart() {

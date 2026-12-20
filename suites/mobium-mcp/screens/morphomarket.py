@@ -6,8 +6,6 @@ app shows exactly that text."""
 
 from __future__ import annotations
 
-import time
-
 import allure
 
 from showcase_mcp import McpClient
@@ -55,28 +53,6 @@ class CatalogScreen(Screen):
         await self.wait_for(self.READY)
         return self
 
-    # Android's "<app> isn't responding" dialog. The session's dialog rule
-    # presses Wait when an action or a wait meets it, but map only reads, so a
-    # map can show the dialog alone. A wait for the app can succeed under the
-    # dialog, so press its Wait button here and map again. An error from the
-    # press is not the verdict, the next map is: the dialog closes by itself when
-    # the app recovers, and a tap can report failure while the app still hangs.
-    NOT_RESPONDING_WAIT = tid("android:id/aerr_wait")
-    # Its buttons in app_map's text, the part this client reads.
-    NOT_RESPONDING_BUTTONS = (" Close app (button)", " Wait (button)")
-
-    async def map_lines(self, timeout_s: float = 30) -> list[str]:
-        """Maps the catalog, answering a not-responding dialog the map shows."""
-        deadline = time.monotonic() + timeout_s
-        while True:
-            lines = (await self.mcp.ok("app_map")).text.splitlines()
-            blocked = all(any(line.endswith(b) for line in lines) for b in self.NOT_RESPONDING_BUTTONS)
-            if not blocked or time.monotonic() > deadline:
-                return lines
-            with allure.step("The map shows an \"isn't responding\" dialog: press Wait"):
-                # call, not ok: an error here is not the verdict.
-                await self.mcp.call("app_tap", target=self.NOT_RESPONDING_WAIT)
-                await self.mcp.call("app_wait_for", target=tid(self.READY))
 
     async def open_product(self, product: str) -> "ProductScreen":
         """Open a product by its id; Mobium scrolls the catalog to it."""
@@ -118,27 +94,6 @@ class CartScreen(Screen):
     async def expect_code_message(self, message: str) -> None:
         await self.expect_text("codeMessage", message)
 
-    async def expect_no_discount(self) -> None:
-        await self.wait_for("sumDiscount", condition="hidden")
-
-    async def take_one_off(self, product: str) -> str:
-        """Press the line's minus; at one left, the store asks first. Returns the
-        dialog as app_alert reports it: its text and its buttons."""
-        with allure.step(f"Take one {product} off"):
-            await self.tap(f"lineMinus_{product}")
-            await self.wait_for("removeConfirm")
-            return (await self.mcp.ok("app_alert")).text
-
-    async def answer(self, button: str) -> None:
-        await self.mcp.ok("app_alert", button=button)
-
-    async def expect_quantity(self, product: str, quantity: int) -> None:
-        await self.expect_text(f"lineQty_{product}", str(quantity))
-
-    async def expect_empty(self) -> None:
-        await self.wait_for("emptyCart")
-        await self.wait_for("checkoutBtn", condition="disabled")
-
     async def checkout(self) -> "CheckoutScreens":
         await self.tap("checkoutBtn")
         return CheckoutScreens(self.mcp)
@@ -160,14 +115,6 @@ class CheckoutScreens(Screen):
             await self.tap(f"state_{to['state']}")
             await self._fill(zip=to["zip"], email=to["email"])
             await self._continue()
-
-    async def submit_address_with_only_zip(self, zip_code: str) -> None:
-        with allure.step(f"Continue with only the ZIP code {zip_code}"):
-            await self._fill(zip=zip_code)
-            await self._continue()
-
-    async def expect_field_error(self, field: str, message: str) -> None:
-        await self.expect_text(f"error_{field}", message)
 
     async def pay_with(self, card: dict) -> "ReviewScreen":
         with allure.step(f"Pay with the card ending {card['number'][-4:]}"):

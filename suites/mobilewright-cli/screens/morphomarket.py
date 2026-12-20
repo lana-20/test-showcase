@@ -107,20 +107,6 @@ class CatalogScreen(Screen):
         self.tap(test_id)
         return ProductScreen(self.cli)
 
-    def expect_products(self, *products: str) -> None:
-        for product in products:
-            self.wait(f"product_{product}")
-
-    def tap_missing_button(self) -> None:
-        """Tap a ref the session never gave, to see how the CLI refuses it."""
-        self.cli.run("tap", "e9999")
-
-    def expect_missing_button(self) -> None:
-        self.expect("visible", "--test-id", "noSuchButton", timeout_ms=1000)
-
-    def screenshot(self, path: str) -> None:
-        self.cli.run("screenshot", "-o", path)
-
 
 class ProductScreen(Screen):
     def expect_title(self, title: str) -> None:
@@ -158,27 +144,6 @@ class CartScreen(Screen):
     def expect_code_message(self, message: str) -> None:
         self.expect_text("codeMessage", message)
 
-    def expect_no_discount(self) -> None:
-        self.wait("sumDiscount", "hidden")
-
-    def take_one_off(self, product: str) -> None:
-        """Press the line's minus; at one left, the store asks first."""
-        self.tap(f"lineMinus_{product}")
-
-    def expect_question(self, question: str) -> None:
-        self.expect("visible", "--text", question)
-
-    def answer(self, button: str) -> None:
-        """Cancel or Remove."""
-        self.tap({"Cancel": "removeCancel", "Remove": "removeConfirm"}[button])
-
-    def expect_quantity(self, product: str, quantity: int) -> None:
-        self.expect_text(f"lineQty_{product}", str(quantity))
-
-    def expect_empty(self) -> None:
-        self.wait("emptyCart")
-        self.wait("checkoutBtn", "disabled")
-
     def checkout(self) -> "CheckoutScreens":
         self.tap("checkoutBtn")
         return CheckoutScreens(self.cli)
@@ -200,14 +165,6 @@ class CheckoutScreens(Screen):
             self.tap(f"state_{to['state']}")
             self._fill(zip=to["zip"], email=to["email"])
             self._continue()
-
-    def submit_address_with_only_zip(self, zip_code: str) -> None:
-        with allure.step(f"Continue with only the ZIP code {zip_code}"):
-            self._fill(zip=zip_code)
-            self._continue()
-
-    def expect_field_error(self, field: str, message: str) -> None:
-        self.expect_text(f"error_{field}", message)
 
     def pay_with(self, card: dict) -> "ReviewScreen":
         with allure.step(f"Pay with the card ending {card['number'][-4:]}"):

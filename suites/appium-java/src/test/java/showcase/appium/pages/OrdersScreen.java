@@ -7,10 +7,6 @@ public final class OrdersScreen extends Screen {
         super(driver);
     }
 
-    public void expectNone() {
-        visible(rid("noOrders"));
-    }
-
     public void expectOnly(String number) {
         expectText("orderCount", "1 order");
         visible(rid("order_" + number));

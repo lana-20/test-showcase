@@ -39,10 +39,6 @@ public abstract class Screen {
         return wait.until(ExpectedConditions.elementToBeClickable(locator));
     }
 
-    protected String textOf(By locator) {
-        return visible(locator).getText();
-    }
-
     protected void tap(String resourceId) {
         Allure.step("Tap " + resourceId, () -> clickable(rid(resourceId)).click());
     }
