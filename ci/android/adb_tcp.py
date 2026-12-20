@@ -8,7 +8,9 @@ redirect reaches it without that link.
 
 The redirect leads to 10.0.2.15, the device's simulated mobile network, which
 comes up about 30 seconds after a CI emulator has booted. A dial before that
-hangs, even once the network is there, so its route is waited for first.
+hangs, even once the network is there, so its route is waited for first. On
+some boots Wi-Fi gets there first, nothing asks for mobile data any more, and it
+never comes up. Airplane mode on and off makes Android ask again.
 
 If TCP is not up in time, the suite uses the emulator's link, with a warning.
 """
@@ -18,7 +20,7 @@ import time
 
 HOST_PORT = 5600    # outside 5555-5585, which adb scans for emulators
 ROUTE = re.compile(r"default via \S+ dev eth0")    # the address alone is listed while the network is down
-NETWORK_S = 90
+NETWORK_S = 40      # for the mobile network to come up, and as long again after airplane mode
 BUDGET_S = 45      # to connect, once the network is up
 REDIAL_S = 12       # a first connect can stay offline for good, and only a new one helps
 
@@ -46,11 +48,21 @@ def _wait_for_network(emulator: str) -> bool:
     return False
 
 
+def _network_up(emulator: str) -> bool:
+    if _wait_for_network(emulator):
+        return True
+    print(f"{emulator} has no mobile network after {NETWORK_S} s: turning airplane mode on and off", flush=True)
+    _adb("-s", emulator, "shell", "cmd", "connectivity", "airplane-mode", "enable")
+    time.sleep(2)
+    _adb("-s", emulator, "shell", "cmd", "connectivity", "airplane-mode", "disable")
+    return _wait_for_network(emulator)
+
+
 def connect(emulator: str, host_port: int = HOST_PORT, budget_s: float = BUDGET_S) -> str:
     """The serial to use: the TCP one, or the emulator's own if TCP is not up in time."""
     serial = f"127.0.0.1:{host_port}"
     begun = time.monotonic()
-    network = _wait_for_network(emulator)
+    network = _network_up(emulator)
     start = time.monotonic()
     wanted = _boot_id(emulator)
     said = _adb("-s", emulator, "emu", "redir", "add", f"tcp:{host_port}:5555")
