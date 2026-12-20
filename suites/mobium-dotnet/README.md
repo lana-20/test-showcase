@@ -2,7 +2,7 @@
 
 The purchase every suite here makes, written once in C# and run under the three main .NET test runners:
 **NUnit**, **xUnit** and **MSTest**. It drives [Morpho Market](https://github.com/mobiumdev/morpho-market) on an Android 15 emulator through
-[Mobium's .NET client](https://github.com/mobiumdev/mobium/tree/v0.1.0-rc1/clients/dotnet).
+[Mobium's .NET client](https://github.com/mobiumdev/mobium/tree/v0.2.0/clients/dotnet).
 
 ```
 src/Showcase.Mobium/          shared: device session helper, screen objects, the purchase
@@ -58,7 +58,7 @@ does not load it.
 
 ## Mobium's .NET client
 
-The client is not on NuGet yet. `fetch-client.sh` clones `mobiumdev/mobium` at `v0.1.0-rc1`, the tag of the
+The client is not on NuGet yet. `fetch-client.sh` clones `mobiumdev/mobium` at `v0.2.0`, the tag of the
 pinned binary, checks that the tag points to the expected commit, and the solution builds the client as a
 project reference. It is the client's real API: `Device.Builder().Platform("android").Start()`, `Install`,
 `Launch`, `Terminate`, `Map`, `Tap`, `Fill`, `Set`/`Unset`, `WaitFor` with `Until` and `Screenshot`. The one thing it leaves to the platform here is
@@ -69,7 +69,7 @@ waiting for the emulator to be online and booted, which uses `adb`, as the Pytho
 Needs the .NET 10 SDK, an Android emulator or device (`adb devices`), and Mobium:
 
 ```sh
-ci/android/install-mobium.sh                 # pinned v0.1.0-rc1 release, checksum-verified (Linux)
+ci/android/install-mobium.sh                 # pinned v0.2.0 release, checksum-verified (Linux)
 ci/run-mobium-dotnet.sh                      # fetches Morpho Market and the client, builds, runs all three
 ```
 

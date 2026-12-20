@@ -228,8 +228,7 @@ server log and the runner's load. A drop in a passing run shows as a warning.
 (cd suites/appium-mcp && npm ci)        # appium-mcp needs Node 24.22 or later (NODE_BIN can point at one)
 pip install -r suites/appium-mcp/requirements.txt -r suites/mobium-mcp/requirements.txt -r suites/mobium-cli/requirements.txt
 ci/run-appium-mcp.sh
-ci/android/install-mobium.sh            # the pinned Mobium release, checksum-verified;
-                                        # MOBIUM_REF=main builds Mobium's main (CI does for CLI and MCP)
+ci/android/install-mobium.sh            # the pinned Mobium release, checksum-verified
 ci/run-mobium-mcp.sh
 ci/run-mobium-cli.sh
 ```
@@ -268,10 +267,13 @@ The Jenkins runner image already holds Gradle and every test dependency, so the 
 
 ### Mobium
 
+All four Mobium suites use one release, set in [`ci/android/mobium-version.sh`](ci/android/mobium-version.sh), so their
+results compare Mobium's clients, MCP server and CLI, not its versions.
+
 Needs an Android emulator or device and Python 3.9+:
 
 ```sh
-ci/android/install-mobium.sh            # pinned v0.1.0-rc1 release, checksum-verified
+ci/android/install-mobium.sh            # pinned v0.2.0 release, checksum-verified
 pip install -r suites/mobium/requirements.txt
 ci/run-mobium.sh
 ```
