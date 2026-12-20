@@ -25,10 +25,6 @@ public final class CatalogScreen extends Screen {
         return this;
     }
 
-    public boolean lists(String product) {
-        return visible(rid("product_" + product)).isDisplayed();
-    }
-
     public ProductScreen openProduct(String product) {
         scrollTo(rid("catalogList"), "product_" + product);
         tap("product_" + product);

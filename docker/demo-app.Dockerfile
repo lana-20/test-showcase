@@ -1,4 +1,4 @@
-# The demo web apps (Morpho Market at /shop/, Tidepool at /), served by a dependency-free Node static server.
+# The web store (Morpho Market, at /shop/), served by a dependency-free Node static server.
 FROM node:24.22.3-bookworm-slim
 WORKDIR /app
 COPY --chown=node:node demo-app/ ./

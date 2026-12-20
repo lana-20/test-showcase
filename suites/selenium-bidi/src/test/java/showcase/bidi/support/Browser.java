@@ -25,10 +25,6 @@ public enum Browser {
         this.displayName = displayName;
     }
 
-    public String id() {
-        return id;
-    }
-
     public String displayName() {
         return displayName;
     }
@@ -52,7 +48,7 @@ public enum Browser {
                 yield o.addArguments("-width=1280", "-height=900");
             }
         };
-        // A hung navigation (say, an unanswered auth challenge) fails fast instead of after 5 minutes.
+        // A hung navigation fails fast instead of after 5 minutes.
         return options.setPageLoadTimeout(Duration.ofSeconds(30));
     }
 
@@ -60,6 +56,6 @@ public enum Browser {
         return Arrays.stream(values())
                 .filter(b -> b.id.equalsIgnoreCase(id) || b.name().equalsIgnoreCase(id))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Unknown browser in BROWSERS: " + id));
+                .orElseThrow(() -> new IllegalArgumentException("Unknown BROWSER: " + id));
     }
 }

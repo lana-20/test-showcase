@@ -236,12 +236,6 @@ a.chip:hover { background: var(--g, var(--wire)); color: var(--on-fill); }
 .extra .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .extra .row a { color: var(--g); }
 .extra .muted { display: block; }
-.shards { font-size: 14px; color: var(--ink-2); }
-.shards-note { margin: 0 0 8px; }
-.shard-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.shard-list li { display: flex; gap: 8px; font: 13px/1 var(--mono); padding: 7px 9px; background: color-mix(in srgb, var(--nominal) 14%, var(--glass)); border-left: 3px solid var(--nominal); }
-.shard-list li.bad { background: color-mix(in srgb, var(--critical) 18%, var(--glass)); border-left-color: var(--critical); }
-.shard-name { color: var(--ink); }
 details.more summary { cursor: pointer; font: 600 14px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); padding: 8px 0; }
 details.more p { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; }
 

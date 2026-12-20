@@ -3,8 +3,6 @@ package showcase.bidi.support;
 import java.net.URI;
 import java.net.URL;
 import java.time.Duration;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 
 /** Settings come from the environment, so a laptop, Compose and the Kubernetes Job run the suite unchanged. */
@@ -30,13 +28,9 @@ public final class Config {
         }
     }
 
-    /** Which browsers each test class runs on, e.g. BROWSERS=chrome,firefox. */
-    public static List<Browser> browsers() {
-        return Arrays.stream(env("BROWSERS", "chrome,firefox,edge").split(","))
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .map(Browser::fromId)
-                .toList();
+    /** The browser this run uses: chrome, firefox or edge. */
+    public static Browser browser() {
+        return Browser.fromId(env("BROWSER", "chrome"));
     }
 
     public static Duration timeout() {

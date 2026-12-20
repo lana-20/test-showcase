@@ -113,13 +113,6 @@ class Screen:
     async def expect_text(self, test_id: str, text: str, timeout_s: float = WAIT_S) -> None:
         await self.find(timeout_s, id=test_id, text=text)
 
-    async def expect_gone(self, test_id: str) -> None:
-        with allure.step(f"Wait for {test_id} to be gone"):
-            deadline = time.monotonic() + WAIT_S
-            while any(e.matches(id=test_id) for e in await self.elements()):
-                assert time.monotonic() < deadline, f"{test_id} is still there after {WAIT_S} s"
-                await asyncio.sleep(POLL_S)
-
     async def expect_cart_count(self, count: int) -> None:
         """The Cart tab says its count in its label, as a screen reader reads it."""
         await self.find(label=f"Cart, {count} item{'' if count == 1 else 's'}")
@@ -189,28 +182,6 @@ class CartScreen(Screen):
     async def expect_code_message(self, message: str) -> None:
         await self.expect_text("codeMessage", message)
 
-    async def expect_no_discount(self) -> None:
-        await self.expect_gone("sumDiscount")
-
-    async def take_one_off(self, product: str) -> str:
-        """Press the line's minus; at one left, the store asks first. Returns what it asks."""
-        with allure.step(f"Take one {product} off"):
-            await self.tap(f"lineMinus_{product}")
-            await self.wait_for("removeConfirm")
-            texts = [e.attributes.get("text", "") for e in await self.elements()]
-            return next(t for t in texts if t.startswith("Remove ") and t.endswith("?"))
-
-    async def answer(self, button: str) -> None:
-        """Cancel or Remove."""
-        await self.tap({"Cancel": "removeCancel", "Remove": "removeConfirm"}[button])
-
-    async def expect_quantity(self, product: str, quantity: int) -> None:
-        await self.expect_text(f"lineQty_{product}", str(quantity))
-
-    async def expect_empty(self) -> None:
-        await self.wait_for("emptyCart")
-        await self.find(id="checkoutBtn", disabled=True)
-
     async def checkout(self) -> "CheckoutScreens":
         await self.tap("checkoutBtn")
         return CheckoutScreens(self.mcp)
@@ -232,14 +203,6 @@ class CheckoutScreens(Screen):
             await self.tap(f"state_{to['state']}")
             await self._fill(zip=to["zip"], email=to["email"])
             await self._continue()
-
-    async def submit_address_with_only_zip(self, zip_code: str) -> None:
-        with allure.step(f"Continue with only the ZIP code {zip_code}"):
-            await self._fill(zip=zip_code)
-            await self._continue()
-
-    async def expect_field_error(self, field: str, message: str) -> None:
-        await self.expect_text(f"error_{field}", message)
 
     async def pay_with(self, card: dict) -> "ReviewScreen":
         with allure.step(f"Pay with the card ending {card['number'][-4:]}"):

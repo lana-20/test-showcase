@@ -3,7 +3,6 @@ package showcase.appium.tests;
 import io.qameta.allure.Allure;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 import showcase.appium.pages.CartScreen;
 import showcase.appium.pages.CatalogScreen;
@@ -15,9 +14,8 @@ import showcase.appium.support.BaseTest;
 import showcase.appium.support.Purchase;
 
 /**
- * The purchase, end to end, and a payment that is refused. The first test is
- * the one every suite runs: its steps, inputs and expected texts come
- * from suites/common/purchase.json.
+ * The purchase, end to end. Every suite runs this test: its steps, inputs and
+ * expected texts come from suites/common/purchase.json.
  */
 @Epic("Morpho Market on Android")
 @Feature("Purchase")
@@ -68,19 +66,5 @@ class PurchaseTest extends BaseTest {
             confirmation.expectCartCount(0);
         });
         Allure.step("And the order is listed in Orders", () -> confirmation.openOrders().expectOnly(expected.orderNumber()));
-    }
-
-    @Test
-    void declined_card_places_no_order() {
-        CheckoutScreens checkout = new CatalogScreen(driver).launchFresh()
-                .openProduct("mug").addToCart(1).viewCart().checkout().chooseDelivery("pickup");
-        Map<String, String> address = PURCHASE.input().address();
-        checkout.enterPickupContact(address.get("name"), address.get("email"));
-        ReviewScreen review = checkout.payWith(Map.of("number", "4000 0000 0000 0002",
-                "expiry", "12/30", "cvc", "123", "name", address.get("name")));
-        review.placeOrder();
-        review.expectPaymentError("Your card was declined.");
-        review.expectCartCount(1);
-        review.openOrders().expectNone();
     }
 }

@@ -98,13 +98,6 @@ class CatalogPage(Page):
         await self.expect_visible("catalogList")
         return self
 
-    async def search(self, text: str) -> None:
-        with allure.step(f'Search for "{text}"'):
-            await self.browser.fill(Element("searchField", "searchbox", "Search"), text)
-
-    async def expect_result_count(self, text: str) -> None:
-        await self.expect_text("resultCount", text)
-
     async def open_product(self, product: str, title: str) -> "ProductPage":
         with allure.step(f"Open {title}"):
             await self.browser.click(Element(f"product_{product}", "link", title, prefix=True))
@@ -143,31 +136,6 @@ class CartPage(Page):
     async def expect_code_message(self, message: str) -> None:
         await self.expect_text("codeMessage", message)
 
-    async def expect_no_discount(self) -> None:
-        await self.expect_visible("sumDiscount", False)
-
-    async def take_one_off(self, product: str, title: str) -> None:
-        """Press the line's minus; at one left, the store asks first."""
-        await self.browser.click(Element(f"lineMinus_{product}", "button", f"One fewer {title}"))
-
-    async def expect_question(self, question: str) -> None:
-        with allure.step(f'The store asks "{question}"'):
-            await self.expect_visible("removeConfirm")
-            asked = await self.browser.read("document.querySelector('dialog[open] h2').textContent")
-            assert asked == question
-
-    async def answer(self, button: str) -> None:
-        """Cancel or Remove."""
-        await self.browser.click(Element({"Cancel": "removeCancel", "Remove": "removeConfirm"}[button], "button", button))
-
-    async def expect_quantity(self, product: str, quantity: int) -> None:
-        await self.expect_text(f"lineQty_{product}", str(quantity))
-
-    async def expect_empty(self) -> None:
-        await self.expect_visible("emptyCart")
-        await self._expect("Checkout disabled", "checkoutBtn", "e?.disabled", True)
-        await self.expect_cart_count(0)
-
     async def checkout(self) -> "CheckoutPages":
         await self.browser.click(Element("checkoutBtn", "button", "Checkout"))
         return CheckoutPages(self.browser)
@@ -192,14 +160,6 @@ class CheckoutPages(Page):
             await self.browser.choose(Element("statePicker", "combobox", "State"), to["state"])
             await self._fill(zip=to["zip"], email=to["email"])
             await self._continue()
-
-    async def submit_address_with_only_zip(self, zip_code: str) -> None:
-        with allure.step(f"Continue with only the ZIP code {zip_code}"):
-            await self._fill(zip=zip_code)
-            await self._continue()
-
-    async def expect_field_error(self, field: str, message: str) -> None:
-        await self.expect_text(f"error_{field}", message)
 
     async def pay_with(self, card: dict) -> "ReviewPage":
         with allure.step(f"Pay with the card ending {card['number'][-4:]}"):
@@ -229,9 +189,6 @@ class ReviewPage(Page):
         await self.browser.click(Element("placeOrder", "button", "Place order"))
         return ConfirmationPage(self.browser)
 
-    async def expect_declined(self, message: str) -> None:
-        await self.expect_text("paymentError", message)
-
 
 class ConfirmationPage(Page):
     async def expect_placed(self, number: str, total: str) -> None:
@@ -243,6 +200,3 @@ class OrdersPage(Page):
     async def expect_only(self, number: str) -> None:
         await self.expect_text("orderCount", "1 order")
         await self.expect_visible(f"order_{number}")
-
-    async def expect_none(self) -> None:
-        await self.expect_visible("noOrders")

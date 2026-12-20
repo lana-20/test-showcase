@@ -11,17 +11,7 @@ public sealed class ProductScreen(DeviceSession session)
         return this;
     }
 
-    /// <summary>The title the page shows once it is open.</summary>
-    public string Title()
-    {
-        session.WaitFor(TitleText);
-        return session.Text(TitleText);
-    }
-
     public void ChooseSize(string size) => session.Tap($"testid=size_{size}");
-
-    /// <summary>Maps the page, so that map_diff has something to compare with.</summary>
-    public void Map() => session.Map(TitleText);
 
     public ProductScreen AddToCart(string? size = null, int quantity = 1)
     {

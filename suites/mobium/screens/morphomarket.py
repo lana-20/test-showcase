@@ -5,12 +5,9 @@ expect_ method waits until the app shows exactly that text."""
 
 from __future__ import annotations
 
-import time
-from contextlib import suppress
 from dataclasses import dataclass
 
 import allure
-from mobium import MobiumError
 
 PACKAGE = "dev.mobium.shop"
 
@@ -34,13 +31,11 @@ class Card:
     """One of the store's test cards; its number decides the outcome."""
 
     number: str
+    expiry: str
+    cvc: str
     name: str
-    expiry: str = "12/30"
-    cvc: str = "123"
 
 
-DECLINED = "4000 0000 0000 0002"
-SLOW = "4000 0000 0000 0119"  # approved after 6 seconds
 
 
 class Screen:
@@ -73,40 +68,11 @@ class CatalogScreen(Screen):
     def wait_shown(self) -> "CatalogScreen":
         self.device.wait_for(self.READY)
         return self
-
-    # Android's "<app> isn't responding" dialog. The session's dialog rule
-    # presses Wait when an action or a wait meets it, but map only reads, so a
-    # map can show the dialog alone. A wait for the app can succeed under the
-    # dialog, so press its Wait button here and map again. An error from the
-    # press is not the verdict, the next map is: the dialog closes by itself when
-    # the app recovers, and a tap can report failure while the app still hangs.
-    NOT_RESPONDING_WAIT = tid("android:id/aerr_wait")
-
-    def elements(self, timeout_s: float = 30) -> list:
-        """Maps the catalog, answering a not-responding dialog the map shows."""
-        deadline = time.monotonic() + timeout_s
-        while True:
-            elements = self.device.map()
-            if self.NOT_RESPONDING_WAIT not in {e.locator for e in elements} or time.monotonic() > deadline:
-                return elements
-            with allure.step("The map shows an \"isn't responding\" dialog: press Wait"):
-                with suppress(MobiumError):
-                    self.device.tap(self.NOT_RESPONDING_WAIT)
-                with suppress(MobiumError):
-                    self.wait_shown()
-
     def open_product(self, product: str) -> "ProductScreen":
         """Open a product by its id; Mobium scrolls the catalog to it."""
         with allure.step(f"Open {product}"):
             self.device.tap(tid(f"product_{product}"))
         return ProductScreen(self.device)
-
-    def tap_missing_button(self) -> None:
-        """Tap a button the store does not have, to see how Mobium refuses it."""
-        self.device.tap(tid("noSuchButton"))
-
-    def screenshot(self) -> bytes:
-        return self.device.screenshot()
 
 
 class ProductScreen(Screen):
@@ -146,27 +112,6 @@ class CartScreen(Screen):
     def expect_code_message(self, message: str) -> None:
         self.expect_text("codeMessage", message)
 
-    def expect_no_discount(self) -> None:
-        self.device.wait_for(tid("sumDiscount"), condition="hidden")
-
-    def take_one_off(self, product: str) -> str:
-        """Press the line's minus; at one left, the store asks first. Returns what it asks."""
-        with allure.step(f"Take one {product} off"):
-            self.device.tap(tid(f"lineMinus_{product}"))
-            self.device.wait_for(tid("removeConfirm"))
-            return self.device.alert()
-
-    def answer(self, button: str) -> None:
-        with allure.step(f"Answer {button}"):
-            self.device.press_alert_button(button)
-
-    def expect_quantity(self, product: str, quantity: int) -> None:
-        self.expect_text(f"lineQty_{product}", str(quantity))
-
-    def expect_empty(self) -> None:
-        self.device.wait_for(tid("emptyCart"))
-        self.device.wait_for(tid("checkoutBtn"), condition="disabled")
-
     def checkout(self) -> "CheckoutScreens":
         with allure.step("Check out"):
             self.device.tap(tid("checkoutBtn"))
@@ -189,19 +134,6 @@ class CheckoutScreens(Screen):
             self.device.tap(tid(f"state_{to.state}"))
             self._fill(zip=to.zip, email=to.email)
             self._continue()
-
-    def enter_pickup_contact(self, name: str, email: str) -> None:
-        with allure.step(f"Pickup for {name}"):
-            self._fill(name=name, email=email)
-            self._continue()
-
-    def submit_address_with_only_zip(self, zip_code: str) -> None:
-        with allure.step(f"Continue with only the ZIP code {zip_code}"):
-            self._fill(zip=zip_code)
-            self._continue()
-
-    def expect_field_error(self, field: str, message: str) -> None:
-        self.expect_text(f"error_{field}", message)
 
     def pay_with(self, card: Card) -> "ReviewScreen":
         with allure.step(f"Pay with the card ending {card.number[-4:]}"):
@@ -236,20 +168,15 @@ class ReviewScreen(Screen):
             self.device.tap(tid("placeOrder"))
         return ConfirmationScreen(self.device)
 
-    def expect_payment_error(self, message: str) -> None:
-        self.expect_text("paymentError", message)
-
 
 class ConfirmationScreen(Screen):
     def expect_placed(self, number: str, total: str) -> None:
-        """Placing takes a moment, 6 seconds for the slow card: wait, never sleep."""
+        """Placing takes a moment: wait, never sleep."""
         self.expect_text("orderNumber", f"Order {number} placed", timeout_ms=20000)
         self.expect_text("confirmTotal", total)
 
 
 class OrdersScreen(Screen):
-    def expect_none(self) -> None:
-        self.device.wait_for(tid("noOrders"))
 
     def expect_only(self, number: str) -> None:
         self.expect_text("orderCount", "1 order")

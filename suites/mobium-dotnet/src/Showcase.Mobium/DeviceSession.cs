@@ -20,8 +20,6 @@ public sealed class DeviceSession : IDisposable
 {
     public const string Package = "dev.mobium.shop";
     public const string CatalogReady = "testid=catalogList";
-    const string NotRespondingWait = "testid=android:id/aerr_wait";
-    static readonly TimeSpan NotRespondingTimeout = TimeSpan.FromSeconds(30);
 
     public Device Device { get; }
     public string ApkPath { get; }
@@ -132,44 +130,6 @@ public sealed class DeviceSession : IDisposable
     /// <summary>Waits until the element reads exactly <paramref name="text"/>.</summary>
     public void ExpectText(string target, string text, int seconds = 10) =>
         WaitFor(target, Until.ExactText(text).Timeout(TimeSpan.FromSeconds(seconds)), $"text \"{text}\"");
-
-    /// <summary>
-    /// Maps the screen that shows <paramref name="ready"/>. The dialog rule
-    /// answers an "isn't responding" dialog when an action or a wait meets it,
-    /// but Map only reads, so a map can show the dialog alone. A wait for
-    /// the app can succeed under the dialog, so this presses its Wait button
-    /// and maps again. An error from the press is not the verdict, the next
-    /// map is: the dialog closes by itself when the app recovers, and a tap
-    /// can report failure while the app still hangs.
-    /// </summary>
-    public IList<Element> Map(string ready)
-    {
-        var waited = System.Diagnostics.Stopwatch.StartNew();
-        while (true)
-        {
-            var elements = Step("Map", () => Device.Map());
-            if (elements.All(e => e.Locator != NotRespondingWait) || waited.Elapsed > NotRespondingTimeout)
-                return elements;
-            Steps.Run("The map shows an \"isn't responding\" dialog: press Wait", () =>
-            {
-                try { Device.Tap(NotRespondingWait); } catch (MobiumException) { }
-                try { Device.WaitFor(ready); } catch (MobiumException) { }
-            });
-        }
-    }
-
-    public IDictionary<string, object?> MapDiff() => Step("MapDiff", () => Device.MapDiff());
-
-    public string Alert() => Step("Alert", () => Device.Alert());
-
-    public void PressAlertButton(string button) =>
-        Step("PressAlertButton", () => { Device.PressAlertButton(button); }, button);
-
-    public string Text(string target) => Step("Text", () => Device.Text(target), target);
-
-    public byte[] Screenshot() => Step("Screenshot", () => Device.Screenshot());
-
-    public IList<DeviceInfo> Devices() => Step("Devices", () => Device.Devices());
 
     static void Step(string method, Action call, params string[] args) =>
         Steps.Run(Describe(method, args), call);

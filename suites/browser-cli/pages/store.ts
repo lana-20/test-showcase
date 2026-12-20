@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { expect } from "@playwright/test";
 import { step } from "allure-js-commons";
 import type { BrowserSession, Target } from "../lib/session";
+import { STORE_URL } from "../lib/store";
 
 export type Address = { name: string; street: string; city: string; state: string; zip: string; email: string };
 export type Card = { number: string; expiry: string; cvc: string; name: string };
@@ -24,12 +25,6 @@ export const PURCHASE: {
     summary: Record<"merchandise" | "discount" | "shipping" | "tax" | "total", string>;
   };
 } = JSON.parse(readFileSync(join(__dirname, "../../common/purchase.json"), "utf8"));
-
-type SharedTest = { test: string; tag: string; input: Record<string, string>; expected: Record<string, string> };
-
-/** The five shorter tests every web suite runs: their names, tags, inputs and expected texts. */
-export const STORE: Record<"search" | "refusedCode" | "removeLastItem" | "addressErrors" | "declinedCard", SharedTest> =
-  JSON.parse(readFileSync(join(__dirname, "../../common/store.json"), "utf8")).tests;
 
 const el = (testId: string, role: string, name: string, prefix = false): Target =>
   ({ role, name, css: `[data-testid="${testId}"]`, prefix });
@@ -53,14 +48,6 @@ abstract class Page {
     await this.expectValue(`${testId} visible`, `[data-testid="${testId}"]`, "!!e && e.getClientRects().length > 0", visible);
   }
 
-  protected async expectDisabled(testId: string) {
-    await this.expectValue(`${testId} disabled`, `[data-testid="${testId}"]`, "e?.disabled", true);
-  }
-
-  protected async expectQuestionText(question: string) {
-    await this.expectValue("Question", "dialog[open] h2", "e?.textContent", question);
-  }
-
   /** The Cart link says its count in its name, as a screen reader reads it. */
   async expectCartCount(count: number) {
     await this.expectValue("Cart link", '[data-testid="tab_cart"]', 'e?.getAttribute("aria-label")',
@@ -75,8 +62,8 @@ abstract class Page {
 
 export class CatalogPage extends Page {
   /** The store as a new browser sees it: empty cart, no orders, no code used. */
-  async open(url: string) {
-    await step("Open Morpho Market", () => this.cli.goto(url));
+  async open() {
+    await step("Open Morpho Market", () => this.cli.goto(STORE_URL));
     return this.waitShown();
   }
 
@@ -84,9 +71,6 @@ export class CatalogPage extends Page {
     await this.expectVisible("catalogList");
     return this;
   }
-
-  async search(text: string) { await this.cli.fill(el("searchField", "searchbox", "Search"), text); }
-  async expectResultCount(text: string) { await this.expectText("resultCount", text); }
 
   async openProduct(product: string, title: string) {
     return step(`Open ${title}`, async () => {
@@ -130,25 +114,6 @@ export class CartPage extends Page {
   }
 
   async expectCodeMessage(message: string) { await this.expectText("codeMessage", message); }
-  async expectNoDiscount() { await this.expectVisible("sumDiscount", false); }
-
-  /** Press the line's minus; at one left, the store asks first. */
-  async takeOneOff(product: string, title: string) {
-    await this.cli.click(el(`lineMinus_${product}`, "button", `One fewer ${title}`));
-  }
-
-  async expectQuestion(question: string) { await this.expectQuestionText(question); }
-  async answer(button: "Cancel" | "Remove") {
-    await this.cli.click(el(button === "Cancel" ? "removeCancel" : "removeConfirm", "button", button));
-  }
-
-  async expectQuantity(product: string, quantity: number) { await this.expectText(`lineQty_${product}`, String(quantity)); }
-
-  async expectEmpty() {
-    await this.expectVisible("emptyCart");
-    await this.expectDisabled("checkoutBtn");
-    await this.expectCartCount(0);
-  }
 
   async checkout() {
     await this.cli.click(el("checkoutBtn", "button", "Checkout"));
@@ -163,7 +128,7 @@ export class CheckoutPages extends Page {
     cardNumber: "Card number", cardExpiry: "Expiry (MM/YY)", cardCvc: "Security code", cardName: "Name on card",
   };
 
-  async chooseDelivery(method: "standard" | "express") {
+  async chooseDelivery(method: string) {
     await step(`Delivery: ${method}`, async () => {
       await this.cli.click(el(`ship_${method}`, "radio", method === "standard" ? "Standard, " : "Express, ", true));
       await this.cli.click(el("continueDelivery", "button", "Continue"));
@@ -178,15 +143,6 @@ export class CheckoutPages extends Page {
       await this.continue();
     });
   }
-
-  async submitAddressWithOnlyZip(zip: string) {
-    await step(`Continue with only the ZIP code ${zip}`, async () => {
-      await this.fill({ zip });
-      await this.continue();
-    });
-  }
-
-  async expectFieldError(field: string, message: string) { await this.expectText(`error_${field}`, message); }
 
   async payWith(card: Card) {
     return step(`Pay with the card ending ${card.number.slice(-4)}`, async () => {
@@ -219,8 +175,6 @@ export class ReviewPage extends Page {
     await this.cli.click(el("placeOrder", "button", "Place order"));
     return new ConfirmationPage(this.cli);
   }
-
-  async expectDeclined(message: string) { await this.expectText("paymentError", message); }
 }
 
 export class ConfirmationPage extends Page {
@@ -235,6 +189,4 @@ export class OrdersPage extends Page {
     await this.expectText("orderCount", "1 order");
     await this.expectVisible(`order_${number}`);
   }
-
-  async expectNone() { await this.expectVisible("noOrders"); }
 }

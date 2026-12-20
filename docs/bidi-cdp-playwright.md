@@ -24,17 +24,18 @@ Choose it when you need cross-browser coverage that includes Firefox, when the t
 or when the browsers run on a Grid or a vendor cloud that speaks WebDriver. Chrome and Edge implement BiDi
 through chromedriver's BiDi-to-CDP mapper, and Firefox implements it natively.
 
-What the Selenium BiDi suite found (Selenium 4.54, Chrome 158, Firefox 161, Edge on the matching Grid image):
+What an earlier version of the Selenium BiDi suite found, when it also tested BiDi's own features (Selenium 4.54,
+Chrome 158, Firefox 161, Edge on the matching Grid image). Those tests are in the git history, up to commit `3f1b210`:
 
-- All six areas it uses work on all three browsers: log events, request interception with `provideResponse` and
+- All six areas it used worked on all three browsers: log events, request interception with `provideResponse` and
   `continueRequest`, `authRequired` with `continueWithAuth` and `cancelAuth`, preload scripts, browsing-context
   events, and element and document screenshots. Nothing needed a skip.
 - The browsers do not report everything the same way. In `network.authRequired`, Chrome reports the response
-  status as `-1` and Firefox reports `401`. The suite reads the 401 from `responseCompleted`, which both browsers
+  status as `-1` and Firefox reports `401`. The suite read the 401 from `responseCompleted`, which both browsers
   fill in.
 - A classic `driver.get()` to a page that asks for Basic auth can block inside chromedriver before the BiDi
-  handler answers. A BiDi `browsingContext.navigate` does not block, so the auth tests navigate that way.
-- Selenium's Java `ResponseData.getAuthChallenge()` came back empty on both browsers, so the test checks the
+  handler answers. A BiDi `browsingContext.navigate` does not block, so the auth tests navigated that way.
+- Selenium's Java `ResponseData.getAuthChallenge()` came back empty on both browsers, so the test checked the
   `WWW-Authenticate` header instead.
 
 ## CDP (Chrome DevTools Protocol)
@@ -64,8 +65,8 @@ Firefox and WebKit builds are Playwright's own, not the stock browsers your user
 ## How this repo splits them
 
 - **Selenium WebDriver BiDi** (`suites/selenium-bidi`): standard protocol, stock Chrome, Firefox and Edge on a
-  Selenium Grid in Kubernetes, with event-driven checks of logs, network, scripts and navigation.
-- **Playwright** (`suites/playwright`): the product-style UI suite, plus CDP to a Kernel cloud browser.
+  Selenium Grid in Kubernetes, with a BiDi log listener that fails the test on any JavaScript error.
+- **Playwright** (`suites/playwright`): a browser UI suite, plus CDP to a Kernel cloud browser.
 - **Vibium** (`suites/vibium-python`, `suites/vibium-mcp`): BiDi only, so it reaches the same Kernel browsers
   over BiDi, not CDP.
 - **Mobium**: CDP for Android WebViews, for the reason in its decision record.

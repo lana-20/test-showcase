@@ -23,15 +23,6 @@ public sealed class CheckoutScreens(DeviceSession session)
         Continue();
     }
 
-    public void SubmitAddressWithOnlyZip(string zip)
-    {
-        Fill("zip", zip);
-        Continue();
-    }
-
-    /// <summary>The message the form shows under a field.</summary>
-    public void ExpectFieldError(string field, string message) => session.ExpectText($"testid=error_{field}", message);
-
     public ReviewScreen PayWith(Card card)
     {
         Fill("cardNumber", card.Number);

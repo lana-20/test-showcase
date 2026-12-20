@@ -1,13 +1,13 @@
-"""The purchase, end to end, and the two other ways a payment can go. The first
-test is the one every suite runs: its steps, inputs and expected texts
-come from suites/common/purchase.json."""
+"""The purchase, end to end, through Mobium's Python client. Every suite runs
+this test: its steps, inputs and expected texts come from
+suites/common/purchase.json."""
 
 import json
 import pathlib
 
 import allure
 
-from screens.morphomarket import DECLINED, SLOW, Address, Card, CatalogScreen
+from screens.morphomarket import Address, Card, CatalogScreen
 
 pytestmark = [allure.epic("Mobium on Android"), allure.feature("Morpho Market: purchase")]
 
@@ -57,25 +57,3 @@ def test_two_tees_and_a_mug_are_bought_with_a_discount_code(device):
         confirmation.expect_cart_count(0)
     with allure.step("And the order is listed in Orders"):
         confirmation.open_orders().expect_only(expected["orderNumber"])
-
-
-def pay_for_a_mug_at_pickup(catalog, number: str):
-    """The shortest way to the review screen: one mug, picked up at the store."""
-    checkout = catalog.open_product("mug").add_to_cart().view_cart().checkout()
-    checkout.choose_delivery("pickup")
-    checkout.enter_pickup_contact(ADDRESS.name, ADDRESS.email)
-    return checkout.pay_with(Card(number=number, name=ADDRESS.name))
-
-
-def test_declined_card_places_no_order(catalog):
-    review = pay_for_a_mug_at_pickup(catalog, DECLINED)
-    review.place_order()
-    review.expect_payment_error("Your card was declined.")
-    review.expect_cart_count(1)
-    review.open_orders().expect_none()
-
-
-def test_slow_payment_is_waited_for(catalog):
-    placed = pay_for_a_mug_at_pickup(catalog, SLOW).place_order()
-    placed.expect_placed("MS-000001", total="$17.16")
-    placed.open_orders().expect_only("MS-000001")

@@ -1,7 +1,7 @@
-"""Fixtures. Tests are atomic and run in parallel (pytest-xdist):
+"""Fixtures.
 
-- base_url: a local copy of the demo app, one per worker process.
-- bro: one headless browser per worker process; no test talks to it.
+- base_url: a local copy of the demo app.
+- bro: one headless browser per run; no test talks to it.
 - vibe: the test's own browser session. A new browser context (its own
   cookies and storage) starts before the test and quits after it."""
 

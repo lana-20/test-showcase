@@ -1,5 +1,5 @@
 """The demo app for the browser MCP suites: DEMO_URL if it is set (Compose,
-Kubernetes), otherwise a local copy on a free port, one per worker process."""
+Kubernetes), otherwise a local copy on a free port."""
 
 from __future__ import annotations
 

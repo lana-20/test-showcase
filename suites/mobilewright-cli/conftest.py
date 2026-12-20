@@ -19,7 +19,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "android-co
 import android_device  # noqa: E402
 
 from mobilewright_cli import PACKAGE, MobilewrightCli, device_name  # noqa: E402
-from screens.morphomarket import CatalogScreen  # noqa: E402
 
 APK = pathlib.Path(os.environ.get("APP_PATH", "apps/MorphoMarket-android.apk")).resolve()
 
@@ -58,12 +57,6 @@ def mobilewright(installed_store, request, tmp_path):
     finally:
         with allure.step("Quit the test's mobilewright-cli session"):
             cli.run("terminate", PACKAGE)
-
-
-@pytest.fixture
-def catalog(mobilewright):
-    """Morpho Market's catalog, launched with its data cleared."""
-    return CatalogScreen(mobilewright).launch_fresh()
 
 
 @pytest.hookimpl(hookwrapper=True, tryfirst=True)

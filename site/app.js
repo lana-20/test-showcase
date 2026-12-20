@@ -90,20 +90,6 @@
       actual.id === suite.targetCi ? null : el("span", { class: "muted", text: ` · ${target} pipeline ready` }));
   }
 
-  function shardBox(suite, status) {
-    const box = el("div", { class: "shards" }, el("p", { class: "shards-note", text: suite.sharding }));
-    const shards = status?.shards || [];
-    if (shards.length) {
-      box.append(el("ul", { class: "shard-list", "aria-label": "Shards" }, ...shards.map((sh) => el("li", {
-        class: sh.outcome === "passed" ? "ok" : "bad",
-        title: sh.label ? `Shard ${sh.index} of ${sh.of}: ${sh.label}` : `Shard ${sh.index} of ${sh.of}`,
-      }, el("span", { class: "shard-name", text: sh.label ?? `${sh.index}/${sh.of}` }),
-      el("span", { text: `${sh.passed}/${sh.total}` }),
-      sh.duration_ms != null ? el("span", { class: "muted", text: duration(sh.duration_ms) }) : null))));
-    }
-    return box;
-  }
-
   // Replay last run: types the suite's latest result out in a terminal, read
   // fresh from its status file, then opens its Allure report. It starts no run.
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -118,7 +104,6 @@
       const st = (await getJSON(`data/status/${suite.id}.json`)) || status;
       const lines = [`$ ci/run-${suite.id}.sh   # replaying the latest run`, `> reading data/status/${suite.id}.json`,
         `> ran ${ago(st.finished_at)} on ${st.ran_on?.name ?? "unknown"}${st.commit ? ` at ${st.commit.slice(0, 7)}` : ""}`];
-      for (const sh of st.shards || []) lines.push(`> shard ${sh.label ?? `${sh.index}/${sh.of}`}: ${sh.passed}/${sh.total} passed${sh.duration_ms != null ? ` in ${duration(sh.duration_ms)}` : ""}`);
       lines.push(`> ${st.passed} passed · ${failedOf(st)} failed · ${st.skipped || 0} skipped${st.duration_ms != null ? ` in ${duration(st.duration_ms)}` : ""}`,
         `> ${{ passed: "PASS", failed: "FAIL" }[st.outcome] ?? "ERROR"}`, "> opening the Allure report");
       if (reduceMotion) {
@@ -173,9 +158,7 @@
     const actions = node.querySelector(".actions");
     if (status) actions.append(replayButton(node, suite, status));
     if (status || !suite.optional) actions.append(el("a", { class: "report", href: `reports/${suite.id}/`, text: "Open Allure report" }));
-    if (status?.merged_html) actions.append(el("a", { href: status.merged_html, text: "Merged HTML report" }));
     if (status?.ran_on?.url) actions.append(el("a", { href: status.ran_on.url, text: "CI run log" }));
-    if (suite.sharding) node.insertBefore(shardBox(suite, status), node.querySelector(".extra"));
 
     const extraList = node.querySelector(".extra");
     (suite.extra || []).forEach((x, i) => {

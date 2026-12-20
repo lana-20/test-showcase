@@ -20,32 +20,11 @@ public sealed class CartScreen(DeviceSession session)
     /// <summary>Waits until the store says exactly this about the code.</summary>
     public void ExpectCodeMessage(string message) => session.ExpectText(CodeMessage, message);
 
-    public void ExpectNoDiscount() => session.WaitFor("testid=sumDiscount", Until.Hidden(), "hidden");
-
     /// <summary>Applies a code and waits until the store says exactly <paramref name="expected"/>.</summary>
     public void ApplyCode(string code, string expected)
     {
         ApplyCode(code);
         ExpectCodeMessage(expected);
-    }
-
-    /// <summary>Presses the line's minus; at one left, the store asks first. Returns what it asks.</summary>
-    public string TakeOneOff(string product)
-    {
-        session.Tap($"testid=lineMinus_{product}");
-        session.WaitFor("testid=removeConfirm");
-        return session.Alert();
-    }
-
-    public void Answer(string button) => session.PressAlertButton(button);
-
-    public void ExpectQuantity(string product, int quantity) =>
-        session.ExpectText($"testid=lineQty_{product}", quantity.ToString());
-
-    public void ExpectEmpty()
-    {
-        session.WaitFor("testid=emptyCart");
-        session.WaitFor("testid=checkoutBtn", Until.Disabled(), "disabled");
     }
 
     public CheckoutScreens Checkout()

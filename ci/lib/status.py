@@ -99,14 +99,9 @@ def main() -> int:
                    or os.environ.get("BUILD_SOURCEVERSION") or os.environ.get("CIRCLE_SHA1")
                    or os.environ.get("GIT_COMMIT") or None),
     }
-    shard = os.environ.get("SHOWCASE_SHARD")
-    if shard:
-        index, _, of = shard.partition("/")
-        status["shard"] = {"index": int(index), "of": int(of), "label": os.environ.get("SHOWCASE_SHARD_LABEL") or None}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
-    where = f" shard {shard}" if shard else ""
-    print(f"[status] {args.suite}{where}: {outcome} - {totals['passed']} passed, {totals['failed']} failed, "
+    print(f"[status] {args.suite}: {outcome} - {totals['passed']} passed, {totals['failed']} failed, "
           f"{totals['broken']} broken, {totals['skipped']} skipped (ran on {status['ran_on']['name']})")
     return 0
 

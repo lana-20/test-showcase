@@ -165,8 +165,8 @@ def main() -> int:
         sys.exit("usage: run_suite.py <name> <command> [args]")
     name, command = sys.argv[1], sys.argv[2:]
     # The report job merges every suite's out/ into one folder, so each needs its own name.
-    shard = os.environ.get("SHOWCASE_SHARD_LABEL")
-    name += f"-{shard}" if shard else ""
+    runner = os.environ.get("RUNNERS")  # Mobium .NET runs one job per test runner
+    name += f"-{runner}" if runner else ""
     folder = pathlib.Path(os.environ.get("OUT_DIR", REPO / "out")) / "device-logs" / name
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)

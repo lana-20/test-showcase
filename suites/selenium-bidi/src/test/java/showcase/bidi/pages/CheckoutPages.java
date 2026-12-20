@@ -5,7 +5,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.Select;
 
 /** Delivery, then the address, then payment. */
-public final class CheckoutPages extends StorePage {
+public final class CheckoutPages extends Page {
     public CheckoutPages(WebDriver driver) {
         super(driver);
     }
@@ -22,15 +22,6 @@ public final class CheckoutPages extends StorePage {
         }
         new Select(visible(testId("statePicker"))).selectByValue(to.get("state"));
         click("continueBtn");
-    }
-
-    public void submitAddressWithOnlyZip(String zip) {
-        fill("field_zip", zip);
-        click("continueBtn");
-    }
-
-    public void expectFieldError(String field, String message) {
-        expectText("error_" + field, message);
     }
 
     public ReviewPage payWith(Map<String, String> card) {

@@ -1,7 +1,7 @@
 {
   "name": "showcase-browser-cli",
   "private": true,
-  "description": "playwright-cli and the vibium CLI driven by test code, no model, against the Morpho Market store and its planted bugs",
+  "description": "The purchase through playwright-cli and the vibium CLI, run by test code with no model, in the Morpho Market store",
   "scripts": {
     "test": "playwright test"
   },

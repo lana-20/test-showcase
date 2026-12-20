@@ -29,12 +29,6 @@ export const PURCHASE: {
   };
 } = JSON.parse(readFileSync(join(__dirname, "../../common/purchase.json"), "utf8"));
 
-type SharedTest = { test: string; tag: string; input: Record<string, string>; expected: Record<string, string> };
-
-/** The shorter tests every Android suite runs: their names, tags, inputs and expected texts. */
-export const STORE: Record<"belowTheFold" | "refusedCode" | "removeLastItem" | "addressErrors", SharedTest> =
-  JSON.parse(readFileSync(join(__dirname, "../../common/store.json"), "utf8")).tests;
-
 class Screen {
   constructor(protected readonly screen: DeviceScreen, protected readonly device: Device) {}
 
@@ -85,21 +79,12 @@ export class CatalogScreen extends Screen {
     return this;
   }
 
-  async expectProducts(...products: string[]) {
-    for (const product of products) await expect(this.el(`product_${product}`)).toBeVisible();
-  }
-
   /** Open a product by its id, scrolling the catalog to it. */
   async openProduct(product: string) {
     await this.el(`product_${product}`).scrollIntoViewIfNeeded();
     await this.el(`product_${product}`).tap();
     return new ProductScreen(this.screen, this.device);
   }
-
-  /** Tap a button the store does not have, to see how Mobilewright refuses it. */
-  async tapMissingButton() { await this.el("noSuchButton").tap({ timeout: 2_000 }); }
-
-  async screenshot() { return this.screen.screenshot(); }
 }
 
 export class ProductScreen extends Screen {
@@ -136,23 +121,6 @@ export class CartScreen extends Screen {
   }
 
   async expectCodeMessage(message: string) { await this.expectText("codeMessage", message); }
-  async expectNoDiscount() { await expect(this.el("sumDiscount")).not.toBeVisible(); }
-
-  /** Press the line's minus; at one left, the store asks first. */
-  async takeOneOff(product: string) { await this.el(`lineMinus_${product}`).tap(); }
-  async expectQuestion(question: string) { await expect(this.screen.getByText(question)).toBeVisible(); }
-  async answer(button: "Cancel" | "Remove") {
-    await this.el(button === "Cancel" ? "removeCancel" : "removeConfirm").tap();
-  }
-
-  async expectQuantity(product: string, quantity: number) {
-    await this.expectText(`lineQty_${product}`, String(quantity));
-  }
-
-  async expectEmpty() {
-    await expect(this.el("emptyCart")).toBeVisible();
-    await expect(this.el("checkoutBtn")).toBeDisabled();
-  }
 
   async checkout() {
     await this.el("checkoutBtn").tap();
@@ -174,13 +142,6 @@ export class CheckoutScreens extends Screen {
     await this.fill({ zip: to.zip, email: to.email });
     await this.continue();
   }
-
-  async submitAddressWithOnlyZip(zip: string) {
-    await this.fill({ zip });
-    await this.continue();
-  }
-
-  async expectFieldError(field: string, message: string) { await this.expectText(`error_${field}`, message); }
 
   async payWith(card: Card) {
     await this.fill({ cardNumber: card.number, cardExpiry: card.expiry, cardCvc: card.cvc, cardName: card.name });

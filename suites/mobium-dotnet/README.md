@@ -1,42 +1,25 @@
 # Mobium · C# (.NET): one suite, three runners
 
-The same Mobium device tests, written once in C# and run under the three main .NET test runners:
-**NUnit**, **xUnit** and **MSTest**. They drive [Morpho Market](https://github.com/mobiumdev/morpho-market) on an Android 15 emulator through
+The purchase every suite here makes, written once in C# and run under the three main .NET test runners:
+**NUnit**, **xUnit** and **MSTest**. It drives [Morpho Market](https://github.com/mobiumdev/morpho-market) on an Android 15 emulator through
 [Mobium's .NET client](https://github.com/mobiumdev/mobium/tree/v0.1.0-rc1/clients/dotnet).
 
 ```
-src/Showcase.Mobium/          shared: device session helper, screen objects, scenarios, test data
+src/Showcase.Mobium/          shared: device session helper, screen objects, the purchase
 tests/Showcase.Mobium.NUnit/  NUnit 4  + Allure.NUnit
 tests/Showcase.Mobium.Xunit/  xUnit v2 + Allure.Xunit
 tests/Showcase.Mobium.MSTest/ MSTest 4 + a small adapter on Allure.Net.Commons (see below)
-merge_results.py              merges the three Allure result sets, labeled by runner
 fetch-client.sh               checks out the Mobium .NET client source at the pinned tag
 ```
 
-The scenarios in `Scenarios.cs` are plain methods. Each one drives the app and returns what it saw. Each test
-project asserts on that in its own runner's style, so the runner is the only difference between the three.
-The purchase and the shared tests report the Given, When and Then steps every Android suite does, from
-`suites/common`, and wait for each expected text themselves.
-Every device call is an Allure step, and nothing sleeps: Mobium re-resolves and scrolls to each target, and
-every check is a `WaitFor` with an `Until` condition.
-
-## The scenarios (16 test cases per runner)
-
-| Scenario | Cases |
-|---|---|
-| The session is on an Android emulator, with Morpho Market installed | 1 |
-| The catalog map lists a product, and every element has an `@e` ref | 3 (inline data) |
-| A product opens its page | 4 (shared data source) |
-| A product below the fold is scrolled to | 1, shared |
-| A refused code says why and takes nothing off | 1, shared |
-| The address form says what is missing | 1, shared |
-| `map_diff` reports the size a tap chose | 1 |
-| Removing the last item asks first | 1, shared |
-| The purchase every suite makes, end to end (`suites/common/purchase.json`) | 1 |
-| A missing element is refused with `NoSuchElementException` | 1 |
-| A screenshot is a PNG | 1 |
+`Scenarios.cs` holds the purchase as a plain method. Each test project calls it from one test, so the runner is the
+only difference between the three. It reports the Given, When and Then steps in `suites/common/purchase.json`, and
+waits for each expected text itself. Every device call is an Allure step, and nothing sleeps: Mobium re-resolves and
+scrolls to each target, and every check is a `WaitFor` with an `Until` condition.
 
 ## How the runners compare
+
+The suite uses the setup, parallelism, outcome and Allure rows. The others are for reference.
 
 | | NUnit | xUnit | MSTest |
 |---|---|---|---|
@@ -50,20 +33,16 @@ every check is a `WaitFor` with an `Until` condition.
 | **Knows the outcome in teardown** | Yes: `TestContext.CurrentContext.Result` | No (v2), so the test body is wrapped to attach evidence | Yes: `TestContext.CurrentTestOutcome`, but the Allure wrapper already sees the exception |
 | **Allure** | Allure.NUnit (`[AllureNUnit]`) | Allure.Xunit (reporter forced in `xunit.runsettings`) | No adapter exists; `AllureMSTest.cs` writes results through Allure.Net.Commons |
 
-**Why parallelism is off.** There is one emulator and one Mobium session, and two tests acting on one screen at
-once would tap over each other. xUnit is the runner where this matters: by default it runs test collections in
-parallel, and every class is its own collection. So every xUnit class joins one `[Collection("Device")]`,
-which also lets them share a single `DeviceFixture`. On top of that, parallelization is turned off for the
-assembly and in `xunit.runner.json`, so a new class that forgets the attribute still cannot run alongside
-another. NUnit and MSTest are serial by default; the attributes make it explicit.
+**Why parallelism is off.** There is one emulator, and two tests acting on one screen at once would tap over each
+other. With one test per project that cannot happen today, but a second test class would make it possible in xUnit,
+which runs each class as its own collection, in parallel, by default. So parallelization is turned off for the
+assembly and in `xunit.runner.json`. NUnit and MSTest are serial by default; the attributes make it explicit.
 
 ## Reporting
 
-Each runner writes its own Allure results. `merge_results.py` copies them into one set and sets `parentSuite`
-to the runner, so the report's **Suites** tab reads *runner → test class → test*. It also adds the runner to
-each test's history id, so the same test under two runners is two tests with their own history. Every run
-also writes a TRX file per runner (`out/trx/mobium-dotnet/`), uploaded with the CI artifact. The status JSON
-has a `runners` object with the counts per runner.
+Each runner writes its own Allure results and status file, so each has its own report: NUnit's is `mobium-dotnet`, the
+suite's result, and the other two are `mobium-dotnet-xunit` and `mobium-dotnet-mstest`. Every run also writes a TRX
+file per runner (`out/trx/mobium-dotnet/`), uploaded with the CI artifact.
 
 **MSTest and Allure.** allure-csharp 2.15 has adapters for NUnit, xUnit, Reqnroll and SpecFlow, but not MSTest.
 Instead of converting TRX after the run, the MSTest project has a short adapter (`AllureMSTest.cs`) on
@@ -79,8 +58,7 @@ does not load it.
 The client is not on NuGet yet. `fetch-client.sh` clones `mobiumdev/mobium` at `v0.1.0-rc1`, the tag of the
 pinned binary, checks that the tag points to the expected commit, and the solution builds the client as a
 project reference. It is the client's real API: `Device.Builder().Platform("android").Start()`, `Install`,
-`Launch`, `Terminate`, `Map`, `MapDiff`, `Tap`, `Fill`, `Set`/`Unset`, `WaitFor` with `Until`, `Text`,
-`Screenshot`, `Devices`, and the typed `MobiumException` subclasses. The one thing it leaves to the platform here is
+`Launch`, `Terminate`, `Map`, `Tap`, `Fill`, `Set`/`Unset`, `WaitFor` with `Until` and `Screenshot`. The one thing it leaves to the platform here is
 waiting for the emulator to be online and booted, which uses `adb`, as the Python suites do.
 
 ## Run it locally
@@ -92,15 +70,15 @@ ci/android/install-mobium.sh                 # pinned v0.1.0-rc1 release, checks
 ci/run-mobium-dotnet.sh                      # fetches Morpho Market and the client, builds, runs all three
 ```
 
-One runner, or one category, by hand:
+One runner: `RUNNERS=NUnit ci/run-mobium-dotnet.sh`. Or by hand:
 
 ```sh
 suites/mobium-dotnet/fetch-client.sh
 export APP_PATH=$PWD/apps/MorphoMarket-android.apk  # from ci/android/fetch-apk.sh morpho-market
 cd suites/mobium-dotnet
-dotnet test tests/Showcase.Mobium.NUnit --filter TestCategory=smoke
-dotnet test tests/Showcase.Mobium.Xunit --filter Category=smoke
+dotnet test tests/Showcase.Mobium.NUnit
+dotnet test tests/Showcase.Mobium.Xunit
 dotnet test tests/Showcase.Mobium.MSTest --logger "trx;LogFileName=mstest.trx"
 ```
 
-View the merged report: `npx allure-commandline@2.46.2 serve out/allure-results/mobium-dotnet`.
+View a report: `npx allure-commandline@2.46.2 serve out/allure-results/mobium-dotnet`.

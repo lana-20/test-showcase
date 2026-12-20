@@ -6,12 +6,9 @@ app shows exactly that text."""
 
 from __future__ import annotations
 
-import time
-from contextlib import suppress
-
 import allure
 
-from mobium_cli import CliError, Mobium
+from mobium_cli import Mobium
 
 PACKAGE = "dev.mobium.shop"
 
@@ -55,40 +52,10 @@ class CatalogScreen(Screen):
     def wait_shown(self) -> "CatalogScreen":
         self.wait(self.READY)
         return self
-
-    # Android's "<app> isn't responding" dialog. The session's dialog rule
-    # presses Wait when an action or a wait meets it, but map only reads, so a
-    # map can show the dialog alone. A wait for the app can succeed under the
-    # dialog, so press its Wait button here and map again. An error from the
-    # press is not the verdict, the next map is: the dialog closes by itself when
-    # the app recovers, and a tap can report failure while the app still hangs.
-    NOT_RESPONDING_WAIT = "android:id/aerr_wait"
-
-    def elements(self, timeout_s: float = 30) -> list[dict]:
-        """Maps the catalog, answering a not-responding dialog the map shows."""
-        deadline = time.monotonic() + timeout_s
-        while True:
-            elements = self.cli.run("map")["elements"]
-            ids = {e.get("locator", {}).get("value") for e in elements}
-            if self.NOT_RESPONDING_WAIT not in ids or time.monotonic() > deadline:
-                return elements
-            with allure.step("The map shows an \"isn't responding\" dialog: press Wait"):
-                with suppress(CliError):
-                    self.tap(self.NOT_RESPONDING_WAIT)
-                with suppress(CliError):
-                    self.wait_shown()
-
     def open_product(self, product: str) -> "ProductScreen":
         """Open a product by its id; Mobium scrolls the catalog to it."""
         self.tap(f"product_{product}")
         return ProductScreen(self.cli)
-
-    def tap_missing_button(self) -> None:
-        """Tap a button the store does not have, to see how Mobium refuses it."""
-        self.tap("noSuchButton")
-
-    def screenshot(self, path: str) -> None:
-        self.cli.run("screenshot", "-o", path)
 
 
 class ProductScreen(Screen):
@@ -126,26 +93,6 @@ class CartScreen(Screen):
     def expect_code_message(self, message: str) -> None:
         self.expect_text("codeMessage", message)
 
-    def expect_no_discount(self) -> None:
-        self.wait("sumDiscount", "--for", "hidden")
-
-    def take_one_off(self, product: str) -> str:
-        """Press the line's minus; at one left, the store asks first. Returns what it asks."""
-        with allure.step(f"Take one {product} off"):
-            self.tap(f"lineMinus_{product}")
-            self.wait("removeConfirm")
-            return self.cli.run("alert")["text"]
-
-    def answer(self, button: str) -> None:
-        self.cli.run("alert", "--button", button)
-
-    def expect_quantity(self, product: str, quantity: int) -> None:
-        self.expect_text(f"lineQty_{product}", str(quantity))
-
-    def expect_empty(self) -> None:
-        self.wait("emptyCart")
-        self.wait("checkoutBtn", "--for", "disabled")
-
     def checkout(self) -> "CheckoutScreens":
         self.tap("checkoutBtn")
         return CheckoutScreens(self.cli)
@@ -167,14 +114,6 @@ class CheckoutScreens(Screen):
             self.tap(f"state_{to['state']}")
             self._fill(zip=to["zip"], email=to["email"])
             self._continue()
-
-    def submit_address_with_only_zip(self, zip_code: str) -> None:
-        with allure.step(f"Continue with only the ZIP code {zip_code}"):
-            self._fill(zip=zip_code)
-            self._continue()
-
-    def expect_field_error(self, field: str, message: str) -> None:
-        self.expect_text(f"error_{field}", message)
 
     def pay_with(self, card: dict) -> "ReviewScreen":
         with allure.step(f"Pay with the card ending {card['number'][-4:]}"):
