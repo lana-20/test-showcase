@@ -16,6 +16,10 @@ if [ -z "${DEMO_URL:-}" ]; then
 fi
 cd "$SUITE_DIR"
 worst=0
+# The image sets MAVEN_OFFLINE=1: every file is already in ~/.m2, so a run
+# there never reaches Maven Central.
+offline=""
+[ "${MAVEN_OFFLINE:-}" = 1 ] && offline="-o"
 for browser in $(printf '%s' "${BROWSERS:-chrome,firefox,edge}" | tr ',' ' '); do
   case "$browser" in
     chrome) report_as "$SUITE" ;;
@@ -24,7 +28,7 @@ for browser in $(printf '%s' "${BROWSERS:-chrome,firefox,edge}" | tr ',' ' '); d
   esac
   log "Running Selenium BiDi on $browser via ${SELENIUM_REMOTE_URL:-a local browser}, app at $DEMO_URL"
   code=0
-  BROWSER="$browser" ./mvnw -B -ntp test -Dallure.results.directory="$RESULTS" || code=$?
+  BROWSER="$browser" ./mvnw -B -ntp $offline test -Dallure.results.directory="$RESULTS" || code=$?
   report "$code" || worst=1
 done
 exit "$worst"

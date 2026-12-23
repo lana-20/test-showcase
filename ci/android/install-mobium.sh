@@ -17,8 +17,9 @@ if [ -n "${MOBIUM_REF:-}" ]; then
 else
   ASSET="mobium_${V}_linux_amd64.tar.gz"
   BASE="https://github.com/mobiumdev/mobium/releases/download/$VERSION"
-  curl -fsSL -o "$TMP/$ASSET" "$BASE/$ASSET"
-  curl -fsSL -o "$TMP/SHA256SUMS" "$BASE/SHA256SUMS"
+  # GitHub release downloads fail now and then: retry them (infra only).
+  curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors -o "$TMP/$ASSET" "$BASE/$ASSET"
+  curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors -o "$TMP/SHA256SUMS" "$BASE/SHA256SUMS"
   (cd "$TMP" && grep " $ASSET\$" SHA256SUMS | sha256sum -c -)
   tar -xzf "$TMP/$ASSET" -C "$TMP"
   install -m 0755 "$(find "$TMP" -type f -name mobium | head -1)" "$DEST/mobium"

@@ -16,6 +16,28 @@
     <allure.version>2.35.6</allure.version>
   </properties>
 
+  <!-- Maven Central answers GitHub's shared runner IPs with 429 for minutes at a
+       time (2026-12-23). Google's mirror of Central comes first; Central (from
+       the super POM) stays as the fallback. .mvn/checksums/ pins every file's
+       SHA-256 (.mvn/maven.config), so either source must serve the same bytes.
+       After a version bump, record the new checksums: run both of the image's
+       mvnw steps (docker/selenium-bidi.Dockerfile) with
+       -Daether.artifactResolver.postProcessor.trustedChecksums.record=true -->
+  <repositories>
+    <repository>
+      <id>google-maven-central</id>
+      <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+      <snapshots><enabled>false</enabled></snapshots>
+    </repository>
+  </repositories>
+  <pluginRepositories>
+    <pluginRepository>
+      <id>google-maven-central</id>
+      <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+      <snapshots><enabled>false</enabled></snapshots>
+    </pluginRepository>
+  </pluginRepositories>
+
   <dependencyManagement>
     <dependencies>
       <dependency>

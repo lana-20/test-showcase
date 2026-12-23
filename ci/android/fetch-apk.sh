@@ -18,5 +18,7 @@ case "${1:-mobiumapp}" in
 esac
 mkdir -p "$REPO/apps"
 APK="$REPO/apps/$ASSET"
-curl -fsSL -o "$APK" "https://github.com/$SOURCE/releases/download/$VERSION/$ASSET"
+# GitHub release downloads fail now and then (a 403 on 2026-12-23): retry
+# the download, never a test.
+curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors -o "$APK" "https://github.com/$SOURCE/releases/download/$VERSION/$ASSET"
 echo "$SHA256  $APK" | sha256sum -c - 2>/dev/null || echo "$SHA256  $APK" | shasum -a 256 -c -
