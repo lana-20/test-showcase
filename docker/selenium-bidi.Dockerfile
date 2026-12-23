@@ -3,8 +3,10 @@
 FROM eclipse-temurin:21.0.13.1_2-jdk-noble
 ENV CI=true \
     SHOWCASE_SUITE=selenium-bidi
-# python3 writes the status JSON (ci/lib/status.py).
-RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+# python3 writes the status JSON (ci/lib/status.py). unzip makes mvnw fetch
+# the Maven .zip whose SHA-256 the wrapper pins; without it, mvnw switches to
+# the .tar.gz and the check fails.
+RUN apt-get update && apt-get install -y --no-install-recommends python3 unzip && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home --uid 1001 tester
 WORKDIR /work
 RUN chown tester:tester /work
