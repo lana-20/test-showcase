@@ -20,6 +20,9 @@ COPY --chown=tester:tester suites/selenium-bidi/src/ suites/selenium-bidi/src/
 # Compile now, and let Surefire fetch its JUnit provider, so a run needs no downloads.
 # The class must exist: with no matching class, Surefire stops before fetching it.
 RUN cd suites/selenium-bidi && ./mvnw -B -ntp -q test -Dtest='PurchaseTest#noSuchMethod' -Dsurefire.failIfNoSpecifiedTests=false
+# Everything is in ~/.m2 now: the suite runs offline (ci/run-selenium-bidi.sh),
+# so a missing file fails loudly instead of downloading.
+ENV MAVEN_OFFLINE=1
 ARG IMAGE_REF=""
 ENV SHOWCASE_IMAGE=${IMAGE_REF}
 CMD ["ci/run-selenium-bidi.sh"]
