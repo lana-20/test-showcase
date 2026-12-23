@@ -9,8 +9,11 @@ export APP_PATH="${APP_PATH:-$REPO/apps/MorphoMarket-android.apk}"
 log "Running Appium Java suite"
 set +e
 # Gradle Wrapper: the pinned Gradle (checksum-verified) and, in the Jenkins
-# runner image, every dependency are already in GRADLE_USER_HOME.
-./gradlew test --no-daemon --console=plain -Dallure.results.directory="$RESULTS"
+# runner image, every dependency are already in GRADLE_USER_HOME. The image
+# sets GRADLE_OFFLINE=1, so a run there never reaches Maven Central.
+offline=""
+[ "${GRADLE_OFFLINE:-}" = 1 ] && offline="--offline"
+./gradlew test --no-daemon --console=plain $offline -Dallure.results.directory="$RESULTS"
 code=$?
 set -e
 finish $code
