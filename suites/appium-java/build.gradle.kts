@@ -13,14 +13,23 @@ java {
     }
 }
 
+// Maven Central answers GitHub's shared runner IPs with 429 for minutes at a
+// time (2026-12-23). Google's mirror of Central comes first; Central stays as
+// the fallback. gradle/verification-metadata.xml checks every file's SHA-256,
+// so either source must serve the same bytes.
 repositories {
+    maven {
+        name = "MavenCentralGoogleMirror"
+        url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+    }
     mavenCentral()
 }
 
 // java-client asks for selenium-api as a range. Without a lock, Gradle lists
 // its versions from Maven Central once its 24-hour cache expires, even with
 // every jar cached. gradle.lockfile pins every version, so nothing is listed.
-// Refresh it after a version bump: ./gradlew downloadDependencies --write-locks
+// Refresh it, and the checksums, after a version bump:
+// ./gradlew downloadDependencies --write-locks --write-verification-metadata sha256
 dependencyLocking {
     lockAllConfigurations()
 }
