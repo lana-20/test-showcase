@@ -13,10 +13,19 @@ ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 \
 # and every test dependency into GRADLE_USER_HOME. Only the build files are
 # copied, so this layer is rebuilt only when they change, and a pipeline run
 # needs no downloads.
-COPY suites/appium-java/gradlew suites/appium-java/settings.gradle.kts suites/appium-java/build.gradle.kts /tmp/appium-java/
+# Maven Central answers shared runner IPs with 429 at times: retry the
+# download (infra only, never a test) with a growing pause.
+COPY suites/appium-java/gradlew suites/appium-java/settings.gradle.kts suites/appium-java/build.gradle.kts suites/appium-java/gradle.lockfile /tmp/appium-java/
 COPY suites/appium-java/gradle/ /tmp/appium-java/gradle/
 RUN cd /tmp/appium-java \
- && ./gradlew --no-daemon --console=plain downloadDependencies \
+ && for wait in 15 45 90 0; do \
+      ./gradlew --no-daemon --console=plain downloadDependencies && break; \
+      [ "$wait" -eq 0 ] && exit 1; \
+      echo "downloadDependencies failed; retrying in ${wait}s"; sleep "$wait"; \
+    done \
  && rm -rf /tmp/appium-java "$GRADLE_USER_HOME/daemon"
+# Everything is in GRADLE_USER_HOME now: the pipeline builds offline
+# (ci/run-appium-java.sh), so a missing jar fails loudly instead of downloading.
+ENV GRADLE_OFFLINE=1
 ARG IMAGE_REF=""
 ENV SHOWCASE_IMAGE=${IMAGE_REF}

@@ -17,6 +17,14 @@ repositories {
     mavenCentral()
 }
 
+// java-client asks for selenium-api as a range. Without a lock, Gradle lists
+// its versions from Maven Central once its 24-hour cache expires, even with
+// every jar cached. gradle.lockfile pins every version, so nothing is listed.
+// Refresh it after a version bump: ./gradlew downloadDependencies --write-locks
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 dependencies {
     testImplementation(platform(libs.junit.bom))
     testImplementation(platform(libs.allure.bom))
