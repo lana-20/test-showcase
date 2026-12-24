@@ -1,6 +1,6 @@
 // The catalog and the cart: what they show, and what the cart refuses.
 import { expect, INVALID, test } from "./fixtures";
-import { PURCHASE } from "./store-api";
+import { CASES, PURCHASE } from "./store-api";
 
 test("a product shows its price, its stock and its variants", async ({ guest }) => {
   const { products } = await (await guest.products()).json();
@@ -16,21 +16,7 @@ test("a product shows its price, its stock and its variants", async ({ guest }) 
 });
 
 const QUANTITY = { quantity: "Enter a whole number from 1 to 10." };
-const REFUSED: [string, unknown, Record<string, string>][] = [
-  ["no product", { quantity: 1 }, { product: "There is no such product." }],
-  ["an unknown product", { product: "sock-puppet", quantity: 1 }, { product: "There is no such product." }],
-  ["a tee with no size", { product: "tee", quantity: 1 }, { variant: "Choose one of: XS, S, M, L, XL, XXL." }],
-  ["a size that isn't made", { product: "tee", variant: "XXXL", quantity: 1 }, { variant: "Choose one of: XS, S, M, L, XL, XXL." }],
-  ["a mug with a size", { product: "mug", variant: "M", quantity: 1 }, { variant: "This product has no variants." }],
-  ["no quantity", { product: "mug" }, QUANTITY],
-  ["a quantity of 0", { product: "mug", quantity: 0 }, QUANTITY],
-  ["a quantity of -1", { product: "mug", quantity: -1 }, QUANTITY],
-  ["a quantity of 11", { product: "mug", quantity: 11 }, QUANTITY],
-  ["half a mug", { product: "mug", quantity: 1.5 }, QUANTITY],
-  ["a quantity sent as text", { product: "mug", quantity: "1" }, QUANTITY],
-  ["a gift card for nobody", { product: "giftcard", variant: "25", quantity: 1 }, { recipientEmail: "Enter a valid email address." }],
-];
-for (const [what, item, errors] of REFUSED) {
+for (const { what, item, errors } of CASES.refusedItems) {
   test(`the cart refuses ${what}`, async ({ api }) => {
     await expect(await api.send("POST", "cart/items", item)).toBeProblem(422, INVALID, errors);
     expect((await (await api.cart()).json()).items).toEqual([]);

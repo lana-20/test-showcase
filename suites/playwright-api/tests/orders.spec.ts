@@ -1,12 +1,12 @@
 // Paying: declined and wrong cards, and an order that is sent twice.
 import { randomUUID } from "node:crypto";
 import { expect, INVALID, test } from "./fixtures";
-import { PURCHASE } from "./store-api";
+import { CASES, PURCHASE } from "./store-api";
 
 const { card, address } = PURCHASE.input;
 const KEY_REUSED = "That Idempotency-Key was used for a different order.";
 
-for (const [number, why] of [["4000 0000 0000 0002", "Your card was declined."], ["4000 0000 0000 9995", "Insufficient funds."]]) {
+for (const { number, why } of CASES.declinedCards) {
   test(`a card refused with "${why}" places no order and keeps the cart`, async ({ readyToPay: api }) => {
     const key = randomUUID();
     const before = await (await api.cart()).json();
@@ -17,14 +17,7 @@ for (const [number, why] of [["4000 0000 0000 0002", "Your card was declined."],
   });
 }
 
-const WRONG: [string, object, Record<string, string>][] = [
-  ["a mistyped number", { number: "4242 4242 4242 4241" }, { "card.number": "Enter a valid card number." }],
-  ["a past expiry date", { expiry: "01/20" }, { "card.expiry": "Enter an expiry date that hasn't passed." }],
-  ["month 13", { expiry: "13/40" }, { "card.expiry": "Enter an expiry date that hasn't passed." }],
-  ["a two-digit security code", { cvc: "12" }, { "card.cvc": "Enter the 3-digit security code." }],
-  ["no name", { name: "" }, { "card.name": "Enter the name on the card." }],
-];
-for (const [what, change, errors] of WRONG) {
+for (const { what, change, errors } of CASES.invalidCards) {
   test(`a card with ${what} is refused`, async ({ readyToPay: api }) => {
     await expect(await api.placeOrder({ ...card, ...change })).toBeProblem(422, INVALID, errors);
     expect(await (await api.orders()).json()).toEqual({ orders: [] });

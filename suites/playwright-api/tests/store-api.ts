@@ -15,6 +15,14 @@ export const PURCHASE: {
   expected: { cartCount: number; codeMessage: string; orderNumber: string; summary: Record<"merchandise" | "discount" | "shipping" | "tax" | "total", string> };
 } = JSON.parse(readFileSync(join(__dirname, "../../common/purchase.json"), "utf8"));
 
+/** The requests every API suite makes. */
+export const CASES: {
+  protected: [method: string, path: string][];
+  refusedItems: { what: string; item: object; errors: Record<string, string> }[];
+  declinedCards: { number: string; why: string }[];
+  invalidCards: { what: string; change: Partial<Card>; errors: Record<string, string> }[];
+} = JSON.parse(readFileSync(join(__dirname, "../../common/api-cases.json"), "utf8"));
+
 export class StoreApi {
   constructor(private readonly request: APIRequestContext, readonly token?: string) {}
 

@@ -1,15 +1,11 @@
 // Who may do what: accounts, sessions, and one customer's data kept from another.
 import { expect, INVALID, test } from "./fixtures";
-import { PURCHASE } from "./store-api";
+import { CASES, PURCHASE } from "./store-api";
 
 const NO_TOKEN = "Send a session token: Authorization: Bearer <token>.";
 const BAD_TOKEN = "The session token is unknown or has expired.";
 
-const PROTECTED = [
-  ["GET", "cart"], ["POST", "cart/items"], ["PATCH", "cart/items/mug"], ["DELETE", "cart/items/mug"], ["POST", "cart/code"],
-  ["DELETE", "cart/code"], ["PUT", "cart/delivery"], ["POST", "orders"], ["GET", "orders"], ["GET", "orders/1"], ["DELETE", "sessions/current"],
-];
-for (const [method, path] of PROTECTED) {
+for (const [method, path] of CASES.protected) {
   test(`${method} /${path} needs a session`, async ({ guest }) => {
     const response = await guest.send(method, path);
     await expect(response).toBeProblem(401, NO_TOKEN);

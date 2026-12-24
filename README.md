@@ -171,13 +171,25 @@ It can also carry bugs on purpose. `/shop/?bugs=tax-before-discount` charges too
 rules are the web store's own `store.js`, so both price an order the same way. It keeps everything in memory. The web
 store doesn't call it, and the public copy on GitHub Pages doesn't include it.
 
-[`suites/playwright-api/`](suites/playwright-api/) tests it with Playwright and no browser: the same purchase as the
-suites, the store's pricing cases, who may see what, refused carts and cards, and an order sent twice. It isn't one of
-the seventeen suites, which run the purchase and nothing else, and CI doesn't run it yet.
+Three API suites run the same 77 tests against it, with no browser:
+
+| Suite | Stack | Language of |
+|---|---|---|
+| [`playwright-api`](suites/playwright-api/) | TypeScript, Playwright's request context | Playwright · TypeScript |
+| [`requests-api`](suites/requests-api/) | Python, Requests, pytest | Vibium · Python |
+| [`rest-assured-api`](suites/rest-assured-api/) | Java 21, REST Assured 7, JUnit 5, Maven | Selenium WebDriver BiDi · Java |
+
+Vibium and Selenium drive browsers and have no API client, so their languages' own HTTP tools are used. The tests are
+the suites' purchase, the store's pricing cases, who may see what, refused carts and cards, and an order sent twice.
+[`suites/common/api-cases.json`](suites/common/api-cases.json) holds their names and shared requests, and
+[`ci/lib/check_api.py`](ci/lib/check_api.py) fails a suite that skips one or adds one. They aren't among the seventeen
+suites, which run the purchase and nothing else, and CI doesn't run them yet.
 
 ```sh
-ci/run-playwright-api.sh                             # starts the store itself; set DEMO_URL to use another server
-SHOP_BUGS=declined-succeeds ci/run-playwright-api.sh # a broken store: the tests must fail
+ci/run-playwright-api.sh      # each starts the store itself; set DEMO_URL to use another server
+pip install -r suites/requests-api/requirements.txt && ci/run-requests-api.sh
+ci/run-rest-assured-api.sh    # needs a JDK 21; the Maven wrapper fetches Maven
+SHOP_BUGS=declined-succeeds ci/run-playwright-api.sh   # a broken store: the tests must fail
 ```
 
 ### The Android app under test
