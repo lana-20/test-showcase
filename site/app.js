@@ -171,10 +171,10 @@
     return node;
   }
 
-  // The schematic: three orbits, web inside, agent tooling outside; one node per suite.
+  // The schematic: one orbit per group, the fewest suites inside; one node per suite.
   function schematic(box, config, statuses) {
     const rings = config.groups.map((g) => ({ g, members: config.suites.map((s, i) => [s, statuses[i]]).filter(([s]) => s.group === g.id) }))
-      .filter((r) => r.members.length);
+      .filter((r) => r.members.length).sort((a, b) => a.members.length - b.members.length);
     const total = statuses.filter(Boolean).reduce((n, s) => n + s.total, 0);
     const passed = statuses.filter(Boolean).reduce((n, s) => n + s.passed, 0);
     const draw = () => {
@@ -206,10 +206,10 @@
       sweepHost.append(sweep);
       s.append(sweepHost);
 
-      // Chosen so no label touches another node or label at 3, 4 and 10 suites
-      // a ring; check again when a suite is added.
-      const fractions = [0.46, 0.75, 1];
-      const offsets = [-70, -72, -70];
+      // Chosen so no label touches another node or label at 3, 3, 4 and 10 suites
+      // a ring, from 480px tall; check again when a suite is added.
+      const fractions = [0.36, 0.65, 0.8, 1];
+      const offsets = [-90, -168, -144, -126];
       const nodes = svg("g");
       rings.forEach((ring, r) => {
         const f = fractions[r] ?? 1, rx = RX * f, ry = RY * f;

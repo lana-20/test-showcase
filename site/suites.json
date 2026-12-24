@@ -476,6 +476,75 @@
         "A named session, its refs kept between commands"
       ],
       "noImage": "None: runs on the emulator host"
+    },
+    {
+      "id": "playwright-api",
+      "title": "Playwright · API",
+      "proves": "The store's REST API through Playwright's request context, with no browser.",
+      "description": "Playwright Test sends the requests itself, with fixtures for a new customer and a cart that is ready to pay. The API uses the web store's own rules for prices, discount codes, stock and orders. The tests are the purchase every suite here makes, sent as requests; the store's own pricing cases; missing, expired and signed-out sessions; one customer's orders kept from another; refused items, codes and cards; and an order sent twice, or five times at once, that is placed once. Every test registers a customer of its own, so none depends on another. An error answer is checked whole: its status, its media type and every field. All three API suites read the same cases, and a check after the run fails a suite that skips a test or adds one.",
+      "tags": [
+        "TypeScript",
+        "@playwright/test",
+        "REST API",
+        "allure-playwright"
+      ],
+      "targetCi": "github-actions",
+      "image": null,
+      "noImage": "Runs on the CI runner",
+      "workflow": "showcase.yml",
+      "group": "api",
+      "highlights": [
+        "The same 77 tests as the other two API suites",
+        "Who may see what: no session, an expired one, another's order",
+        "Tests run in parallel, each with its own customer"
+      ]
+    },
+    {
+      "id": "requests-api",
+      "title": "Requests · Python",
+      "proves": "The same API tests in Python, the language of the Vibium suite.",
+      "description": "Vibium drives browsers and has no API client, so Python's Requests library sends the requests, and pytest runs the tests. The API uses the web store's own rules for prices, discount codes, stock and orders. The tests are the purchase every suite here makes, sent as requests; the store's own pricing cases; missing, expired and signed-out sessions; one customer's orders kept from another; refused items, codes and cards; and an order sent twice, or five times at once, that is placed once. Every test registers a customer of its own, so none depends on another. An error answer is checked whole: its status, its media type and every field. All three API suites read the same cases, and a check after the run fails a suite that skips a test or adds one.",
+      "tags": [
+        "Python",
+        "Requests",
+        "pytest",
+        "REST API",
+        "allure-pytest"
+      ],
+      "targetCi": "github-actions",
+      "image": null,
+      "noImage": "Runs on the CI runner",
+      "workflow": "showcase.yml",
+      "group": "api",
+      "highlights": [
+        "The same 77 tests as the other two API suites",
+        "pytest fixtures and parametrized cases",
+        "An order sent five times at once is placed once"
+      ]
+    },
+    {
+      "id": "rest-assured-api",
+      "title": "REST Assured · Java",
+      "proves": "The same API tests in Java, the language of the Selenium suite.",
+      "description": "Selenium drives browsers and has no API client, so REST Assured sends the requests and checks the answers, and JUnit runs the tests. The build is Maven, with every dependency's checksum pinned. The API uses the web store's own rules for prices, discount codes, stock and orders. The tests are the purchase every suite here makes, sent as requests; the store's own pricing cases; missing, expired and signed-out sessions; one customer's orders kept from another; refused items, codes and cards; and an order sent twice, or five times at once, that is placed once. Every test registers a customer of its own, so none depends on another. An error answer is checked whole: its status, its media type and every field. All three API suites read the same cases, and a check after the run fails a suite that skips a test or adds one.",
+      "tags": [
+        "Java",
+        "REST Assured 7",
+        "JUnit 5",
+        "REST API",
+        "Maven",
+        "allure-junit5"
+      ],
+      "targetCi": "github-actions",
+      "image": null,
+      "noImage": "Runs on the CI runner",
+      "workflow": "showcase.yml",
+      "group": "api",
+      "highlights": [
+        "The same 77 tests as the other two API suites",
+        "Response specifications check each error answer whole",
+        "A failed check prints the request and the response"
+      ]
     }
   ],
   "groups": [
@@ -493,6 +562,11 @@
       "id": "agent",
       "title": "Agent tooling",
       "about": "The same purchase through the MCP servers and command lines AI agents use, run by plain test code, with no model."
+    },
+    {
+      "id": "api",
+      "title": "API testing",
+      "about": "The same 77 tests in three languages, against the REST API of Morpho Market's web store. No browser."
     }
   ]
 }

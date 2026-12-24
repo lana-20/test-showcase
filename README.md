@@ -2,20 +2,21 @@
 
 **Live site: https://lana-20.github.io/test-showcase** · [All reports](https://lana-20.github.io/test-showcase/reports/) · [Web store](https://lana-20.github.io/test-showcase/demo/shop/)
 
-Seventeen suites that run the same end-to-end test with different tools, so the tools can be compared. Each one runs from one script and publishes an Allure report with history to GitHub Pages.
+Seventeen suites that run the same end-to-end test with different tools, so the tools can be compared, and three
+that run the same API tests in three languages. Each one runs from one script and publishes an Allure report with history to GitHub Pages.
 
 ## One purchase, every suite
 
-Every suite buys two Logo Tees and a mug in Morpho Market with a discount code: 15 steps, the same inputs, and the
+Every purchase suite buys two Logo Tees and a mug in Morpho Market with a discount code: 15 steps, the same inputs, and the
 same receipt, down to the cent. Web suites use the store's web version, [`demo-app/shop/`](demo-app/shop/); Android
 suites use [the app](https://github.com/mobiumdev/morpho-market).
 
 - [`suites/common/purchase.json`](suites/common/purchase.json) holds the steps, worded as Given, When and Then, the
-  inputs and the expected texts. Every suite reads it.
-- [`ci/lib/check_purchase.py`](ci/lib/check_purchase.py) reads each suite's Allure results after the run. It fails the
+  inputs and the expected texts. Every purchase suite reads it.
+- [`ci/lib/check_purchase.py`](ci/lib/check_purchase.py) reads each purchase suite's Allure results after the run. It fails the
   suite if a step is missing, renamed or out of order, or if the suite runs anything else.
 
-So every suite is one test, and what differs is the tool. Two suites run that test more than once. Selenium BiDi counts
+So each of them is one test, and what differs is the tool. Two suites run that test more than once. Selenium BiDi counts
 Chrome, since the other web suites use Chrome or Chromium, and lists Firefox and Edge separately. Mobium .NET counts
 NUnit and lists xUnit and MSTest separately.
 
@@ -25,7 +26,7 @@ The suites follow the AI-enhanced testing pyramid, with deterministic and agenti
 | --- | --- | --- | --- |
 | Human QA | Human | Is this actually good? | Root-caused issues filed against [Vibium](https://github.com/VibiumDev/vibium) |
 | Vibe checks (AI and MCP) | Agentic, AI | Does the app still feel sane after changes? | The six MCP suites here, and [Mobium's agent evals](https://github.com/mobiumdev/mobium-evals) |
-| Traditional automation | Deterministic | Did the workflow behave exactly as expected? | The other eleven suites here: APIs and CLIs |
+| Traditional automation | Deterministic | Did the workflow behave exactly as expected? | The other eleven purchase suites here, through APIs and CLIs, and the three [API suites](#the-stores-api) |
 | Unit and integration | Deterministic | Did the code behave correctly? | Each tool's own repo |
 
 Deterministic tests guard correctness, AI guards sanity, and humans guard intent. See [the article](https://medium.com/womenintechnology/ai-testing-isnt-replacing-deterministic-tests-it-s-replacing-manual-eyeballing-512c9c1274ee).
@@ -183,7 +184,7 @@ Vibium and Selenium drive browsers and have no API client, so their languages' o
 the suites' purchase, the store's pricing cases, who may see what, refused carts and cards, and an order sent twice.
 [`suites/common/api-cases.json`](suites/common/api-cases.json) holds their names and shared requests, and
 [`ci/lib/check_api.py`](ci/lib/check_api.py) fails a suite that skips one or adds one. They aren't among the seventeen
-suites, which run the purchase and nothing else, and CI doesn't run them yet.
+suites, which run the purchase and nothing else. GitHub Actions runs them on every push to main and nightly.
 
 ```sh
 ci/run-playwright-api.sh      # each starts the store itself; set DEMO_URL to use another server
