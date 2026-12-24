@@ -8,7 +8,17 @@ public final class ConfirmationPage extends Page {
     }
 
     public void expectPlaced(String number, String total) {
-        expectText("orderNumber", "Order " + number + " placed");
+        expectNumber(number);
         expectText("confirmTotal", total);
+    }
+
+    /** The order went through, under this number. */
+    public void expectNumber(String number) {
+        expectText("orderNumber", "Order " + number + " placed");
+    }
+
+    public CatalogPage keepShopping() {
+        click("keepShopping");
+        return new CatalogPage(driver).waitUntilShown();
     }
 }

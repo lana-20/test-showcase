@@ -5,6 +5,7 @@ front: they are independent, but not run at the same time."""
 
 from __future__ import annotations
 
+import contextlib
 import pathlib
 import sys
 
@@ -20,3 +21,17 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "android-co
 def store_installed():
     from mobium_mcp import install_store
     install_store()
+
+
+@pytest.fixture
+def store():
+    """Opens this suite's server and session for one test: `async with store() as catalog`."""
+    from mobium_mcp import mobium_mcp
+    from screens.morphomarket import CatalogScreen
+
+    @contextlib.asynccontextmanager
+    async def opened():
+        async with mobium_mcp() as mcp:
+            yield CatalogScreen(mcp)
+
+    return opened

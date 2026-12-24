@@ -2,7 +2,10 @@ using NUnit.Framework;
 
 namespace Showcase.Mobium.NUnit;
 
-/// <summary>The suite's second shard, on CI in a job and on an emulator of its own.</summary>
+/// <summary>
+/// What a shopper meets around the purchase. On CI, the suite's second shard, with a
+/// job and an emulator of its own.
+/// </summary>
 public sealed class StoreTests : MobiumTest
 {
     [Test]

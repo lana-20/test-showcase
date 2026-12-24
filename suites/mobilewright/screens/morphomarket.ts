@@ -29,6 +29,14 @@ export const PURCHASE: {
   };
 } = JSON.parse(readFileSync(join(__dirname, "../../common/purchase.json"), "utf8"));
 
+/** The five tests around the purchase. */
+export const STORE: {
+  tag: string;
+  input: { item: { product: string; title: string }; unknownCode: string; onceCode: string; declinedCard: Card; maxQuantity: number };
+  expected: Record<"unknownCode" | "itemTotal" | "declined" | "emptyCart" | "usedCode", string>;
+  tests: Record<"unknownCode" | "declinedCard" | "quantityLimit" | "lastItemRemoved" | "codeUsedOnce", { test: string; steps: string[] }>;
+} = JSON.parse(readFileSync(join(__dirname, "../../common/store-cases.json"), "utf8"));
+
 class Screen {
   constructor(protected readonly screen: DeviceScreen, protected readonly device: Device) {}
 
@@ -55,6 +63,13 @@ class Screen {
   /** The Cart tab says its count in its label, as a screen reader reads it. */
   async expectCartCount(count: number) {
     await expect(this.screen.getByLabel(`Cart, ${count} item${count === 1 ? "" : "s"}`)).toBeVisible();
+  }
+
+  async viewCart() {
+    // The tab, not the notice's View cart: the notice leaves after a moment.
+    await this.el("tab_cart").tap();
+    await expect(this.el("cartList")).toBeVisible();
+    return new CartScreen(this.screen, this.device);
   }
 
   async openOrders() {
@@ -92,23 +107,27 @@ export class ProductScreen extends Screen {
 
   async addToCart({ size, quantity = 1 }: { size?: string; quantity?: number } = {}) {
     if (size) await this.el(`size_${size}`).tap();
-    for (let i = 1; i < quantity; i++) await this.el("qtyPlus").tap();
-    await this.expectText("qtyValue", String(quantity));
+    await this.raiseQuantity(quantity);
+    await this.add();
+    return this;
+  }
+
+  /** From 1, which a product opens with. */
+  async raiseQuantity(to: number) {
+    for (let i = 1; i < to; i++) await this.el("qtyPlus").tap();
+    await this.expectText("qtyValue", String(to));
+  }
+
+  async expectNoMore() { await expect(this.el("qtyPlus")).toBeDisabled(); }
+
+  async add() {
     await this.el("addToCart").tap();
     await expect(this.el("addedNotice")).toBeVisible();
-    return this;
   }
 
   async backToCatalog() {
     await this.el("backBtn").tap();
     return new CatalogScreen(this.screen, this.device).waitShown();
-  }
-
-  /** The tab, not the notice's View cart: the notice leaves after a moment. */
-  async viewCart() {
-    await this.el("tab_cart").tap();
-    await expect(this.el("cartList")).toBeVisible();
-    return new CartScreen(this.screen, this.device);
   }
 }
 
@@ -121,6 +140,20 @@ export class CartScreen extends Screen {
   }
 
   async expectCodeMessage(message: string) { await this.expectText("codeMessage", message); }
+
+  async expectTotal(amount: string) { await this.expectText("sumTotal", amount); }
+
+  async expectQuantity(product: string, quantity: number) { await this.expectText(`lineQty_${product}`, String(quantity)); }
+
+  async expectNoMore(product: string) { await expect(this.el(`linePlus_${product}`)).toBeDisabled(); }
+
+  /** Taking one from a line of one asks first. */
+  async removeLast(product: string) {
+    await this.el(`lineMinus_${product}`).tap();
+    await this.el("removeConfirm").tap();
+  }
+
+  async expectEmpty(message: string) { await this.expectText("emptyCart", message); }
 
   async checkout() {
     await this.el("checkoutBtn").tap();
@@ -176,6 +209,8 @@ export class ReviewScreen extends Screen {
     await this.expectText("sumTotal", amounts.total);
   }
 
+  async expectPaymentError(message: string) { await this.expectText("paymentError", message); }
+
   async placeOrder() {
     await this.el("placeOrder").tap();
     return new ConfirmationScreen(this.screen, this.device);
@@ -183,10 +218,17 @@ export class ReviewScreen extends Screen {
 }
 
 export class ConfirmationScreen extends Screen {
-  /** Placing takes a moment: wait, never sleep. */
   async expectPlaced(number: string, total: string) {
-    await this.expectText("orderNumber", `Order ${number} placed`, 20_000);
+    await this.expectNumber(number);
     await this.expectText("confirmTotal", total);
+  }
+
+  /** Placing takes a moment: wait, never sleep. */
+  async expectNumber(number: string) { await this.expectText("orderNumber", `Order ${number} placed`, 20_000); }
+
+  async keepShopping() {
+    await this.el("keepShopping").tap();
+    return new CatalogScreen(this.screen, this.device).waitShown();
   }
 }
 

@@ -22,6 +22,10 @@ public final class ReviewScreen extends Screen {
         });
     }
 
+    public void expectPaymentError(String message) {
+        expectText("paymentError", message);
+    }
+
     public ConfirmationScreen placeOrder() {
         tap("placeOrder");
         return new ConfirmationScreen(driver);

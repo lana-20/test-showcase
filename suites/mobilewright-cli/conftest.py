@@ -59,6 +59,13 @@ def mobilewright(installed_store, request, tmp_path):
             cli.run("terminate", PACKAGE)
 
 
+@pytest.fixture
+def catalog(mobilewright):
+    """The store's catalog in this test's session, not yet launched."""
+    from screens.morphomarket import CatalogScreen
+    return CatalogScreen(mobilewright)
+
+
 @pytest.hookimpl(hookwrapper=True, tryfirst=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield

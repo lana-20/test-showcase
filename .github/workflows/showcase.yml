@@ -155,9 +155,9 @@ jobs:
         with: { name: results-rest-assured-api, path: out/, if-no-files-found: warn, retention-days: 14 }
 
   # ---------- Web suites: same image as every other CI ----------
-  # Three suites are sharded, with one job per shard: Playwright, Selenium MCP and
-  # Mobium .NET. The purchase shard compares with every other suite; the store shard
-  # runs the tests around it. The report job merges their results.
+  # Every UI suite runs the same six tests. Three split them into two shards, with one
+  # job per shard: Playwright, Selenium MCP and Mobium .NET (NUnit). The purchase shard
+  # makes the purchase; the store shard runs the other five. The report job merges them.
   playwright:
     name: Playwright · ${{ matrix.shard }} shard
     needs: images
@@ -336,8 +336,6 @@ jobs:
     name: Mobium MCP · Android emulator
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    # Mobium's main, not the release: a failed tap there names why it failed.
-    env: { MOBIUM_REF: main }
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Enable KVM
@@ -346,8 +344,6 @@ jobs:
         with: { node-version: "24" }
       - uses: actions/setup-python@v7.1.0
         with: { python-version: "3.12" }
-      - uses: actions/setup-go@v7.1.0
-        with: { go-version: "1.25" }
       - name: Install the suite and fetch Morpho Market
         run: |
           ci/android/install-mobium.sh
@@ -374,8 +370,6 @@ jobs:
     name: Mobium CLI · Android emulator
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    # Mobium's main, not the release: a failed tap there names why it failed.
-    env: { MOBIUM_REF: main }
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Enable KVM
@@ -384,8 +378,6 @@ jobs:
         with: { node-version: "24" }
       - uses: actions/setup-python@v7.1.0
         with: { python-version: "3.12" }
-      - uses: actions/setup-go@v7.1.0
-        with: { go-version: "1.25" }
       - name: Install the suite and fetch Morpho Market
         run: |
           ci/android/install-mobium.sh
@@ -601,7 +593,7 @@ jobs:
         if: always()
         with: { name: results-mobium, path: out/, if-no-files-found: warn, retention-days: 14 }
 
-  # The same purchase under each .NET test runner, each on its own emulator.
+  # The same six tests under each .NET test runner, each on its own emulator.
   # NUnit's is the suite's result; the card lists the other two under it.
   mobium-dotnet:
     name: Mobium · C# (.NET) · ${{ matrix.runner }}${{ matrix.shard && format(' · {0} shard', matrix.shard) }}

@@ -59,7 +59,7 @@ public GitLab project, and that push triggers `.gitlab-ci.yml`.
    - Target branch: `main`
    - **Create pipeline schedule**.
 
-**Compute minutes:** the Free tier has 400 compute minutes a month. One run pulls the image and runs one test,
+**Compute minutes:** the Free tier has 400 compute minutes a month. One run pulls the image and runs six tests,
 about 3–4 minutes at most. Nightly plus about 20 pushes a month comes to roughly 200 minutes, half the allowance. Check
 **Settings → Usage quotas** after the first week.
 

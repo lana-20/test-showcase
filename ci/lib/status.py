@@ -51,8 +51,16 @@ def detect_ci() -> dict:
     return {"id": "local", "name": "Local machine", "url": None}
 
 
-def count(results: pathlib.Path) -> dict:
-    """Count the final outcome per test (latest attempt wins, as Allure shows it)."""
+PURCHASE = pathlib.Path(__file__).resolve().parents[2] / "suites/common/purchase.json"
+
+
+def count(results: pathlib.Path, purchase: "str | None" = None) -> dict:
+    """Count the final outcome per test (latest attempt wins, as Allure shows it).
+
+    tests_ms is the time from the first test's start to the last one's end. duration_ms
+    is the time the site compares: that of the test named `purchase`, if the run has
+    it, since every UI suite makes the same one; otherwise tests_ms.
+    """
     latest: dict[str, dict] = {}
     for f in results.glob("*-result.json"):
         try:
@@ -72,7 +80,10 @@ def count(results: pathlib.Path) -> dict:
         if r.get("stop"):
             stops.append(r["stop"])
     totals["total"] = len(latest)
-    totals["duration_ms"] = (max(stops) - min(starts)) if starts and stops else None
+    totals["tests_ms"] = totals["duration_ms"] = (max(stops) - min(starts)) if starts and stops else None
+    for r in latest.values():
+        if purchase and r.get("name") == purchase and r.get("start") and r.get("stop"):
+            totals["duration_ms"] = r["stop"] - r["start"]
     return totals
 
 
@@ -82,9 +93,11 @@ def main() -> int:
     ap.add_argument("--results", required=True, type=pathlib.Path)
     ap.add_argument("--out", required=True, type=pathlib.Path)
     ap.add_argument("--exit-code", type=int, default=0)
+    ap.add_argument("--purchase", action="store_true", help="a UI suite: duration_ms is the purchase's time alone")
     args = ap.parse_args()
 
-    totals = count(args.results) if args.results.is_dir() else count(pathlib.Path("/nonexistent"))
+    purchase = json.loads(PURCHASE.read_text(encoding="utf-8"))["test"] if args.purchase else None
+    totals = count(args.results if args.results.is_dir() else pathlib.Path("/nonexistent"), purchase)
     outcome, reason = judge(totals, args.exit_code)
     status = {
         "suite": args.suite,

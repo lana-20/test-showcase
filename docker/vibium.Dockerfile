@@ -29,7 +29,7 @@ COPY --chown=tester:tester demo-app/ demo-app/
 COPY --chown=tester:tester suites/${SUITE}/ suites/${SUITE}/
 # The MCP client shared by the MCP server suites (unused by vibium-python).
 COPY --chown=tester:tester suites/mcp-common/ suites/mcp-common/
-# The purchase every suite makes.
+# The six tests every UI suite runs.
 COPY --chown=tester:tester suites/common/ suites/common/
 # Chrome's own sandbox needs unprivileged user namespaces, which Docker on
 # Ubuntu 24.04 hosts blocks. The container is the isolation boundary here, so

@@ -1,5 +1,5 @@
 {
-  "about": "The second shard of the sharded suites (Playwright, Selenium MCP and Mobium .NET): what a shopper meets around the purchase, on the web and on Android. Each test reports one top-level Allure step per entry in steps; ci/lib/check_store.py checks that a run holds exactly these tests. The address and the approved card are purchase.json's.",
+  "about": "The five tests every UI suite runs beside the purchase: what a shopper meets around it, on the web and on Android. Each test reports one top-level Allure step per entry in steps, worded as Given, When and Then: what is done is a When, what is checked is a Then. ci/lib/check_suite.py checks them. In the suites sharded on CI (Playwright, Selenium MCP and Mobium .NET) they are the second shard. The address and the approved card are purchase.json's.",
   "tag": "store-e2e",
   "input": {
     "item": {"product": "mug", "title": "Wait For It Mug"},
@@ -41,7 +41,8 @@
         "Given the mug is open",
         "When its quantity is raised to 10",
         "Then it can't be raised further",
-        "And 10 can be added to the cart",
+        "When 10 are added to the cart",
+        "Then the cart shows 10 items",
         "And the cart can't raise it further"
       ]
     },

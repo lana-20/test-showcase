@@ -1,23 +1,22 @@
 # Mobium · C# (.NET): one suite, three runners
 
-The purchase every suite here makes, written once in C# and run under the three main .NET test runners:
+The six tests every UI suite here runs, written once in C# and run under the three main .NET test runners:
 **NUnit**, **xUnit** and **MSTest**. It drives [Morpho Market](https://github.com/mobiumdev/morpho-market) on an Android 15 emulator through
-[Mobium's .NET client](https://github.com/mobiumdev/mobium/tree/v0.1.0-rc1/clients/dotnet).
+[Mobium's .NET client](https://github.com/mobiumdev/mobium/tree/v0.2.0/clients/dotnet).
 
 ```
-src/Showcase.Mobium/          shared: device session helper, screen objects, the purchase
+src/Showcase.Mobium/          shared: device session helper, screen objects, the tests
 tests/Showcase.Mobium.NUnit/  NUnit 4  + Allure.NUnit
 tests/Showcase.Mobium.Xunit/  xUnit v2 + Allure.Xunit
 tests/Showcase.Mobium.MSTest/ MSTest 4 + a small adapter on Allure.Net.Commons (see below)
 fetch-client.sh               checks out the Mobium .NET client source at the pinned tag
 ```
 
-`StoreScenarios.cs` holds the five tests around the purchase, the suite's second shard. Only the NUnit project runs
-them (`SHOWCASE_SHARD=store ci/run-mobium-dotnet.sh`).
-
-`Scenarios.cs` holds the purchase as a plain method. Each test project calls it from one test, so the runner is the
-only difference between the three. It reports the Given, When and Then steps in `suites/common/purchase.json`, and
-waits for each expected text itself. Every device call is an Allure step, and nothing sleeps: Mobium re-resolves and
+`Scenarios.cs` holds the purchase as a plain method, and `StoreScenarios.cs` the five tests around it. Each test
+project calls each method from one test, so the runner is the only difference between the three. On CI, NUnit's six
+run as two shards (`SHOWCASE_SHARD=store ci/run-mobium-dotnet.sh` runs one of them); xUnit and MSTest run all six in
+one job. The methods report the Given, When and Then steps in `suites/common/`, and
+wait for each expected text themselves. Every device call is an Allure step, and nothing sleeps: Mobium re-resolves and
 scrolls to each target, and every check is a `WaitFor` with an `Until` condition.
 
 ## How the runners compare
@@ -37,7 +36,7 @@ The suite uses the setup, parallelism, outcome and Allure rows. The others are f
 | **Allure** | Allure.NUnit (`[AllureNUnit]`) | Allure.Xunit (reporter forced in `xunit.runsettings`) | No adapter exists; `AllureMSTest.cs` writes results through Allure.Net.Commons |
 
 **Why parallelism is off.** There is one emulator, and two tests acting on one screen at once would tap over each
-other. In xUnit, which runs each class as its own collection, in parallel, by default, a second test class would make it
+other. In xUnit, which runs each class as its own collection, in parallel, by default, the two test classes would make it
 possible. So parallelization is turned off for the
 assembly and in `xunit.runner.json`. NUnit and MSTest are serial by default; the attributes make it explicit.
 
@@ -58,7 +57,7 @@ does not load it.
 
 ## Mobium's .NET client
 
-The client is not on NuGet yet. `fetch-client.sh` clones `mobiumdev/mobium` at `v0.1.0-rc1`, the tag of the
+The client is not on NuGet yet. `fetch-client.sh` clones `mobiumdev/mobium` at `v0.2.0`, the tag of the
 pinned binary, checks that the tag points to the expected commit, and the solution builds the client as a
 project reference. It is the client's real API: `Device.Builder().Platform("android").Start()`, `Install`,
 `Launch`, `Terminate`, `Map`, `Tap`, `Fill`, `Set`/`Unset`, `WaitFor` with `Until` and `Screenshot`. The one thing it leaves to the platform here is
@@ -69,7 +68,7 @@ waiting for the emulator to be online and booted, which uses `adb`, as the Pytho
 Needs the .NET 10 SDK, an Android emulator or device (`adb devices`), and Mobium:
 
 ```sh
-ci/android/install-mobium.sh                 # pinned v0.1.0-rc1 release, checksum-verified (Linux)
+ci/android/install-mobium.sh                 # pinned v0.2.0 release, checksum-verified (Linux)
 ci/run-mobium-dotnet.sh                      # fetches Morpho Market and the client, builds, runs all three
 ```
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Lana Begunova · SDET: Mobile, Web and AI Test Automation</title>
-  <meta name="description" content="Lana Begunova, SDET. Twenty live test suites. Seventeen make the same purchase: Playwright, Vibium, Appium, Selenium WebDriver BiDi, Mobilewright and Mobium (Python and C#); the Vibium, Playwright, Selenium, Appium, Mobilewright and Mobium MCP servers; and the playwright-cli, vibium, Mobilewright and Mobium CLIs. Three test the store’s API, with Playwright, Requests and REST Assured. They run on five CI systems and Kubernetes, with Allure reports.">
+  <meta name="description" content="Lana Begunova, SDET. Twenty live test suites. Seventeen run the same six UI tests: Playwright, Vibium, Appium, Selenium WebDriver BiDi, Mobilewright and Mobium (Python and C#); the Vibium, Playwright, Selenium, Appium, Mobilewright and Mobium MCP servers; and the playwright-cli, vibium, Mobilewright and Mobium CLIs. Three test the store’s API, with Playwright, Requests and REST Assured. They run on five CI systems and Kubernetes, with Allure reports.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,7 +44,7 @@
             <p class="role">Mobile, Web and AI Test Automation</p>
           </div>
         </div>
-        <p class="pitch">Twenty test suites in one repo, across web, mobile, API and AI-agent tooling. Seventeen make the same purchase in the same store, so they can be compared; three of those also run a second shard of tests around it. The other three test the store’s API. They run on every push and every night. Everything on this display is read live from the latest run.</p>
+        <p class="pitch">Twenty test suites in one repo, across web, mobile, API and AI-agent tooling. Seventeen run the same six UI tests in the same store, so they can be compared; three of those split them into parallel shards. The other three test the store’s API. They run on every push and every night. Everything on this display is read live from the latest run.</p>
         <ul class="links" aria-label="Profiles">
           <li><a class="btn primary" href="#systems">Live suites</a></li>
           <li><a class="btn" href="https://github.com/lana-20">GitHub</a></li>
@@ -61,7 +61,7 @@
           <li><span class="ring c-agent"></span>Agent tooling</li>
           <li><span class="ring c-api"></span>API</li>
         </ul>
-        <ul class="legend" aria-label="Status colours">
+        <ul class="legend" aria-label="Status colors">
           <li><span class="lamp nominal"></span>Nominal: passed</li>
           <li><span class="lamp caution"></span>Caution: run broke</li>
           <li><span class="lamp critical"></span>Critical: tests failed</li>
@@ -88,6 +88,7 @@
     <div class="wrap">
       <section class="pnl runs c-agent" aria-labelledby="runs-title">
         <div class="pnl-h"><h2 id="runs-title">Test matrix: one block per test</h2><span class="code" id="runs-code"></span></div>
+        <p class="runs-note">UI suites run the same six tests, and their time here is the purchase’s alone, so the tools compare. An API suite’s is its whole run.</p>
         <ul class="run-rows" id="run-rows">
           <li class="runs-head" aria-hidden="true"><span>Suite</span><span>Tests</span><span>Passed</span><span>Time</span></li>
         </ul>
@@ -100,7 +101,7 @@
           <div>
             <p class="kicker">Live test suites</p>
             <h2 id="systems-title">Twenty suites, one store</h2>
-            <p class="sec-intro">Seventeen suites buy two tees and a mug in Morpho Market, in the <a href="demo/shop/">web store</a> or the <a href="https://github.com/mobiumdev/morpho-market">Android app</a>: the same 15 steps and the same receipt, checked after every run. Three of them, <a href="#playwright">Playwright</a>, <a href="#selenium-mcp">Selenium MCP</a> and <a href="#mobium-dotnet">Mobium .NET</a>, are sharded: a second job runs the same five tests around the purchase, and their time below is the purchase’s alone. They all use page or screen objects, and start and quit a session of their own per test. The three <a href="#group-api">API suites</a> run the same 77 tests on the store’s API in three languages. No test retries. Each one runs on every push to main and nightly; the results are read from that run. <strong>Replay last run</strong> types out a suite’s latest result, then opens its Allure report. Runs start from CI, not from this page. They cover two layers of the <a href="#pyramid">testing pyramid</a>: traditional automation, and AI through MCP.</p>
+            <p class="sec-intro">Seventeen UI suites shop in Morpho Market, in the <a href="demo/shop/">web store</a> or the <a href="https://github.com/mobiumdev/morpho-market">Android app</a>. Each one runs the same six tests, written as Given, When and Then: a 15-step purchase, an unknown code, a declined card, the limit of 10, an emptied cart and a one-time code used twice. A check after every run compares each test and step. Three of the suites, <a href="#playwright">Playwright</a>, <a href="#selenium-mcp">Selenium MCP</a> and <a href="#mobium-dotnet">Mobium .NET</a>, split the six into two shards that run at the same time. They all use page or screen objects, and start and quit a session of their own per test. The three <a href="#group-api">API suites</a> run the same 77 tests on the store’s API in three languages. No test retries. Each one runs on every push to main and nightly; the results are read from that run. <strong>Replay last run</strong> types out a suite’s latest result, then opens its Allure report. Runs start from CI, not from this page. They cover two layers of the <a href="#pyramid">testing pyramid</a>: traditional automation, and AI through MCP.</p>
           </div>
         </header>
         <div id="suite-groups">
@@ -129,13 +130,13 @@
             <span class="kind">Agentic · AI</span>
             <h3>Vibe checks (AI and MCP)</h3>
             <p class="q">Does the app still feel sane after changes?</p>
-            <p>A short prompt in place of every click and assertion: a smoke test in natural language. Here: the six MCP suites, <a href="#vibium-mcp">Vibium</a>, <a href="#playwright-mcp">Playwright</a>, <a href="#selenium-mcp">Selenium</a>, <a href="#appium-mcp">Appium</a>, <a href="#mobilewright-mcp">Mobilewright</a> and <a href="#mobium-mcp">Mobium</a>, which make the purchase through the MCP tools AI agents call; and <a href="https://github.com/mobiumdev/mobium-evals">Mobium’s agent evals</a> and red-team tasks.</p>
+            <p>A short prompt in place of every click and assertion: a smoke test in natural language. Here: the six MCP suites, <a href="#vibium-mcp">Vibium</a>, <a href="#playwright-mcp">Playwright</a>, <a href="#selenium-mcp">Selenium</a>, <a href="#appium-mcp">Appium</a>, <a href="#mobilewright-mcp">Mobilewright</a> and <a href="#mobium-mcp">Mobium</a>, which run the UI tests through the MCP tools AI agents call; and <a href="https://github.com/mobiumdev/mobium-evals">Mobium’s agent evals</a> and red-team tasks.</p>
           </li>
           <li style="--c: var(--g-web); --w: 82%">
             <span class="kind">Deterministic</span>
             <h3>Traditional automation</h3>
             <p class="q">Did the workflow behave exactly as expected?</p>
-            <p>Here: the other eleven purchase suites, through the <a href="#playwright">Playwright</a>, <a href="#selenium-bidi">Selenium</a>, <a href="#appium-java">Appium</a>, <a href="#vibium-python">Vibium</a>, <a href="#mobilewright">Mobilewright</a> and <a href="#mobium">Mobium</a> APIs and CLIs; and the three <a href="#group-api">API suites</a>.</p>
+            <p>Here: the other eleven UI suites, through the <a href="#playwright">Playwright</a>, <a href="#selenium-bidi">Selenium</a>, <a href="#appium-java">Appium</a>, <a href="#vibium-python">Vibium</a>, <a href="#mobilewright">Mobilewright</a> and <a href="#mobium">Mobium</a> APIs and CLIs; and the three <a href="#group-api">API suites</a>.</p>
           </li>
           <li style="--c: var(--nominal); --w: 100%">
             <span class="kind">Deterministic</span>

@@ -1,5 +1,5 @@
-"""The suite's second shard: what a shopper meets around the purchase. The tests
-and the page objects are in suites/mcp-common."""
+"""What a shopper meets around the purchase, and on CI the suite's second shard. The
+tests and the page objects are in suites/mcp-common."""
 
 import allure
 

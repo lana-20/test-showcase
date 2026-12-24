@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Selenium WebDriver BiDi (Java, JUnit 5): the purchase on Chrome, then on Firefox and
+# Selenium WebDriver BiDi (Java, JUnit 5): the six tests on Chrome, then on Firefox and
 # Edge. Chrome's run is the suite's result, since the other web suites use Chrome or
 # Chromium; Firefox and Edge report as selenium-bidi-firefox and selenium-bidi-edge.
 #   SELENIUM_REMOTE_URL  a Selenium Grid (CI: the hub Service on kind); unset = local browsers

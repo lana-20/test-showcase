@@ -95,6 +95,13 @@ def device(installed_apk, request):
             d.quit()
 
 
+@pytest.fixture
+def catalog(device):
+    """The store's catalog in this test's session, not yet launched."""
+    from screens.morphomarket import CatalogScreen
+    return CatalogScreen(device)
+
+
 @pytest.hookimpl(hookwrapper=True, tryfirst=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield

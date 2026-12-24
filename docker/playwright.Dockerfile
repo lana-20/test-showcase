@@ -14,7 +14,7 @@ RUN cd suites/playwright && npm ci --no-audit --no-fund && npm cache clean --for
 COPY --chown=pwuser:pwuser ci/ ci/
 COPY --chown=pwuser:pwuser demo-app/ demo-app/
 COPY --chown=pwuser:pwuser suites/playwright/ suites/playwright/
-# The purchase every suite makes.
+# The six tests every UI suite runs.
 COPY --chown=pwuser:pwuser suites/common/ suites/common/
 ARG IMAGE_REF=""
 ENV SHOWCASE_IMAGE=${IMAGE_REF}

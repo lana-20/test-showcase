@@ -8,12 +8,8 @@ public final class ProductPage extends Page {
     }
 
     public ProductPage addToCart(int quantity) {
-        for (int i = 1; i < quantity; i++) {
-            click("qtyPlus");
-        }
-        expectText("qtyValue", String.valueOf(quantity));
-        click("addToCart");
-        visible(testId("addedNotice"));
+        raiseQuantity(quantity);
+        add();
         return this;
     }
 
@@ -22,14 +18,25 @@ public final class ProductPage extends Page {
         return addToCart(quantity);
     }
 
+    /** From 1, which a product opens with. */
+    public void raiseQuantity(int to) {
+        for (int i = 1; i < to; i++) {
+            click("qtyPlus");
+        }
+        expectText("qtyValue", String.valueOf(to));
+    }
+
+    public void expectNoMore() {
+        expectDisabled("qtyPlus");
+    }
+
+    public void add() {
+        click("addToCart");
+        visible(testId("addedNotice"));
+    }
+
     public CatalogPage backToCatalog() {
         click("backBtn");
         return new CatalogPage(driver).waitUntilShown();
-    }
-
-    public CartPage viewCart() {
-        click("tab_cart");
-        visible(testId("cartList"));
-        return new CartPage(driver);
     }
 }

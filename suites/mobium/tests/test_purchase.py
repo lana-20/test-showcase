@@ -7,12 +7,11 @@ import pathlib
 
 import allure
 
-from screens.morphomarket import Address, Card, CatalogScreen
+from screens.morphomarket import CatalogScreen
 
 pytestmark = [allure.epic("Mobium on Android"), allure.feature("Morpho Market: purchase")]
 
 PURCHASE = json.loads((pathlib.Path(__file__).resolve().parents[2] / "common/purchase.json").read_text())
-ADDRESS = Address(**PURCHASE["input"]["address"])
 
 
 @allure.tag(PURCHASE["tag"])
@@ -45,9 +44,9 @@ def test_two_tees_and_a_mug_are_bought_with_a_discount_code(device):
         checkout = cart.checkout()
         checkout.choose_delivery(order["delivery"])
     with allure.step("And the delivery address is entered"):
-        checkout.enter_address(ADDRESS)
+        checkout.enter_address(order["address"])
     with allure.step("And the approved test card is entered"):
-        review = checkout.pay_with(Card(**order["card"]))
+        review = checkout.pay_with(order["card"])
     with allure.step("Then every line of the order summary is right"):
         review.expect_summary(**expected["summary"])
     with allure.step("When the order is placed"):

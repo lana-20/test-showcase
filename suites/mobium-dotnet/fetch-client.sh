@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Mobium's .NET client is not on NuGet yet. Check out its source at the same
-# release tag as the pinned mobium binary (ci/android/install-mobium.sh), verify
+# release tag as the pinned mobium binary (ci/android/mobium-version.sh), verify
 # the commit, and let the solution build it as a project reference.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-TAG="${MOBIUM_VERSION:-v0.1.0-rc1}"
-COMMIT="${MOBIUM_COMMIT:-bcf3501cb8381e3d465170173412c412879352ea}"
+source "$HERE/../../ci/android/mobium-version.sh"
+TAG="$MOBIUM_VERSION"
+COMMIT="$MOBIUM_COMMIT"
 DEST="$HERE/.mobium-src"
 if [ -d "$DEST/.git" ] && [ "$(git -C "$DEST" rev-parse HEAD)" = "$COMMIT" ]; then
   echo "Mobium client source already at $TAG ($COMMIT)"

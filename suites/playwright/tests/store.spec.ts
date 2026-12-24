@@ -1,4 +1,4 @@
-// What a shopper meets around the purchase: the suite's second shard. The tests'
+// What a shopper meets around the purchase, and on CI the suite's second shard. The tests'
 // names, steps, inputs and expected texts come from suites/common/store-cases.json.
 import { epic, feature, step } from "allure-js-commons";
 import { type CatalogPage, PURCHASE, STORE } from "../pages/store";
@@ -49,8 +49,8 @@ test(tests.quantityLimit.test, { tag }, async ({ store }) => {
   const product = await step("Given the mug is open", async () => (await store.open()).openProduct(item.title));
   await step("When its quantity is raised to 10", () => product.raiseQuantity(input.maxQuantity));
   await step("Then it can't be raised further", () => product.expectNoMore());
-  const cart = await step("And 10 can be added to the cart", async () => {
-    await product.add();
+  await step("When 10 are added to the cart", () => product.add());
+  const cart = await step("Then the cart shows 10 items", async () => {
     const opened = await product.viewCart();
     await opened.expectCartCount(input.maxQuantity);
     return opened;

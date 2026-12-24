@@ -73,6 +73,13 @@ def mobium(installed_apk, request):
             assert status.get("sessions") == [], f"a session is still open: {status}"
 
 
+@pytest.fixture
+def catalog(mobium):
+    """The store's catalog in this test's session, not yet launched."""
+    from screens.morphomarket import CatalogScreen
+    return CatalogScreen(mobium)
+
+
 @pytest.hookimpl(hookwrapper=True, tryfirst=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield

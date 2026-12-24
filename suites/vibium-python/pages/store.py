@@ -45,6 +45,14 @@ class Page:
         label = f"Cart, {count} item{'' if count == 1 else 's'}"
         self.expect("tab_cart", f"!!e && e.getAttribute('aria-label') === {json.dumps(label)}")
 
+    def expect_disabled(self, testid: str) -> None:
+        self.expect(testid, "!!e && e.disabled")
+
+    def view_cart(self) -> "CartPage":
+        self.click("tab_cart")
+        self.expect_visible("cartList")
+        return CartPage(self.page)
+
     def open_orders(self) -> "OrdersPage":
         self.click("tab_orders")
         return OrdersPage(self.page)
@@ -72,21 +80,26 @@ class ProductPage(Page):
         with allure.step(f"Add {quantity} to the cart" + (f", size {size}" if size else "")):
             if size:
                 self.click(f"size_{size}")
-            for _ in range(quantity - 1):
-                self.click("qtyPlus")
-            self.expect_text("qtyValue", str(quantity))
-            self.click("addToCart")
-            self.expect_visible("addedNotice")
+            self.raise_quantity(quantity)
+            self.add()
+
+    def raise_quantity(self, to: int) -> None:
+        """From 1, which a product opens with."""
+        for _ in range(to - 1):
+            self.click("qtyPlus")
+        self.expect_text("qtyValue", str(to))
+
+    def expect_no_more(self) -> None:
+        self.expect_disabled("qtyPlus")
+
+    def add(self) -> None:
+        self.click("addToCart")
+        self.expect_visible("addedNotice")
 
     def back_to_catalog(self) -> CatalogPage:
         self.click("backBtn")
         self.expect_visible("catalogList")
         return CatalogPage(self.page)
-
-    def view_cart(self) -> "CartPage":
-        self.click("tab_cart")
-        self.expect_visible("cartList")
-        return CartPage(self.page)
 
 
 class CartPage(Page):
@@ -97,6 +110,24 @@ class CartPage(Page):
 
     def expect_code_message(self, message: str) -> None:
         self.expect_text("codeMessage", message)
+
+    def expect_total(self, amount: str) -> None:
+        self.expect_text("sumTotal", amount)
+
+    def expect_quantity(self, product: str, quantity: int) -> None:
+        self.expect_text(f"lineQty_{product}", str(quantity))
+
+    def expect_no_more(self, product: str) -> None:
+        self.expect_disabled(f"linePlus_{product}")
+
+    def remove_last(self, product: str) -> None:
+        """Taking one from a line of one asks first."""
+        self.click(f"lineMinus_{product}")
+        self.click("removeConfirm")
+
+    def expect_empty(self, message: str) -> None:
+        self.expect_text("emptyCart", message)
+        self.expect_visible("emptyCart")
 
     def checkout(self) -> "CheckoutPages":
         self.click("checkoutBtn")
@@ -142,6 +173,10 @@ class ReviewPage(Page):
         for name, amount in amounts.items():
             self.expect_text(self.SUMMARY[name], amount)
 
+    def expect_payment_error(self, message: str) -> None:
+        self.expect_text("paymentError", message)
+        self.expect_visible("paymentError")
+
     def place_order(self) -> "ConfirmationPage":
         self.click("placeOrder")
         return ConfirmationPage(self.page)
@@ -149,8 +184,16 @@ class ReviewPage(Page):
 
 class ConfirmationPage(Page):
     def expect_placed(self, number: str, total: str) -> None:
-        self.expect_text("orderNumber", f"Order {number} placed")
+        self.expect_number(number)
         self.expect_text("confirmTotal", total)
+
+    def expect_number(self, number: str) -> None:
+        self.expect_text("orderNumber", f"Order {number} placed")
+
+    def keep_shopping(self) -> CatalogPage:
+        self.click("keepShopping")
+        self.expect_visible("catalogList")
+        return CatalogPage(self.page)
 
 
 class OrdersPage(Page):

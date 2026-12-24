@@ -38,9 +38,9 @@ public static class StoreScenarios
         var product = Steps.Run("Given the mug is open", () => OpenMug(s.LaunchFresh()));
         Steps.Run("When its quantity is raised to 10", () => product.RaiseQuantity(Input.MaxQuantity));
         Steps.Run("Then it can't be raised further", product.ExpectNoMore);
-        var cart = Steps.Run("And 10 can be added to the cart", () =>
+        Steps.Run("When 10 are added to the cart", product.Add);
+        var cart = Steps.Run("Then the cart shows 10 items", () =>
         {
-            product.Add();
             var opened = product.ViewCart();
             CartScreen.ExpectCount(s, Input.MaxQuantity);
             return opened;

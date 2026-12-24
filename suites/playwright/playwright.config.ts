@@ -10,6 +10,7 @@ export default defineConfig({
   testDir: "./tests",
   forbidOnly: !!process.env.CI,
   retries: 0, // a flaky test should show up as flaky, not be hidden by retries
+  workers: 1, // the purchase's time is compared, so nothing runs beside it
   reporter: [
     ["list"],
     ["allure-playwright", {
