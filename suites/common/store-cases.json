@@ -1,0 +1,66 @@
+{
+  "about": "The second shard of the sharded suites (Playwright, Selenium MCP and Mobium .NET): what a shopper meets around the purchase, on the web and on Android. Each test reports one top-level Allure step per entry in steps; ci/lib/check_store.py checks that a run holds exactly these tests. The address and the approved card are purchase.json's.",
+  "tag": "store-e2e",
+  "input": {
+    "item": {"product": "mug", "title": "Wait For It Mug"},
+    "unknownCode": "WELCOME99",
+    "onceCode": "WELCOME10",
+    "declinedCard": {"number": "4000 0000 0000 0002", "expiry": "12/30", "cvc": "123", "name": "Ada Lovelace"},
+    "maxQuantity": 10
+  },
+  "expected": {
+    "unknownCode": "That code isn't valid.",
+    "itemTotal": "$16.00",
+    "declined": "Your card was declined.",
+    "emptyCart": "Your cart is empty",
+    "usedCode": "That code has already been used."
+  },
+  "tests": {
+    "unknownCode": {
+      "test": "an unknown discount code says it isn't valid",
+      "steps": [
+        "Given a mug is in the cart",
+        "When the code WELCOME99 is applied",
+        "Then the store says the code isn't valid",
+        "And the total stays the same"
+      ]
+    },
+    "declinedCard": {
+      "test": "a declined card says so and keeps the cart",
+      "steps": [
+        "Given a mug is in the cart",
+        "And checkout is filled in with a card that is declined",
+        "When the order is placed",
+        "Then the store says the card was declined",
+        "And the mug is still in the cart"
+      ]
+    },
+    "quantityLimit": {
+      "test": "the quantity stops at 10",
+      "steps": [
+        "Given the mug is open",
+        "When its quantity is raised to 10",
+        "Then it can't be raised further",
+        "And 10 can be added to the cart",
+        "And the cart can't raise it further"
+      ]
+    },
+    "lastItemRemoved": {
+      "test": "removing the last item empties the cart",
+      "steps": [
+        "Given a mug is in the cart",
+        "When the mug is removed",
+        "Then the cart says it is empty"
+      ]
+    },
+    "codeUsedOnce": {
+      "test": "a one-time code is refused on a second order",
+      "steps": [
+        "Given an order was placed with the code WELCOME10",
+        "And another mug is in the cart",
+        "When the code WELCOME10 is applied",
+        "Then the store says the code was already used"
+      ]
+    }
+  }
+}

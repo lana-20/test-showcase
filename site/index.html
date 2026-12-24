@@ -44,7 +44,7 @@
             <p class="role">Mobile, Web and AI Test Automation</p>
           </div>
         </div>
-        <p class="pitch">Twenty test suites in one repo, across web, mobile, API and AI-agent tooling. Seventeen make the same purchase in the same store, so they can be compared; three run the same tests on the store’s API. They run on every push and every night. Everything on this display is read live from the latest run.</p>
+        <p class="pitch">Twenty test suites in one repo, across web, mobile, API and AI-agent tooling. Seventeen make the same purchase in the same store, so they can be compared; three of those also run a second shard of tests around it. The other three test the store’s API. They run on every push and every night. Everything on this display is read live from the latest run.</p>
         <ul class="links" aria-label="Profiles">
           <li><a class="btn primary" href="#systems">Live suites</a></li>
           <li><a class="btn" href="https://github.com/lana-20">GitHub</a></li>
@@ -100,7 +100,7 @@
           <div>
             <p class="kicker">Live test suites</p>
             <h2 id="systems-title">Twenty suites, one store</h2>
-            <p class="sec-intro">Seventeen suites buy two tees and a mug in Morpho Market, in the <a href="demo/shop/">web store</a> or the <a href="https://github.com/mobiumdev/morpho-market">Android app</a>: the same 15 steps and the same receipt, checked after every run, and nothing else. They use page or screen objects, and start and quit a session of their own per test. The three <a href="#group-api">API suites</a> run the same 77 tests on the store’s API in three languages. No test retries. Each one runs on every push to main and nightly; the results are read from that run. <strong>Replay last run</strong> types out a suite’s latest result, then opens its Allure report. Runs start from CI, not from this page. They cover two layers of the <a href="#pyramid">testing pyramid</a>: traditional automation, and AI through MCP.</p>
+            <p class="sec-intro">Seventeen suites buy two tees and a mug in Morpho Market, in the <a href="demo/shop/">web store</a> or the <a href="https://github.com/mobiumdev/morpho-market">Android app</a>: the same 15 steps and the same receipt, checked after every run. Three of them, <a href="#playwright">Playwright</a>, <a href="#selenium-mcp">Selenium MCP</a> and <a href="#mobium-dotnet">Mobium .NET</a>, are sharded: a second job runs the same five tests around the purchase, and their time below is the purchase’s alone. They all use page or screen objects, and start and quit a session of their own per test. The three <a href="#group-api">API suites</a> run the same 77 tests on the store’s API in three languages. No test retries. Each one runs on every push to main and nightly; the results are read from that run. <strong>Replay last run</strong> types out a suite’s latest result, then opens its Allure report. Runs start from CI, not from this page. They cover two layers of the <a href="#pyramid">testing pyramid</a>: traditional automation, and AI through MCP.</p>
           </div>
         </header>
         <div id="suite-groups">

@@ -131,6 +131,8 @@ public sealed class DeviceSession : IDisposable
     public void ExpectText(string target, string text, int seconds = 10) =>
         WaitFor(target, Until.ExactText(text).Timeout(TimeSpan.FromSeconds(seconds)), $"text \"{text}\"");
 
+    public void ExpectDisabled(string target) => WaitFor(target, Until.Disabled(), "disabled");
+
     static void Step(string method, Action call, params string[] args) =>
         Steps.Run(Describe(method, args), call);
 

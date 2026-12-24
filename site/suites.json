@@ -30,7 +30,7 @@
       "id": "playwright",
       "title": "Playwright · TypeScript",
       "proves": "The purchase with page objects, fixtures and web-first assertions, and no sleeps.",
-      "description": "The test shops in Morpho Market's web store, which CI serves from this repo. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. Page objects own the locators (roles, labels, test ids). The test gets its own browser context, with the store's data empty at the start. Assertions retry until the page settles, so nothing sleeps. On a failure, Allure gets the screenshot and the trace. The same image also runs as a Kubernetes Job on a kind cluster.",
+      "description": "The test shops in Morpho Market's web store, which CI serves from this repo. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A second shard runs at the same time, in a job of its own: five tests around the purchase, the same in all three sharded suites. They cover an unknown code, a declined card, the limit of 10, an emptied cart and a one-time code used twice. A check after each shard fails the suite if a test or a step differs, or if anything else runs. Page objects own the locators (roles, labels, test ids). The test gets its own browser context, with the store's data empty at the start. Assertions retry until the page settles, so nothing sleeps. On a failure, Allure gets the screenshot and the trace. The same image also runs as a Kubernetes Job on a kind cluster.",
       "tags": [
         "TypeScript",
         "@playwright/test",
@@ -58,7 +58,17 @@
       "highlights": [
         "The same 15-step purchase as every other suite",
         "Page objects own every locator: roles, labels and test ids",
-        "The same image also runs as a Kubernetes Job on kind"
+        "Two shards at once: the purchase, and five tests around it"
+      ],
+      "shards": [
+        {
+          "id": "purchase",
+          "label": "Purchase"
+        },
+        {
+          "id": "store",
+          "label": "Around the purchase"
+        }
       ]
     },
     {
@@ -207,7 +217,7 @@
       "id": "mobium-dotnet",
       "title": "Mobium · C# (.NET)",
       "proves": "The purchase through Mobium's .NET client, with the same code under NUnit, xUnit and MSTest.",
-      "description": "A C# test drives Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. Mobium's .NET client is built from the same pinned v0.1.0-rc1 release as the binary. One shared library holds the screen objects, the device session helper and the purchase as a plain method, and three test projects call it, so the runner is the only difference. This result is NUnit's; xUnit and MSTest make the same purchase, each on its own emulator, listed below. A failing test gets a screenshot and the screen map.",
+      "description": "A C# test drives Morpho Market (mobiumdev/morpho-market, pinned v1.0.0 APK, checksum-verified) on an Android 15 emulator. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A second shard runs at the same time, under NUnit, on an emulator of its own: five tests around the purchase, the same in all three sharded suites. They cover an unknown code, a declined card, the limit of 10, an emptied cart and a one-time code used twice. A check after each shard fails the suite if a test or a step differs, or if anything else runs. Mobium's .NET client is built from the same pinned v0.1.0-rc1 release as the binary. One shared library holds the screen objects, the device session helper and the purchase as a plain method, and three test projects call it, so the runner is the only difference. This result is NUnit's; xUnit and MSTest make the same purchase, each on its own emulator, listed below. A failing test gets a screenshot and the screen map.",
       "tags": [
         "C#",
         ".NET 10",
@@ -225,7 +235,7 @@
       "group": "mobile",
       "highlights": [
         "The same 15-step purchase as every other suite",
-        "Mobium's .NET client, built from the pinned release",
+        "Two shards at once: the purchase, and five tests around it",
         "xUnit and MSTest run the same code, each on its own emulator"
       ],
       "extra": [
@@ -238,6 +248,16 @@
           "id": "mobium-dotnet-mstest",
           "label": "The same purchase under MSTest",
           "about": "The same code, called from the MSTest project, on an emulator of its own."
+        }
+      ],
+      "shards": [
+        {
+          "id": "purchase",
+          "label": "Purchase"
+        },
+        {
+          "id": "store",
+          "label": "Around the purchase"
         }
       ]
     },
@@ -337,7 +357,7 @@
       "id": "selenium-mcp",
       "title": "Selenium · MCP",
       "proves": "The purchase through a Selenium MCP server, with the tool calls an agent would make and no model.",
-      "description": "The test starts @angiejones/mcp-selenium, a community server (the Selenium project publishes none), over stdio with the official Python MCP SDK, through the same client as the other MCP suites, and shops in Morpho Market's web store. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A check after the run fails the suite if its steps differ, or if it runs anything else. Page objects own every locator and tool call, and wait for text inside the browser with a promise that WebDriver awaits, never a sleep. The test starts its own server and Chrome session and quits both. Each tool call is an Allure step with its arguments and result attached.",
+      "description": "The test starts @angiejones/mcp-selenium, a community server (the Selenium project publishes none), over stdio with the official Python MCP SDK, through the same client as the other MCP suites, and shops in Morpho Market's web store. It makes one purchase, the one every suite here makes, on the web and on Android: 15 steps, with the same inputs and the same expected amounts, read from one shared file. A second shard runs at the same time, in a job of its own: five tests around the purchase, the same in all three sharded suites. They cover an unknown code, a declined card, the limit of 10, an emptied cart and a one-time code used twice. A check after each shard fails the suite if a test or a step differs, or if anything else runs. Page objects own every locator and tool call, and wait for text inside the browser with a promise that WebDriver awaits, never a sleep. The test starts its own server and Chrome session and quits both. Each tool call is an Allure step with its arguments and result attached.",
       "tags": [
         "Python",
         "MCP SDK + pytest-asyncio",
@@ -353,7 +373,17 @@
       "highlights": [
         "The same 15-step purchase as every other suite",
         "Drives a community Selenium MCP server; Selenium publishes none",
-        "WebDriver locator strategies, with waits inside each call"
+        "Two shards at once: the purchase, and five tests around it"
+      ],
+      "shards": [
+        {
+          "id": "purchase",
+          "label": "Purchase"
+        },
+        {
+          "id": "store",
+          "label": "Around the purchase"
+        }
       ]
     },
     {

@@ -16,11 +16,24 @@ public sealed class ProductScreen(DeviceSession session)
     public ProductScreen AddToCart(string? size = null, int quantity = 1)
     {
         if (size != null) ChooseSize(size);
-        for (var i = 1; i < quantity; i++) session.Tap("testid=qtyPlus");
-        session.ExpectText("testid=qtyValue", quantity.ToString());
+        RaiseQuantity(quantity);
+        Add();
+        return this;
+    }
+
+    /// <summary>From 1, which a product opens with.</summary>
+    public void RaiseQuantity(int to)
+    {
+        for (var i = 1; i < to; i++) session.Tap("testid=qtyPlus");
+        session.ExpectText("testid=qtyValue", to.ToString());
+    }
+
+    public void ExpectNoMore() => session.ExpectDisabled("testid=qtyPlus");
+
+    public void Add()
+    {
         session.Tap("testid=addToCart");
         session.WaitFor("testid=addedNotice");
-        return this;
     }
 
     public CatalogScreen BackToCatalog()
@@ -30,10 +43,5 @@ public sealed class ProductScreen(DeviceSession session)
     }
 
     /// <summary>The tab, not the notice's View cart: the notice leaves after a moment.</summary>
-    public CartScreen ViewCart()
-    {
-        session.Tap("testid=tab_cart");
-        session.WaitFor("testid=cartList");
-        return new CartScreen(session);
-    }
+    public CartScreen ViewCart() => CartScreen.Open(session);
 }

@@ -12,6 +12,9 @@ tests/Showcase.Mobium.MSTest/ MSTest 4 + a small adapter on Allure.Net.Commons (
 fetch-client.sh               checks out the Mobium .NET client source at the pinned tag
 ```
 
+`StoreScenarios.cs` holds the five tests around the purchase, the suite's second shard. Only the NUnit project runs
+them (`SHOWCASE_SHARD=store ci/run-mobium-dotnet.sh`).
+
 `Scenarios.cs` holds the purchase as a plain method. Each test project calls it from one test, so the runner is the
 only difference between the three. It reports the Given, When and Then steps in `suites/common/purchase.json`, and
 waits for each expected text itself. Every device call is an Allure step, and nothing sleeps: Mobium re-resolves and
@@ -34,8 +37,8 @@ The suite uses the setup, parallelism, outcome and Allure rows. The others are f
 | **Allure** | Allure.NUnit (`[AllureNUnit]`) | Allure.Xunit (reporter forced in `xunit.runsettings`) | No adapter exists; `AllureMSTest.cs` writes results through Allure.Net.Commons |
 
 **Why parallelism is off.** There is one emulator, and two tests acting on one screen at once would tap over each
-other. With one test per project that cannot happen today, but a second test class would make it possible in xUnit,
-which runs each class as its own collection, in parallel, by default. So parallelization is turned off for the
+other. In xUnit, which runs each class as its own collection, in parallel, by default, a second test class would make it
+possible. So parallelization is turned off for the
 assembly and in `xunit.runner.json`. NUnit and MSTest are serial by default; the attributes make it explicit.
 
 ## Reporting

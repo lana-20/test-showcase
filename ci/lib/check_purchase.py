@@ -33,16 +33,21 @@ def problem(run: dict) -> "str | None":
     """How this test differs from the purchase, if it does."""
     if run["name"] != PURCHASE["test"]:
         return f"{run['name']!r} is not the purchase, {PURCHASE['test']!r}"
-    if PURCHASE["tag"] not in {l["value"] for l in run.get("labels", []) if l["name"] == "tag"}:
-        return f"the purchase is not tagged {PURCHASE['tag']}"
+    return difference(run, PURCHASE["tag"], PURCHASE["steps"])
+
+
+def difference(run: dict, tag: str, shared: list[str]) -> "str | None":
+    """How this test's tag or steps differ from the shared ones, if they do."""
+    if tag not in {l["value"] for l in run.get("labels", []) if l["name"] == "tag"}:
+        return f"the test is not tagged {tag}"
     steps = [s["name"] for s in run.get("steps", []) if not SESSION.match(s["name"]) and not is_attachment(s)]
-    want = PURCHASE["steps"] if run.get("status") == "passed" else PURCHASE["steps"][:len(steps)]
+    want = shared if run.get("status") == "passed" else shared[:len(steps)]
     if steps == want:
         return None
     at = next((i for i, (a, b) in enumerate(zip(steps, want)) if a != b), min(len(steps), len(want)))
     got = repr(steps[at]) if at < len(steps) else "missing"
     expected = repr(want[at]) if at < len(want) else "nothing more"
-    return f"step {at + 1} is {got}, the purchase says {expected}"
+    return f"step {at + 1} is {got}, the shared test says {expected}"
 
 
 def check(results: pathlib.Path) -> list[str]:

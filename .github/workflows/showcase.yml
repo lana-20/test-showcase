@@ -155,12 +155,21 @@ jobs:
         with: { name: results-rest-assured-api, path: out/, if-no-files-found: warn, retention-days: 14 }
 
   # ---------- Web suites: same image as every other CI ----------
+  # Three suites are sharded, with one job per shard: Playwright, Selenium MCP and
+  # Mobium .NET. The purchase shard compares with every other suite; the store shard
+  # runs the tests around it. The report job merges their results.
   playwright:
-    name: Playwright · GitHub Actions
+    name: Playwright · ${{ matrix.shard }} shard
     needs: images
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions: { contents: read, packages: read }
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [purchase, store]
+    env:
+      SHOWCASE_SHARD: ${{ matrix.shard }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: docker/login-action@v4.8.0
@@ -168,7 +177,7 @@ jobs:
       - run: ci/docker-run.sh playwright --ipc=host
       - uses: actions/upload-artifact@v7.0.2
         if: always()
-        with: { name: results-playwright, path: out/, if-no-files-found: warn, retention-days: 14 }
+        with: { name: "results-playwright-${{ matrix.shard }}", path: out/, if-no-files-found: warn, retention-days: 14 }
 
   vibium-python:
     name: Vibium Python · GitHub Actions (GitLab CI when connected)
@@ -265,9 +274,15 @@ jobs:
         with: { name: "${{ matrix.suite }}-test-folders", path: suites/browser-cli/test-results/, if-no-files-found: ignore, retention-days: 14 }
 
   selenium-mcp:
-    name: Selenium MCP · GitHub Actions
+    name: Selenium MCP · ${{ matrix.shard }} shard
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [purchase, store]
+    env:
+      SHOWCASE_SHARD: ${{ matrix.shard }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.1.0
@@ -281,7 +296,7 @@ jobs:
       - run: ci/run-selenium-mcp.sh   # Selenium Manager finds the runner's Chrome and its driver
       - uses: actions/upload-artifact@v7.0.2
         if: always()
-        with: { name: results-selenium-mcp, path: out/, if-no-files-found: warn, retention-days: 14 }
+        with: { name: "results-selenium-mcp-${{ matrix.shard }}", path: out/, if-no-files-found: warn, retention-days: 14 }
 
   appium-mcp:
     name: Appium MCP · Android emulator
@@ -589,18 +604,20 @@ jobs:
   # The same purchase under each .NET test runner, each on its own emulator.
   # NUnit's is the suite's result; the card lists the other two under it.
   mobium-dotnet:
-    name: Mobium · C# (.NET) · ${{ matrix.runner }}
+    name: Mobium · C# (.NET) · ${{ matrix.runner }}${{ matrix.shard && format(' · {0} shard', matrix.shard) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { runner: NUnit, results: mobium-dotnet }
+          - { runner: NUnit, shard: purchase, results: mobium-dotnet-purchase }
+          - { runner: NUnit, shard: store, results: mobium-dotnet-store }
           - { runner: xUnit, results: mobium-dotnet-xunit }
           - { runner: MSTest, results: mobium-dotnet-mstest }
     env:
       RUNNERS: ${{ matrix.runner }}
+      SHOWCASE_SHARD: ${{ matrix.shard }}
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Enable KVM
@@ -768,6 +785,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: ci/carry_over.sh collected playwright-kernel vibium-python-kernel firebase-robo
+      - name: Combine the sharded suites' status files
+        run: python3 ci/lib/merge_shards.py --status collected/status --results collected/allure-results
       - uses: actions/setup-java@v6.3.0
         with: { distribution: temurin, java-version: "21" }
       - name: Install Allure 2 commandline

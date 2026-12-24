@@ -11,6 +11,33 @@ public sealed class CartScreen(DeviceSession session)
     public static void ExpectCount(DeviceSession session, int count) =>
         session.WaitFor($"label=\"Cart, {count} item{(count == 1 ? "" : "s")}\"");
 
+    public static CartScreen Open(DeviceSession session)
+    {
+        session.Tap("testid=tab_cart");
+        session.WaitFor("testid=cartList");
+        return new CartScreen(session);
+    }
+
+    public void ExpectTotal(string amount)
+    {
+        session.ScrollTo("testid=sumTotal");
+        session.ExpectText("testid=sumTotal", amount);
+    }
+
+    public void ExpectQuantity(string product, int quantity) =>
+        session.ExpectText($"testid=lineQty_{product}", quantity.ToString());
+
+    public void ExpectNoMore(string product) => session.ExpectDisabled($"testid=linePlus_{product}");
+
+    /// <summary>Taking one from a line of one asks first.</summary>
+    public void RemoveLast(string product)
+    {
+        session.Tap($"testid=lineMinus_{product}");
+        session.Tap("testid=removeConfirm");
+    }
+
+    public void ExpectEmpty(string message) => session.ExpectText("testid=emptyCart", message);
+
     public void ApplyCode(string code)
     {
         session.Fill("testid=codeField", code);

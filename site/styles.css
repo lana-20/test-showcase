@@ -221,6 +221,8 @@ a.chip:hover { background: var(--g, var(--wire)); color: var(--on-fill); }
 .meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 14px; }
 .meta dt { font: 600 13px/1.5 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
 .meta dd { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.shards { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.shards li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-left: 3px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: auto; }
 .actions a { font: 600 14px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; padding: 10px 0; color: var(--g); }
 .replay { min-height: 44px; padding: 0 16px; border: 0; cursor: pointer; background: var(--g); color: var(--on-fill); font: 600 14px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; clip-path: var(--cut); }

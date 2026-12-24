@@ -147,7 +147,7 @@
     const rows = [
       ["Ran on", ranOn(status, suite, ci)],
       ["Last run", status ? el("span", { text: `${when(status.finished_at)} · ${ago(status.finished_at)}` }) : null],
-      ["Duration", status ? duration(status.duration_ms) : null],
+      [status?.shards ? "Purchase" : "Duration", status ? duration(status.duration_ms) : null],
       ["Commit", status?.commit ? el("a", { href: `${REPO}/commit/${status.commit}` }, el("code", { text: status.commit.slice(0, 7) })) : null],
       ["Image", image ? el("code", { text: image.replace(/:[0-9a-f]{40}$/, "") })
         : el("span", { class: "muted", text: suite.noImage ?? "Runs on the emulator host" })],
@@ -155,6 +155,7 @@
     const dl = node.querySelector(".meta");
     for (const [k, v] of rows) if (v) dl.append(el("dt", { text: k }), el("dd", {}, v));
 
+    if (status?.shards) dl.after(shardList(suite, status));
     const actions = node.querySelector(".actions");
     if (status) actions.append(replayButton(node, suite, status));
     if (status || !suite.optional) actions.append(el("a", { class: "report", href: `reports/${suite.id}/`, text: "Open Allure report" }));
@@ -169,6 +170,15 @@
       extraList.append(el("li", {}, row, x.about ? el("span", { class: "muted", text: x.about }) : null));
     });
     return node;
+  }
+
+  // How each shard of a sharded suite did. They ran at the same time.
+  function shardList(suite, status) {
+    return el("ul", { class: "shards", "aria-label": "Shards" }, ...suite.shards.map((shard) => {
+      const ran = status.shards.find((s) => s.id === shard.id);
+      return el("li", {}, el("span", { class: `lamp ${state(ran)}` }), el("strong", { text: shard.label }),
+        el("span", { class: "tally", text: ran ? `${ran.passed}/${ran.total} · ${duration(ran.duration_ms) ?? "–"}` : "No report" }));
+    }));
   }
 
   // The schematic: one orbit per group, the fewest suites inside; one node per suite.
@@ -317,7 +327,7 @@
         if (st) {
           const blocks = [["p", st.passed], ["f", failedOf(st)], ["s", st.skipped || 0]];
           for (const [k, n] of blocks) for (let j = 0; j < n; j++) cells.append(el("i", { class: k }));
-          sum += st.duration_ms || 0;
+          sum += (st.shards ?? [st]).reduce((ms, s) => ms + (s.duration_ms || 0), 0);
         }
         list.append(el("li", { class: `c-${group.id}`, style: `--g:var(--g-${group.id})` },
           el("a", { href: `#${s.id}` }, s.title),

@@ -15,7 +15,7 @@ cd "$SUITE_DIR"
 [ -d node_modules ] || npm ci --no-audit --no-fund
 log "Running Playwright on Kernel session $KERNEL_SESSION_ID"
 set +e
-KERNEL_CDP_URL="$KERNEL_CDP_URL" ALLURE_RESULTS_DIR="$RESULTS" timeout 600 npx playwright test --workers=1
+KERNEL_CDP_URL="$KERNEL_CDP_URL" ALLURE_RESULTS_DIR="$RESULTS" timeout 600 npx playwright test tests/purchase.spec.ts --workers=1
 code=$?
 set -e
 finish $code

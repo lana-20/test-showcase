@@ -18,6 +18,8 @@ public sealed class ReviewScreen(DeviceSession session)
         return new OrderScreens(session);
     }
 
+    public void ExpectPaymentError(string message) => session.ExpectText("testid=paymentError", message);
+
     void ExpectAmount(string testId, string amount)
     {
         session.ScrollTo($"testid={testId}");

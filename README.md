@@ -14,9 +14,9 @@ suites use [the app](https://github.com/mobiumdev/morpho-market).
 - [`suites/common/purchase.json`](suites/common/purchase.json) holds the steps, worded as Given, When and Then, the
   inputs and the expected texts. Every purchase suite reads it.
 - [`ci/lib/check_purchase.py`](ci/lib/check_purchase.py) reads each purchase suite's Allure results after the run. It fails the
-  suite if a step is missing, renamed or out of order, or if the suite runs anything else.
+  suite if a step is missing, renamed or out of order, or if anything else runs with it.
 
-So each of them is one test, and what differs is the tool. Two suites run that test more than once. Selenium BiDi counts
+So what differs is the tool. Two suites run the purchase more than once. Selenium BiDi counts
 Chrome, since the other web suites use Chrome or Chromium, and lists Firefox and Edge separately. Mobium .NET counts
 NUnit and lists xUnit and MSTest separately.
 
@@ -63,6 +63,19 @@ Extra legs:
 
 The Kernel and Firebase legs show "ready, pending account" until their keys exist. Free open-source programs from
 device clouds are written up, but not applied for, in [docs/cloud-oss-programs.md](docs/cloud-oss-programs.md).
+
+## Two shards
+
+Three of these suites are sharded on CI: Playwright, Selenium MCP and Mobium .NET (NUnit). Each runs as two jobs at once:
+
+| Shard | Runs | Shared file | Check |
+| --- | --- | --- | --- |
+| `purchase` | The purchase, as above | `suites/common/purchase.json` | `ci/lib/check_purchase.py` |
+| `store` | Five tests around it: an unknown code, a declined card, the limit of 10, an emptied cart, a one-time code used twice | [`suites/common/store-cases.json`](suites/common/store-cases.json) | [`ci/lib/check_store.py`](ci/lib/check_store.py) |
+
+[`ci/lib/merge_shards.py`](ci/lib/merge_shards.py) makes the two results one. A shard that reports nothing makes the
+suite an error. The site compares the purchase's time only. `SHOWCASE_SHARD=store ci/run-playwright.sh` runs the store
+shard; without it, a run script runs the purchase.
 
 ## How it fits together
 
