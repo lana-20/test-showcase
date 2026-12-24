@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Lana Begunova · SDET: Mobile, Web and AI Test Automation</title>
-  <meta name="description" content="Lana Begunova, SDET. Seventeen live test suites that make the same purchase: Playwright, Vibium, Appium, Selenium WebDriver BiDi, Mobilewright and Mobium (Python and C#); the Vibium, Playwright, Selenium, Appium, Mobilewright and Mobium MCP servers; and the playwright-cli, vibium, Mobilewright and Mobium CLIs. They run on five CI systems and Kubernetes, with Allure reports.">
+  <meta name="description" content="Lana Begunova, SDET. Twenty live test suites. Seventeen make the same purchase: Playwright, Vibium, Appium, Selenium WebDriver BiDi, Mobilewright and Mobium (Python and C#); the Vibium, Playwright, Selenium, Appium, Mobilewright and Mobium MCP servers; and the playwright-cli, vibium, Mobilewright and Mobium CLIs. Three test the store’s API, with Playwright, Requests and REST Assured. They run on five CI systems and Kubernetes, with Allure reports.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,7 +44,7 @@
             <p class="role">Mobile, Web and AI Test Automation</p>
           </div>
         </div>
-        <p class="pitch">Seventeen test suites in one repo, across web, mobile and AI-agent tooling. Each one makes the same purchase in the same store, so they can be compared. They run on every push and every night. Everything on this display is read live from the latest run.</p>
+        <p class="pitch">Twenty test suites in one repo, across web, mobile, API and AI-agent tooling. Seventeen make the same purchase in the same store, so they can be compared; three of those also run a second shard of tests around it. The other three test the store’s API. They run on every push and every night. Everything on this display is read live from the latest run.</p>
         <ul class="links" aria-label="Profiles">
           <li><a class="btn primary" href="#systems">Live suites</a></li>
           <li><a class="btn" href="https://github.com/lana-20">GitHub</a></li>
@@ -59,6 +59,7 @@
           <li><span class="ring c-web"></span>Web</li>
           <li><span class="ring c-mobile"></span>Mobile</li>
           <li><span class="ring c-agent"></span>Agent tooling</li>
+          <li><span class="ring c-api"></span>API</li>
         </ul>
         <ul class="legend" aria-label="Status colours">
           <li><span class="lamp nominal"></span>Nominal: passed</li>
@@ -86,7 +87,7 @@
 
     <div class="wrap">
       <section class="pnl runs c-agent" aria-labelledby="runs-title">
-        <div class="pnl-h"><h2 id="runs-title">Test matrix: one purchase per suite</h2><span class="code" id="runs-code"></span></div>
+        <div class="pnl-h"><h2 id="runs-title">Test matrix: one block per test</h2><span class="code" id="runs-code"></span></div>
         <ul class="run-rows" id="run-rows">
           <li class="runs-head" aria-hidden="true"><span>Suite</span><span>Tests</span><span>Passed</span><span>Time</span></li>
         </ul>
@@ -98,8 +99,8 @@
         <header class="sec-h">
           <div>
             <p class="kicker">Live test suites</p>
-            <h2 id="systems-title">Seventeen suites, one purchase</h2>
-            <p class="sec-intro">Every suite buys two tees and a mug in Morpho Market, in the <a href="demo/shop/">web store</a> or the <a href="https://github.com/mobiumdev/morpho-market">Android app</a>: the same 15 steps and the same receipt, checked after every run, and nothing else. Every suite uses page or screen objects, starts and quits its own session per test, and never sleeps or retries. Each one runs on every push to main and nightly; the results are read from that run. <strong>Replay last run</strong> types out a suite’s latest result, then opens its Allure report. Runs start from CI, not from this page. They cover two layers of the <a href="#pyramid">testing pyramid</a>: traditional automation, and AI through MCP.</p>
+            <h2 id="systems-title">Twenty suites, one store</h2>
+            <p class="sec-intro">Seventeen suites buy two tees and a mug in Morpho Market, in the <a href="demo/shop/">web store</a> or the <a href="https://github.com/mobiumdev/morpho-market">Android app</a>: the same 15 steps and the same receipt, checked after every run. Three of them, <a href="#playwright">Playwright</a>, <a href="#selenium-mcp">Selenium MCP</a> and <a href="#mobium-dotnet">Mobium .NET</a>, are sharded: a second job runs the same five tests around the purchase, and their time below is the purchase’s alone. They all use page or screen objects, and start and quit a session of their own per test. The three <a href="#group-api">API suites</a> run the same 77 tests on the store’s API in three languages. No test retries. Each one runs on every push to main and nightly; the results are read from that run. <strong>Replay last run</strong> types out a suite’s latest result, then opens its Allure report. Runs start from CI, not from this page. They cover two layers of the <a href="#pyramid">testing pyramid</a>: traditional automation, and AI through MCP.</p>
           </div>
         </header>
         <div id="suite-groups">
@@ -134,7 +135,7 @@
             <span class="kind">Deterministic</span>
             <h3>Traditional automation</h3>
             <p class="q">Did the workflow behave exactly as expected?</p>
-            <p>Here: the other eleven suites on this page, through the <a href="#playwright">Playwright</a>, <a href="#selenium-bidi">Selenium</a>, <a href="#appium-java">Appium</a>, <a href="#vibium-python">Vibium</a>, <a href="#mobilewright">Mobilewright</a> and <a href="#mobium">Mobium</a> APIs and CLIs.</p>
+            <p>Here: the other eleven purchase suites, through the <a href="#playwright">Playwright</a>, <a href="#selenium-bidi">Selenium</a>, <a href="#appium-java">Appium</a>, <a href="#vibium-python">Vibium</a>, <a href="#mobilewright">Mobilewright</a> and <a href="#mobium">Mobium</a> APIs and CLIs; and the three <a href="#group-api">API suites</a>.</p>
           </li>
           <li style="--c: var(--nominal); --w: 100%">
             <span class="kind">Deterministic</span>
@@ -219,6 +220,14 @@
             </ul>
           </div>
           <div class="pnl">
+            <div class="pnl-h"><h3>API</h3></div>
+            <ul class="chips">
+              <li><a class="chip" href="#playwright-api">Playwright</a></li>
+              <li><a class="chip" href="#requests-api">Requests</a></li>
+              <li><a class="chip" href="#rest-assured-api">REST Assured</a></li>
+            </ul>
+          </div>
+          <div class="pnl">
             <div class="pnl-h"><h3>AI and agents</h3></div>
             <ul class="chips">
               <li><a class="chip" href="#vibium-mcp">MCP</a></li>
@@ -300,7 +309,7 @@
           </div>
         </header>
         <ol class="flow">
-          <li class="stage"><span class="lbl">Source</span><strong>One repo, seventeen run scripts</strong><span>ci/run-&lt;suite&gt;.sh, plus the web store the web suites shop in</span></li>
+          <li class="stage"><span class="lbl">Source</span><strong>One repo, a run script per suite</strong><span>ci/run-&lt;suite&gt;.sh, plus the web store and its API</span></li>
           <li class="stage"><span class="lbl">Images</span><strong>Docker images on GHCR</strong><span>Built on every push to main; Compose and kind use the same images</span></li>
           <li class="stage"><span class="lbl">Run</span><strong>Five CIs and Kubernetes</strong><span>GitHub Actions, GitLab CI, Jenkins, Azure Pipelines, CircleCI and kind; each suite names its own</span></li>
           <li class="stage"><span class="lbl">Report</span><strong>Allure, with history</strong><span>One report per suite, with trends kept across runs</span></li>

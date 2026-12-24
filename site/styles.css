@@ -3,7 +3,7 @@
            blocks, counter tiles, wireframe schematics, vector type
    PICTURE the systems schematic (every suite a node on its group's orbit) and the test matrix
            (every test a block, like a deck-by-system status grid)
-   COLOUR  indigo ground with a violet glow; groups: cyan web, magenta mobile, violet agent;
+   COLOUR  indigo ground with a violet glow; groups: cyan web, magenta mobile, violet agent, yellow API;
            status only: green passed, orange broke, red failed, grey no run
    TYPE    Chakra Petch (display and labels) + IBM Plex Sans (text) + IBM Plex Mono (readouts)
    LAYOUT  laptop: operator | schematic | telemetry across the first screen, test matrix beneath;
@@ -23,6 +23,7 @@
   --g-web: #33d6ff;
   --g-mobile: #ff5ce1;
   --g-agent: #9d8bff;
+  --g-api: #ffe45c;
   --nominal: #3dff9a;
   --caution: #ff9f2e;
   --critical: #ff4d5e;
@@ -98,6 +99,7 @@ code { font: 13px/1.4 var(--mono); overflow-wrap: anywhere; }
 .c-web { --g: var(--g-web); }
 .c-mobile { --g: var(--g-mobile); }
 .c-agent { --g: var(--g-agent); }
+.c-api { --g: var(--g-api); }
 .c-ok { --g: var(--nominal); }
 
 /* First screen */
@@ -122,7 +124,7 @@ code { font: 13px/1.4 var(--mono); overflow-wrap: anywhere; }
 .btn.primary { background: var(--g-web); color: var(--on-fill); }
 .btn.primary:hover { background: #a5efff; color: var(--on-fill); }
 
-.fig { position: relative; flex: 1; min-height: 360px; }
+.fig { position: relative; flex: 1; min-height: 480px; }
 .fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .fig text { font: 500 13px var(--display); letter-spacing: .04em; fill: var(--ink); paint-order: stroke; stroke: var(--glass); stroke-width: 4px; }
 .fig .core-n { font: 600 30px var(--mono); fill: var(--nominal); }
@@ -219,6 +221,8 @@ a.chip:hover { background: var(--g, var(--wire)); color: var(--on-fill); }
 .meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 14px; }
 .meta dt { font: 600 13px/1.5 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
 .meta dd { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.shards { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.shards li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-left: 3px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: auto; }
 .actions a { font: 600 14px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; padding: 10px 0; color: var(--g); }
 .replay { min-height: 44px; padding: 0 16px; border: 0; cursor: pointer; background: var(--g); color: var(--on-fill); font: 600 14px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; clip-path: var(--cut); }

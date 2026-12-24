@@ -2,20 +2,21 @@
 
 **Live site: https://lana-20.github.io/test-showcase** · [All reports](https://lana-20.github.io/test-showcase/reports/) · [Web store](https://lana-20.github.io/test-showcase/demo/shop/)
 
-Seventeen suites that run the same end-to-end test with different tools, so the tools can be compared. Each one runs from one script and publishes an Allure report with history to GitHub Pages.
+Seventeen suites that run the same end-to-end test with different tools, so the tools can be compared, and three
+that run the same API tests in three languages. Each one runs from one script and publishes an Allure report with history to GitHub Pages.
 
 ## One purchase, every suite
 
-Every suite buys two Logo Tees and a mug in Morpho Market with a discount code: 15 steps, the same inputs, and the
+Every purchase suite buys two Logo Tees and a mug in Morpho Market with a discount code: 15 steps, the same inputs, and the
 same receipt, down to the cent. Web suites use the store's web version, [`demo-app/shop/`](demo-app/shop/); Android
 suites use [the app](https://github.com/mobiumdev/morpho-market).
 
 - [`suites/common/purchase.json`](suites/common/purchase.json) holds the steps, worded as Given, When and Then, the
-  inputs and the expected texts. Every suite reads it.
-- [`ci/lib/check_purchase.py`](ci/lib/check_purchase.py) reads each suite's Allure results after the run. It fails the
-  suite if a step is missing, renamed or out of order, or if the suite runs anything else.
+  inputs and the expected texts. Every purchase suite reads it.
+- [`ci/lib/check_purchase.py`](ci/lib/check_purchase.py) reads each purchase suite's Allure results after the run. It fails the
+  suite if a step is missing, renamed or out of order, or if anything else runs with it.
 
-So every suite is one test, and what differs is the tool. Two suites run that test more than once. Selenium BiDi counts
+So what differs is the tool. Two suites run the purchase more than once. Selenium BiDi counts
 Chrome, since the other web suites use Chrome or Chromium, and lists Firefox and Edge separately. Mobium .NET counts
 NUnit and lists xUnit and MSTest separately.
 
@@ -25,7 +26,7 @@ The suites follow the AI-enhanced testing pyramid, with deterministic and agenti
 | --- | --- | --- | --- |
 | Human QA | Human | Is this actually good? | Root-caused issues filed against [Vibium](https://github.com/VibiumDev/vibium) |
 | Vibe checks (AI and MCP) | Agentic, AI | Does the app still feel sane after changes? | The six MCP suites here, and [Mobium's agent evals](https://github.com/mobiumdev/mobium-evals) |
-| Traditional automation | Deterministic | Did the workflow behave exactly as expected? | The other eleven suites here: APIs and CLIs |
+| Traditional automation | Deterministic | Did the workflow behave exactly as expected? | The other eleven purchase suites here, through APIs and CLIs, and the three [API suites](#the-stores-api) |
 | Unit and integration | Deterministic | Did the code behave correctly? | Each tool's own repo |
 
 Deterministic tests guard correctness, AI guards sanity, and humans guard intent. See [the article](https://medium.com/womenintechnology/ai-testing-isnt-replacing-deterministic-tests-it-s-replacing-manual-eyeballing-512c9c1274ee).
@@ -62,6 +63,19 @@ Extra legs:
 
 The Kernel and Firebase legs show "ready, pending account" until their keys exist. Free open-source programs from
 device clouds are written up, but not applied for, in [docs/cloud-oss-programs.md](docs/cloud-oss-programs.md).
+
+## Two shards
+
+Three of these suites are sharded on CI: Playwright, Selenium MCP and Mobium .NET (NUnit). Each runs as two jobs at once:
+
+| Shard | Runs | Shared file | Check |
+| --- | --- | --- | --- |
+| `purchase` | The purchase, as above | `suites/common/purchase.json` | `ci/lib/check_purchase.py` |
+| `store` | Five tests around it: an unknown code, a declined card, the limit of 10, an emptied cart, a one-time code used twice | [`suites/common/store-cases.json`](suites/common/store-cases.json) | [`ci/lib/check_store.py`](ci/lib/check_store.py) |
+
+[`ci/lib/merge_shards.py`](ci/lib/merge_shards.py) makes the two results one. A shard that reports nothing makes the
+suite an error. The site compares the purchase's time only. `SHOWCASE_SHARD=store ci/run-playwright.sh` runs the store
+shard; without it, a run script runs the purchase.
 
 ## How it fits together
 
@@ -154,7 +168,7 @@ their MCP servers are their only agent-facing surface here.
 
 `demo-app/shop/` is a web version of [Morpho Market](https://github.com/mobiumdev/morpho-market) (Apache-2.0): the
 same products, prices, discount codes and test IDs as the app. It is plain HTML, CSS and JavaScript, with no build
-and no backend, and keeps the cart and the orders in the browser's `localStorage`. Its arithmetic is checked against
+and needs no backend: it keeps the cart and the orders in the browser's `localStorage`. Its arithmetic is checked against
 the app's own pricing cases.
 
 ```sh
@@ -164,6 +178,33 @@ node demo-app/serve.mjs                 # http://127.0.0.1:8080/shop/
 
 It can also carry bugs on purpose. `/shop/?bugs=tax-before-discount` charges too much tax; `store.js` lists them all.
 `SHOP_BUGS=tax-before-discount ci/run-playwright.sh` runs a suite on a broken store, where it must fail.
+
+### The store's API
+
+`node demo-app/serve.mjs` also serves a REST API at `/api/`: products, accounts, sessions, a cart and orders. Its
+rules are the web store's own `store.js`, so both price an order the same way. It keeps everything in memory. The web
+store doesn't call it, and the public copy on GitHub Pages doesn't include it.
+
+Three API suites run the same 77 tests against it, with no browser:
+
+| Suite | Stack | Language of |
+|---|---|---|
+| [`playwright-api`](suites/playwright-api/) | TypeScript, Playwright's request context | Playwright · TypeScript |
+| [`requests-api`](suites/requests-api/) | Python, Requests, pytest | Vibium · Python |
+| [`rest-assured-api`](suites/rest-assured-api/) | Java 21, REST Assured 7, JUnit 5, Maven | Selenium WebDriver BiDi · Java |
+
+Vibium and Selenium drive browsers and have no API client, so their languages' own HTTP tools are used. The tests are
+the suites' purchase, the store's pricing cases, who may see what, refused carts and cards, and an order sent twice.
+[`suites/common/api-cases.json`](suites/common/api-cases.json) holds their names and shared requests, and
+[`ci/lib/check_api.py`](ci/lib/check_api.py) fails a suite that skips one or adds one. They aren't among the seventeen
+suites, which run the purchase and nothing else. GitHub Actions runs them on every push to main and nightly.
+
+```sh
+ci/run-playwright-api.sh      # each starts the store itself; set DEMO_URL to use another server
+pip install -r suites/requests-api/requirements.txt && ci/run-requests-api.sh
+ci/run-rest-assured-api.sh    # needs a JDK 21; the Maven wrapper fetches Maven
+SHOP_BUGS=declined-succeeds ci/run-playwright-api.sh   # a broken store: the tests must fail
+```
 
 ### The Android app under test
 

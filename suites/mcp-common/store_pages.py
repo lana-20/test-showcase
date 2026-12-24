@@ -78,10 +78,18 @@ class Page:
     async def expect_visible(self, testid: str, visible: bool = True) -> None:
         await self._expect(f"{testid} visible", testid, "!!e && e.getClientRects().length > 0", visible)
 
+    async def expect_disabled(self, testid: str) -> None:
+        await self._expect(f"{testid} disabled", testid, "e?.disabled", True)
+
     async def expect_cart_count(self, count: int) -> None:
         """The Cart link says its count in its name, as a screen reader reads it."""
         await self._expect("Cart link", "tab_cart", "e?.getAttribute('aria-label')",
                            f"Cart, {count} item{'' if count == 1 else 's'}")
+
+    async def view_cart(self) -> "CartPage":
+        await self.browser.click(Element("tab_cart", "link", "Cart, ", prefix=True))
+        await self.expect_visible("cartList")
+        return CartPage(self.browser)
 
     async def open_orders(self) -> "OrdersPage":
         await self.browser.click(Element("tab_orders", "link", "Orders"))
@@ -110,21 +118,26 @@ class ProductPage(Page):
         with allure.step(f"Add {quantity} to the cart" + (f", size {size}" if size else "")):
             if size:
                 await self.browser.click(Element(f"size_{size}", "button", size))
-            for _ in range(quantity - 1):
-                await self.browser.click(Element("qtyPlus", "button", "One more"))
-            await self.expect_text("qtyValue", str(quantity))
-            await self.browser.click(Element("addToCart", "button", "Add to cart"))
-            await self.expect_visible("addedNotice")
+            await self.raise_quantity(quantity)
+            await self.add()
+
+    async def raise_quantity(self, to: int) -> None:
+        """From 1, which a product opens with."""
+        for _ in range(to - 1):
+            await self.browser.click(Element("qtyPlus", "button", "One more"))
+        await self.expect_text("qtyValue", str(to))
+
+    async def expect_no_more(self) -> None:
+        await self.expect_disabled("qtyPlus")
+
+    async def add(self) -> None:
+        await self.browser.click(Element("addToCart", "button", "Add to cart"))
+        await self.expect_visible("addedNotice")
 
     async def back_to_catalog(self) -> CatalogPage:
         await self.browser.click(Element("backBtn", "link", "Back"))
         await self.expect_visible("catalogList")
         return CatalogPage(self.browser)
-
-    async def view_cart(self) -> "CartPage":
-        await self.browser.click(Element("tab_cart", "link", "Cart, ", prefix=True))
-        await self.expect_visible("cartList")
-        return CartPage(self.browser)
 
 
 class CartPage(Page):
@@ -135,6 +148,25 @@ class CartPage(Page):
 
     async def expect_code_message(self, message: str) -> None:
         await self.expect_text("codeMessage", message)
+
+    async def expect_total(self, amount: str) -> None:
+        await self.expect_text("sumTotal", amount)
+
+    async def expect_quantity(self, product: str, quantity: int) -> None:
+        await self.expect_text(f"lineQty_{product}", str(quantity))
+
+    async def expect_no_more(self, product: str) -> None:
+        await self.expect_disabled(f"linePlus_{product}")
+
+    async def remove_last(self, product: str, title: str) -> None:
+        """Taking one from a line of one asks first."""
+        with allure.step(f"Remove {title}"):
+            await self.browser.click(Element(f"lineMinus_{product}", "button", f"One fewer {title}"))
+            await self.browser.click(Element("removeConfirm", "button", "Remove"))
+
+    async def expect_empty(self, message: str) -> None:
+        await self.expect_text("emptyCart", message)
+        await self.expect_visible("emptyCart")
 
     async def checkout(self) -> "CheckoutPages":
         await self.browser.click(Element("checkoutBtn", "button", "Checkout"))
@@ -185,6 +217,10 @@ class ReviewPage(Page):
         for name, amount in amounts.items():
             await self.expect_text(self.SUMMARY[name], amount)
 
+    async def expect_payment_error(self, message: str) -> None:
+        await self.expect_text("paymentError", message)
+        await self.expect_visible("paymentError")
+
     async def place_order(self) -> "ConfirmationPage":
         await self.browser.click(Element("placeOrder", "button", "Place order"))
         return ConfirmationPage(self.browser)
@@ -192,8 +228,16 @@ class ReviewPage(Page):
 
 class ConfirmationPage(Page):
     async def expect_placed(self, number: str, total: str) -> None:
-        await self.expect_text("orderNumber", f"Order {number} placed")
+        await self.expect_number(number)
         await self.expect_text("confirmTotal", total)
+
+    async def expect_number(self, number: str) -> None:
+        await self.expect_text("orderNumber", f"Order {number} placed")
+
+    async def keep_shopping(self) -> CatalogPage:
+        await self.browser.click(Element("keepShopping", "link", "Keep shopping"))
+        await self.expect_visible("catalogList")
+        return CatalogPage(self.browser)
 
 
 class OrdersPage(Page):

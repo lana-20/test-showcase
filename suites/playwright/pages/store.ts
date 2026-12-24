@@ -24,6 +24,14 @@ export const PURCHASE: {
   };
 } = JSON.parse(readFileSync(join(__dirname, "../../common/purchase.json"), "utf8"));
 
+/** The tests around the purchase, the suite's second shard. */
+export const STORE: {
+  tag: string;
+  input: { item: { product: string; title: string }; unknownCode: string; onceCode: string; declinedCard: Card; maxQuantity: number };
+  expected: Record<"unknownCode" | "itemTotal" | "declined" | "emptyCart" | "usedCode", string>;
+  tests: Record<"unknownCode" | "declinedCard" | "quantityLimit" | "lastItemRemoved" | "codeUsedOnce", { test: string; steps: string[] }>;
+} = JSON.parse(readFileSync(join(__dirname, "../../common/store-cases.json"), "utf8"));
+
 abstract class Page {
   constructor(protected readonly page: BrowserPage) {}
 
@@ -35,6 +43,12 @@ abstract class Page {
   /** The Cart link says its count in its name, as a screen reader reads it. */
   async expectCartCount(count: number) {
     await expect(this.page.getByTestId("tab_cart")).toHaveAccessibleName(`Cart, ${count} item${count === 1 ? "" : "s"}`);
+  }
+
+  async viewCart() {
+    await this.page.getByRole("link", { name: /^Cart, / }).click();
+    await expect(this.page.getByTestId("cartList")).toBeVisible();
+    return new CartPage(this.page);
   }
 
   async openOrders() {
@@ -70,23 +84,28 @@ export class ProductPage extends Page {
   async addToCart({ size, quantity = 1 }: { size?: string; quantity?: number } = {}) {
     await step(`Add ${quantity} to the cart${size ? `, size ${size}` : ""}`, async () => {
       if (size) await this.button(size).click();
-      for (let i = 1; i < quantity; i++) await this.button("One more").click();
-      await this.expectText("qtyValue", String(quantity));
-      await this.button("Add to cart").click();
-      await expect(this.page.getByTestId("addedNotice")).toBeVisible();
+      await this.raiseQuantity(quantity);
+      await this.add();
     });
     return this;
+  }
+
+  /** From 1, which a product opens with. */
+  async raiseQuantity(to: number) {
+    for (let i = 1; i < to; i++) await this.button("One more").click();
+    await this.expectText("qtyValue", String(to));
+  }
+
+  async expectNoMore() { await expect(this.button("One more")).toBeDisabled(); }
+
+  async add() {
+    await this.button("Add to cart").click();
+    await expect(this.page.getByTestId("addedNotice")).toBeVisible();
   }
 
   async backToCatalog() {
     await this.page.getByRole("link", { name: "Back" }).click();
     return new CatalogPage(this.page).waitShown();
-  }
-
-  async viewCart() {
-    await this.page.getByRole("link", { name: /^Cart, / }).click();
-    await expect(this.page.getByTestId("cartList")).toBeVisible();
-    return new CartPage(this.page);
   }
 }
 
@@ -99,6 +118,31 @@ export class CartPage extends Page {
   }
 
   async expectCodeMessage(message: string) { await this.expectText("codeMessage", message); }
+
+  async expectTotal(amount: string) { await this.expectText("sumTotal", amount); }
+
+  async expectQuantity(title: string, quantity: number) {
+    await expect(this.line(title).getByRole("status")).toHaveText(String(quantity));
+  }
+
+  async expectNoMore(title: string) {
+    await expect(this.line(title).getByRole("button", { name: `One more ${title}` })).toBeDisabled();
+  }
+
+  /** Taking one from a line of one asks first. */
+  async removeLast(title: string) {
+    await step(`Remove ${title}`, async () => {
+      await this.line(title).getByRole("button", { name: `One fewer ${title}` }).click();
+      await this.page.getByRole("dialog", { name: `Remove ${title}?` }).getByRole("button", { name: "Remove" }).click();
+    });
+  }
+
+  async expectEmpty(message: string) {
+    await this.expectText("emptyCart", message);
+    await expect(this.page.getByTestId("emptyCart")).toBeVisible();
+  }
+
+  private line(title: string) { return this.page.getByRole("group", { name: `Quantity of ${title}`, exact: true }); }
 
   async checkout() {
     await this.button("Checkout").click();
@@ -149,6 +193,8 @@ export class ReviewPage extends Page {
     await this.expectText("sumTotal", amounts.total);
   }
 
+  async expectPaymentError(message: string) { await expect(this.page.getByRole("alert")).toHaveText(message); }
+
   async placeOrder() {
     await this.button("Place order").click();
     return new ConfirmationPage(this.page);
@@ -157,8 +203,15 @@ export class ReviewPage extends Page {
 
 export class ConfirmationPage extends Page {
   async expectPlaced(number: string, total: string) {
-    await this.expectText("orderNumber", `Order ${number} placed`);
+    await this.expectNumber(number);
     await this.expectText("confirmTotal", total);
+  }
+
+  async expectNumber(number: string) { await this.expectText("orderNumber", `Order ${number} placed`); }
+
+  async keepShopping() {
+    await this.page.getByRole("link", { name: "Keep shopping" }).click();
+    return new CatalogPage(this.page).waitShown();
   }
 }
 

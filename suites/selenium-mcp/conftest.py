@@ -11,7 +11,7 @@ import pytest
 
 # The MCP client, the store's pages, the purchase, and the demo app's server.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "mcp-common"))
-pytest.register_assert_rewrite("store_pages", "purchase_test")
+pytest.register_assert_rewrite("store_pages", "purchase_test", "store_test")
 
 from demo_app import base_url  # noqa: E402,F401
 

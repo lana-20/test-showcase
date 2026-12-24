@@ -12,5 +12,7 @@
   <ItemGroup>
     <!-- The purchase every suite makes, beside each test project's output. -->
     <Content Include="..\..\..\common\purchase.json" Link="purchase.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The tests around it, the second shard. -->
+    <Content Include="..\..\..\common\store-cases.json" Link="store-cases.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
