@@ -1,5 +1,5 @@
 """What a shopper meets around the purchase, through a browser MCP server's own
-tools: the second shard of a sharded suite. The tests' names, steps, inputs and
+tools, and on CI the second shard of a sharded suite. The tests' names, steps, inputs and
 expected texts come from suites/common/store-cases.json. A suite collects them
 in its tests/test_store.py. `store` is the one purchase_test.py describes."""
 
@@ -79,8 +79,9 @@ async def test_the_quantity_stops_at_10(store, base_url):
             await product.raise_quantity(INPUT["maxQuantity"])
         with allure.step("Then it can't be raised further"):
             await product.expect_no_more()
-        with allure.step("And 10 can be added to the cart"):
+        with allure.step("When 10 are added to the cart"):
             await product.add()
+        with allure.step("Then the cart shows 10 items"):
             cart = await product.view_cart()
             await cart.expect_cart_count(INPUT["maxQuantity"])
         with allure.step("And the cart can't raise it further"):

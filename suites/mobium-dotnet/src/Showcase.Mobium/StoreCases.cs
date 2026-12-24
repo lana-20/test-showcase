@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Showcase.Mobium;
 
 /// <summary>
-/// The tests around the purchase, the suite's second shard: their names, inputs and
+/// The tests around the purchase: their names, inputs and
 /// expected texts, from suites/common/store-cases.json, which the build copies
 /// beside the tests.
 /// </summary>

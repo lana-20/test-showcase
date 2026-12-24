@@ -57,6 +57,19 @@ public abstract class Page {
                 wait.until(ExpectedConditions.attributeToBe(testId("tab_cart"), "aria-label", name)));
     }
 
+    protected void expectDisabled(String testId) {
+        By button = testId(testId);
+        Allure.step("Wait for " + testId + " to be disabled", () ->
+                wait.until(d -> !d.findElement(button).isEnabled()));
+    }
+
+    /** The cart, from any page. */
+    public CartPage viewCart() {
+        click("tab_cart");
+        visible(testId("cartList"));
+        return new CartPage(driver);
+    }
+
     public OrdersPage openOrders() {
         click("tab_orders");
         return new OrdersPage(driver);

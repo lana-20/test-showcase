@@ -1,5 +1,5 @@
 # Sourced by ci/run-playwright-cli.sh and ci/run-vibium-cli.sh, with BROWSER_CLI
-# set: the purchase through one CLI, run by test code with no model. Both suites
+# set: the six tests through one CLI, run by test code with no model. Both suites
 # share suites/browser-cli and report under their own name.
 SUITE=browser-cli
 SHOWCASE_RESULTS_NAME="$BROWSER_CLI_SUITE"

@@ -16,7 +16,7 @@ COPY --chown=tester:tester suites/selenium-bidi/pom.xml suites/selenium-bidi/mvn
 COPY --chown=tester:tester suites/selenium-bidi/.mvn/ suites/selenium-bidi/.mvn/
 RUN cd suites/selenium-bidi && ./mvnw -B -ntp -q dependency:go-offline
 COPY --chown=tester:tester ci/ ci/
-# The purchase every suite makes.
+# The six tests every UI suite runs.
 COPY --chown=tester:tester suites/common/ suites/common/
 COPY --chown=tester:tester suites/selenium-bidi/src/ suites/selenium-bidi/src/
 # Compile now, and let Surefire fetch its JUnit provider, so a run needs no downloads.

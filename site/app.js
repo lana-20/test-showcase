@@ -92,6 +92,9 @@
 
   // Replay last run: types the suite's latest result out in a terminal, read
   // fresh from its status file, then opens its Allure report. It starts no run.
+  // How long all of a run's tests took. duration_ms is what the matrix compares: in a UI
+  // suite, the purchase alone, since every one of them makes it.
+  const whole = (st) => st.tests_ms ?? (st.shards ?? [st]).reduce((ms, s) => ms + (s.duration_ms || 0), 0);
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pause = (ms) => new Promise((r) => setTimeout(r, ms));
   function replayButton(node, suite, status) {
@@ -104,7 +107,7 @@
       const st = (await getJSON(`data/status/${suite.id}.json`)) || status;
       const lines = [`$ ci/run-${suite.id}.sh   # replaying the latest run`, `> reading data/status/${suite.id}.json`,
         `> ran ${ago(st.finished_at)} on ${st.ran_on?.name ?? "unknown"}${st.commit ? ` at ${st.commit.slice(0, 7)}` : ""}`];
-      lines.push(`> ${st.passed} passed · ${failedOf(st)} failed · ${st.skipped || 0} skipped${st.duration_ms != null ? ` in ${duration(st.duration_ms)}` : ""}`,
+      lines.push(`> ${st.passed} passed · ${failedOf(st)} failed · ${st.skipped || 0} skipped${whole(st) != null ? ` in ${duration(whole(st))}` : ""}`,
         `> ${{ passed: "PASS", failed: "FAIL" }[st.outcome] ?? "ERROR"}`, "> opening the Allure report");
       if (reduceMotion) {
         term.textContent = lines.join("\n");
@@ -147,7 +150,8 @@
     const rows = [
       ["Ran on", ranOn(status, suite, ci)],
       ["Last run", status ? el("span", { text: `${when(status.finished_at)} · ${ago(status.finished_at)}` }) : null],
-      [status?.shards ? "Purchase" : "Duration", status ? duration(status.duration_ms) : null],
+      ["All tests", status ? duration(whole(status)) : null],
+      ["Purchase", status && whole(status) !== status.duration_ms ? duration(status.duration_ms) : null],
       ["Commit", status?.commit ? el("a", { href: `${REPO}/commit/${status.commit}` }, el("code", { text: status.commit.slice(0, 7) })) : null],
       ["Image", image ? el("code", { text: image.replace(/:[0-9a-f]{40}$/, "") })
         : el("span", { class: "muted", text: suite.noImage ?? "Runs on the emulator host" })],
@@ -288,7 +292,7 @@
       : statuses.some((s) => state(s) === "standby") ? "standby" : "nominal";
     const ciIds = new Set(config.suites.map((s) => s.targetCi));
     const slow = config.suites.map((s, i) => [s, statuses[i]]).filter(([, st]) => st?.duration_ms != null)
-      .sort((a, b) => b[1].duration_ms - a[1].duration_ms)[0];
+      .sort((a, b) => whole(b[1]) - whole(a[1]))[0];
     const rate = total ? (100 * passed) / total : 0;
     set("passed", passed.toLocaleString(), "nominal");
     set("failed", String(failed), failed ? "critical" : "nominal");
@@ -298,7 +302,7 @@
     sd.parentElement.classList.add(nominal === statuses.length ? "nominal" : "caution");
     set("last", ago(latest), null, when(latest));
     set("ci", String(ciIds.size));
-    if (slow) set("slow", duration(slow[1].duration_ms), null, slow[0].title);
+    if (slow) set("slow", duration(whole(slow[1])), null, slow[0].title);
     const words = {
       nominal: "All systems nominal",
       caution: "Caution: a run broke",
@@ -327,7 +331,7 @@
         if (st) {
           const blocks = [["p", st.passed], ["f", failedOf(st)], ["s", st.skipped || 0]];
           for (const [k, n] of blocks) for (let j = 0; j < n; j++) cells.append(el("i", { class: k }));
-          sum += (st.shards ?? [st]).reduce((ms, s) => ms + (s.duration_ms || 0), 0);
+          sum += whole(st);
         }
         list.append(el("li", { class: `c-${group.id}`, style: `--g:var(--g-${group.id})` },
           el("a", { href: `#${s.id}` }, s.title),

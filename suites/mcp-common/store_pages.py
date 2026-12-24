@@ -1,5 +1,5 @@
 """Page objects for the Morpho Market web store, shared by the browser MCP
-suites, so every server makes the same purchase on the same pages.
+suites, so every server runs the same tests on the same pages.
 
 Each suite brings a Browser: the five things the pages need, done with its own
 server's tools. An Element names one thing on a page both ways a server can ask

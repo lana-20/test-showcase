@@ -16,6 +16,10 @@ public final class ReviewPage extends Page {
         expectText("sumTotal", amounts.get("total"));
     }
 
+    public void expectPaymentError(String message) {
+        expectText("paymentError", message);
+    }
+
     public ConfirmationPage placeOrder() {
         click("placeOrder");
         return new ConfirmationPage(driver);

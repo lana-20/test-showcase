@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 import type { DriverId } from "./lib/session";
 import { ORIGIN, PORT } from "./lib/store";
 
-// The purchase, made through a browser CLI in a session of the test's own.
+// The six tests every UI suite runs, through a browser CLI, each in a session of its own.
 // BROWSER_CLI names the CLI: playwright-cli or vibium.
 const driver = process.env.BROWSER_CLI;
 if (driver !== "playwright-cli" && driver !== "vibium") throw new Error(`BROWSER_CLI must be playwright-cli or vibium, not ${driver}`);
@@ -11,7 +11,8 @@ export default defineConfig<{ driver: DriverId }>({
   testDir: "./tests",
   forbidOnly: !!process.env.CI,
   retries: 0, // a flaky test should show up as flaky
-  timeout: 2 * 60_000,
+  timeout: 3 * 60_000,
+  workers: 1, // the purchase's time is compared, so nothing runs beside it
   use: { driver },
   reporter: [
     ["list"],

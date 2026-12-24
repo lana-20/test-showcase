@@ -5,8 +5,6 @@ expect_ method waits until the app shows exactly that text."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 import allure
 
 PACKAGE = "dev.mobium.shop"
@@ -14,28 +12,6 @@ PACKAGE = "dev.mobium.shop"
 
 def tid(test_id: str) -> str:
     return f"testid={test_id}"
-
-
-@dataclass(frozen=True)
-class Address:
-    name: str
-    street: str
-    city: str
-    state: str
-    zip: str
-    email: str
-
-
-@dataclass(frozen=True)
-class Card:
-    """One of the store's test cards; its number decides the outcome."""
-
-    number: str
-    expiry: str
-    cvc: str
-    name: str
-
-
 
 
 class Screen:
@@ -48,6 +24,16 @@ class Screen:
     def expect_cart_count(self, count: int) -> None:
         """The Cart tab says its count in its label, as a screen reader reads it."""
         self.device.wait_for(f'label="Cart, {count} item{"" if count == 1 else "s"}"')
+
+    def expect_disabled(self, test_id: str) -> None:
+        self.device.wait_for(tid(test_id), condition="disabled")
+
+    def view_cart(self) -> "CartScreen":
+        """The tab, not the notice's View cart: the notice leaves after a moment."""
+        with allure.step("Open the cart"):
+            self.device.tap(tid("tab_cart"))
+            self.device.wait_for(tid("cartList"))
+        return CartScreen(self.device)
 
     def open_orders(self) -> "OrdersScreen":
         with allure.step("Open Orders"):
@@ -83,24 +69,27 @@ class ProductScreen(Screen):
         with allure.step(f"Add {quantity} to the cart" + (f", size {size}" if size else "")):
             if size:
                 self.device.tap(tid(f"size_{size}"))
-            for _ in range(quantity - 1):
-                self.device.tap(tid("qtyPlus"))
-            self.expect_text("qtyValue", str(quantity))
-            self.device.tap(tid("addToCart"))
-            self.device.wait_for(tid("addedNotice"))
+            self.raise_quantity(quantity)
+            self.add()
         return self
+
+    def raise_quantity(self, to: int) -> None:
+        """From 1, which a product opens with."""
+        for _ in range(to - 1):
+            self.device.tap(tid("qtyPlus"))
+        self.expect_text("qtyValue", str(to))
+
+    def expect_no_more(self) -> None:
+        self.expect_disabled("qtyPlus")
+
+    def add(self) -> None:
+        self.device.tap(tid("addToCart"))
+        self.device.wait_for(tid("addedNotice"))
 
     def back_to_catalog(self) -> CatalogScreen:
         with allure.step("Back to the catalog"):
             self.device.tap(tid("backBtn"))
         return CatalogScreen(self.device).wait_shown()
-
-    def view_cart(self) -> "CartScreen":
-        """The tab, not the notice's View cart: the notice leaves after a moment."""
-        with allure.step("Open the cart"):
-            self.device.tap(tid("tab_cart"))
-            self.device.wait_for(tid("cartList"))
-        return CartScreen(self.device)
 
 
 class CartScreen(Screen):
@@ -111,6 +100,24 @@ class CartScreen(Screen):
 
     def expect_code_message(self, message: str) -> None:
         self.expect_text("codeMessage", message)
+
+    def expect_total(self, amount: str) -> None:
+        self.device.scroll_to(tid("sumTotal"))
+        self.expect_text("sumTotal", amount)
+
+    def expect_quantity(self, product: str, quantity: int) -> None:
+        self.expect_text(f"lineQty_{product}", str(quantity))
+
+    def expect_no_more(self, product: str) -> None:
+        self.expect_disabled(f"linePlus_{product}")
+
+    def remove_last(self, product: str) -> None:
+        """Taking one from a line of one asks first."""
+        self.device.tap(tid(f"lineMinus_{product}"))
+        self.device.tap(tid("removeConfirm"))
+
+    def expect_empty(self, message: str) -> None:
+        self.expect_text("emptyCart", message)
 
     def checkout(self) -> "CheckoutScreens":
         with allure.step("Check out"):
@@ -127,17 +134,17 @@ class CheckoutScreens(Screen):
             self.device.tap(tid(f"ship_{method}"))
             self.device.tap(tid("continueDelivery"))
 
-    def enter_address(self, to: Address) -> None:
-        with allure.step(f"Ship to {to.name}, {to.city}, {to.state}"):
-            self._fill(name=to.name, street=to.street, city=to.city)
+    def enter_address(self, to: dict) -> None:
+        with allure.step(f"Ship to {to['name']}, {to['city']}, {to['state']}"):
+            self._fill(name=to["name"], street=to["street"], city=to["city"])
             self.device.tap(tid("statePicker"))
-            self.device.tap(tid(f"state_{to.state}"))
-            self._fill(zip=to.zip, email=to.email)
+            self.device.tap(tid(f"state_{to['state']}"))
+            self._fill(zip=to["zip"], email=to["email"])
             self._continue()
 
-    def pay_with(self, card: Card) -> "ReviewScreen":
-        with allure.step(f"Pay with the card ending {card.number[-4:]}"):
-            self._fill(cardNumber=card.number, cardExpiry=card.expiry, cardCvc=card.cvc, cardName=card.name)
+    def pay_with(self, card: dict) -> "ReviewScreen":
+        with allure.step(f"Pay with the card ending {card['number'][-4:]}"):
+            self._fill(cardNumber=card["number"], cardExpiry=card["expiry"], cardCvc=card["cvc"], cardName=card["name"])
             self.device.tap(tid("continuePayment"))
             self.device.wait_for(tid("placeOrder"))
         return ReviewScreen(self.device)
@@ -163,6 +170,9 @@ class ReviewScreen(Screen):
                 self.device.scroll_to(tid(self.SUMMARY[name]))
                 self.expect_text(self.SUMMARY[name], amount)
 
+    def expect_payment_error(self, message: str) -> None:
+        self.expect_text("paymentError", message)
+
     def place_order(self) -> "ConfirmationScreen":
         with allure.step("Place the order"):
             self.device.tap(tid("placeOrder"))
@@ -171,9 +181,18 @@ class ReviewScreen(Screen):
 
 class ConfirmationScreen(Screen):
     def expect_placed(self, number: str, total: str) -> None:
+        self.expect_number(number)
+        self.expect_text("confirmTotal", total)
+
+    def expect_number(self, number: str) -> None:
         """Placing takes a moment: wait, never sleep."""
         self.expect_text("orderNumber", f"Order {number} placed", timeout_ms=20000)
-        self.expect_text("confirmTotal", total)
+
+    def keep_shopping(self) -> CatalogScreen:
+        """The catalog may open scrolled to where it was, so wait for the list, not a product."""
+        self.device.tap(tid("keepShopping"))
+        self.device.wait_for(tid("catalogList"))
+        return CatalogScreen(self.device)
 
 
 class OrdersScreen(Screen):

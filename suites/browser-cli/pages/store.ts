@@ -26,6 +26,14 @@ export const PURCHASE: {
   };
 } = JSON.parse(readFileSync(join(__dirname, "../../common/purchase.json"), "utf8"));
 
+/** The five tests around the purchase. */
+export const STORE: {
+  tag: string;
+  input: { item: { product: string; title: string }; unknownCode: string; onceCode: string; declinedCard: Card; maxQuantity: number };
+  expected: Record<"unknownCode" | "itemTotal" | "declined" | "emptyCart" | "usedCode", string>;
+  tests: Record<"unknownCode" | "declinedCard" | "quantityLimit" | "lastItemRemoved" | "codeUsedOnce", { test: string; steps: string[] }>;
+} = JSON.parse(readFileSync(join(__dirname, "../../common/store-cases.json"), "utf8"));
+
 const el = (testId: string, role: string, name: string, prefix = false): Target =>
   ({ role, name, css: `[data-testid="${testId}"]`, prefix });
 
@@ -52,6 +60,16 @@ abstract class Page {
   async expectCartCount(count: number) {
     await this.expectValue("Cart link", '[data-testid="tab_cart"]', 'e?.getAttribute("aria-label")',
       `Cart, ${count} item${count === 1 ? "" : "s"}`);
+  }
+
+  protected async expectDisabled(testId: string) {
+    await this.expectValue(`${testId} disabled`, `[data-testid="${testId}"]`, "e?.disabled", true);
+  }
+
+  async viewCart() {
+    await this.cli.click(el("tab_cart", "link", "Cart, ", true));
+    await this.expectVisible("cartList");
+    return new CartPage(this.cli);
   }
 
   async openOrders() {
@@ -85,23 +103,28 @@ export class ProductPage extends Page {
   async addToCart({ size, quantity = 1 }: { size?: string; quantity?: number } = {}) {
     await step(`Add ${quantity} to the cart${size ? `, size ${size}` : ""}`, async () => {
       if (size) await this.cli.click(el(`size_${size}`, "button", size));
-      for (let i = 1; i < quantity; i++) await this.cli.click(el("qtyPlus", "button", "One more"));
-      await this.expectText("qtyValue", String(quantity));
-      await this.cli.click(el("addToCart", "button", "Add to cart"));
-      await this.expectVisible("addedNotice");
+      await this.raiseQuantity(quantity);
+      await this.add();
     });
     return this;
+  }
+
+  /** From 1, which a product opens with. */
+  async raiseQuantity(to: number) {
+    for (let i = 1; i < to; i++) await this.cli.click(el("qtyPlus", "button", "One more"));
+    await this.expectText("qtyValue", String(to));
+  }
+
+  async expectNoMore() { await this.expectDisabled("qtyPlus"); }
+
+  async add() {
+    await this.cli.click(el("addToCart", "button", "Add to cart"));
+    await this.expectVisible("addedNotice");
   }
 
   async backToCatalog() {
     await this.cli.click(el("backBtn", "link", "Back"));
     return new CatalogPage(this.cli).waitShown();
-  }
-
-  async viewCart() {
-    await this.cli.click(el("tab_cart", "link", "Cart, ", true));
-    await this.expectVisible("cartList");
-    return new CartPage(this.cli);
   }
 }
 
@@ -114,6 +137,25 @@ export class CartPage extends Page {
   }
 
   async expectCodeMessage(message: string) { await this.expectText("codeMessage", message); }
+
+  async expectTotal(amount: string) { await this.expectText("sumTotal", amount); }
+
+  async expectQuantity(product: string, quantity: number) { await this.expectText(`lineQty_${product}`, String(quantity)); }
+
+  async expectNoMore(product: string) { await this.expectDisabled(`linePlus_${product}`); }
+
+  /** Taking one from a line of one asks first. */
+  async removeLast(product: string, title: string) {
+    await step(`Remove ${title}`, async () => {
+      await this.cli.click(el(`lineMinus_${product}`, "button", `One fewer ${title}`));
+      await this.cli.click(el("removeConfirm", "button", "Remove"));
+    });
+  }
+
+  async expectEmpty(message: string) {
+    await this.expectText("emptyCart", message);
+    await this.expectVisible("emptyCart");
+  }
 
   async checkout() {
     await this.cli.click(el("checkoutBtn", "button", "Checkout"));
@@ -171,6 +213,11 @@ export class ReviewPage extends Page {
     await this.expectText("sumTotal", amounts.total);
   }
 
+  async expectPaymentError(message: string) {
+    await this.expectText("paymentError", message);
+    await this.expectVisible("paymentError");
+  }
+
   async placeOrder() {
     await this.cli.click(el("placeOrder", "button", "Place order"));
     return new ConfirmationPage(this.cli);
@@ -179,8 +226,15 @@ export class ReviewPage extends Page {
 
 export class ConfirmationPage extends Page {
   async expectPlaced(number: string, total: string) {
-    await this.expectText("orderNumber", `Order ${number} placed`);
+    await this.expectNumber(number);
     await this.expectText("confirmTotal", total);
+  }
+
+  async expectNumber(number: string) { await this.expectText("orderNumber", `Order ${number} placed`); }
+
+  async keepShopping() {
+    await this.cli.click(el("keepShopping", "link", "Keep shopping"));
+    return new CatalogPage(this.cli).waitShown();
   }
 }
 

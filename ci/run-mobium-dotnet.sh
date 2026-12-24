@@ -3,7 +3,7 @@
 # NUnit, then under xUnit and MSTest. NUnit's run is the suite's result; the other two
 # report as mobium-dotnet-xunit and mobium-dotnet-mstest. RUNNERS picks some of them:
 # on CI each has its own job and emulator. Run together, they take turns on one device.
-#   SHOWCASE_SHARD=store  the tests around the purchase instead of it, under NUnit alone
+#   SHOWCASE_SHARD=purchase or store  that shard; without it, all six tests
 SUITE=mobium-dotnet
 source "$(dirname "$0")/lib/common.sh"
 cd "$SUITE_DIR"
@@ -19,11 +19,11 @@ log "Mobium .NET client source"
 log "dotnet build"
 dotnet build MobiumDotnet.sln -c Release
 
-tests=PurchaseTests
-if [ "$SHARD" = store ]; then
-  tests=StoreTests
-  [ "${RUNNERS:=NUnit}" = NUnit ] || { echo "the store shard runs under NUnit, not $RUNNERS" >&2; exit 2; }
-fi
+case "$SHARD" in
+  "") tests= ;;
+  purchase) tests=PurchaseTests ;;
+  store) tests=StoreTests ;;
+esac
 worst=0
 for runner in ${RUNNERS:-NUnit xUnit MSTest}; do
   case "$runner" in
@@ -37,7 +37,7 @@ for runner in ${RUNNERS:-NUnit xUnit MSTest}; do
   log "dotnet test: $runner"
   code=0
   ALLURE_CONFIG="$config" dotnet test "tests/Showcase.Mobium.$project" -c Release --no-build \
-    --filter "FullyQualifiedName~.$tests." \
+    ${tests:+--filter "FullyQualifiedName~.$tests."} \
     --logger "trx;LogFileName=$runner${SHARD:+-$SHARD}.trx" --logger "console;verbosity=normal" \
     --results-directory "$OUT_DIR/trx/$SUITE" || code=$?
   report "$code" || worst=1

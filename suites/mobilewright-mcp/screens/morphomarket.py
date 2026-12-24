@@ -117,6 +117,15 @@ class Screen:
         """The Cart tab says its count in its label, as a screen reader reads it."""
         await self.find(label=f"Cart, {count} item{'' if count == 1 else 's'}")
 
+    async def expect_disabled(self, test_id: str) -> None:
+        await self.find(id=test_id, disabled=True)
+
+    async def view_cart(self) -> "CartScreen":
+        """The tab, not the notice's View cart: the notice leaves after a moment."""
+        await self.tap("tab_cart")
+        await self.wait_for("cartList")
+        return CartScreen(self.mcp)
+
     async def open_orders(self) -> "OrdersScreen":
         await self.tap("tab_orders")
         return OrdersScreen(self.mcp)
@@ -155,21 +164,25 @@ class ProductScreen(Screen):
         with allure.step(f"Add {quantity} to the cart" + (f", size {size}" if size else "")):
             if size:
                 await self.tap(f"size_{size}")
-            for _ in range(quantity - 1):
-                await self.tap("qtyPlus")
-            await self.expect_text("qtyValue", str(quantity))
-            await self.tap("addToCart")
-            await self.wait_for("addedNotice")
+            await self.raise_quantity(quantity)
+            await self.add()
+
+    async def raise_quantity(self, to: int) -> None:
+        """From 1, which a product opens with."""
+        for _ in range(to - 1):
+            await self.tap("qtyPlus")
+        await self.expect_text("qtyValue", str(to))
+
+    async def expect_no_more(self) -> None:
+        await self.expect_disabled("qtyPlus")
+
+    async def add(self) -> None:
+        await self.tap("addToCart")
+        await self.wait_for("addedNotice")
 
     async def back_to_catalog(self) -> CatalogScreen:
         await self.tap("backBtn")
         return await CatalogScreen(self.mcp).wait_shown()
-
-    async def view_cart(self) -> "CartScreen":
-        """The tab, not the notice's View cart: the notice leaves after a moment."""
-        await self.tap("tab_cart")
-        await self.wait_for("cartList")
-        return CartScreen(self.mcp)
 
 
 class CartScreen(Screen):
@@ -181,6 +194,23 @@ class CartScreen(Screen):
 
     async def expect_code_message(self, message: str) -> None:
         await self.expect_text("codeMessage", message)
+
+    async def expect_total(self, amount: str) -> None:
+        await self.expect_text("sumTotal", amount)
+
+    async def expect_quantity(self, product: str, quantity: int) -> None:
+        await self.expect_text(f"lineQty_{product}", str(quantity))
+
+    async def expect_no_more(self, product: str) -> None:
+        await self.expect_disabled(f"linePlus_{product}")
+
+    async def remove_last(self, product: str) -> None:
+        """Taking one from a line of one asks first."""
+        await self.tap(f"lineMinus_{product}")
+        await self.tap("removeConfirm")
+
+    async def expect_empty(self, message: str) -> None:
+        await self.expect_text("emptyCart", message)
 
     async def checkout(self) -> "CheckoutScreens":
         await self.tap("checkoutBtn")
@@ -236,6 +266,9 @@ class ReviewScreen(Screen):
         for name, amount in amounts.items():
             await self.expect_text(self.SUMMARY[name], amount)
 
+    async def expect_payment_error(self, message: str) -> None:
+        await self.expect_text("paymentError", message)
+
     async def place_order(self) -> "ConfirmationScreen":
         await self.tap("placeOrder")
         return ConfirmationScreen(self.mcp)
@@ -243,9 +276,18 @@ class ReviewScreen(Screen):
 
 class ConfirmationScreen(Screen):
     async def expect_placed(self, number: str, total: str) -> None:
+        await self.expect_number(number)
+        await self.expect_text("confirmTotal", total)
+
+    async def expect_number(self, number: str) -> None:
         """Placing takes a moment: wait, never sleep."""
         await self.expect_text("orderNumber", f"Order {number} placed", timeout_s=20)
-        await self.expect_text("confirmTotal", total)
+
+    async def keep_shopping(self) -> CatalogScreen:
+        """The catalog may open scrolled to where it was, so wait for the list, not a product."""
+        await self.tap("keepShopping")
+        await self.wait_for("catalogList")
+        return CatalogScreen(self.mcp)
 
 
 class OrdersScreen(Screen):

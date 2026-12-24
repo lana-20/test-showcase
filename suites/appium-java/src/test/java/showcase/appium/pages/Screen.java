@@ -84,6 +84,19 @@ public abstract class Screen {
         visible(AppiumBy.accessibilityId("Cart, " + count + (count == 1 ? " item" : " items")));
     }
 
+    protected void expectDisabled(String resourceId) {
+        By button = rid(resourceId);
+        Allure.step("Wait for " + resourceId + " to be disabled", () ->
+                wait.until(d -> !d.findElement(button).isEnabled()));
+    }
+
+    /** The tab, not the notice's View cart: the notice leaves after a moment. */
+    public CartScreen viewCart() {
+        tap("tab_cart");
+        visible(rid("cartList"));
+        return new CartScreen(driver);
+    }
+
     public OrdersScreen openOrders() {
         tap("tab_orders");
         return new OrdersScreen(driver);

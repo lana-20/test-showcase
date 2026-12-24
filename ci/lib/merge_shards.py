@@ -10,6 +10,7 @@ and keeps each shard's own counts under "shards".
 A shard that wrote no status, because its job ended before the tests, makes the
 suite an error, never a pass on the shard that did report. duration_ms is the
 first shard's, the purchase: the one time that compares with the other suites.
+tests_ms adds the shards' up: the time their tests took, though they ran at once.
 
   python3 ci/lib/merge_shards.py --status collected/status --results collected/allure-results
 """
@@ -39,6 +40,7 @@ def combine(suite: str, shards: list[dict], ran: dict[str, dict], results: pathl
         **any_shard, **totals,
         "suite": suite, "outcome": outcome, "exit_code": exit_code, "reason": reason,
         "duration_ms": ran.get(shards[0]["id"], {}).get("duration_ms"),
+        "tests_ms": sum(s["tests_ms"] or 0 for s in ran.values()) or None,
         "finished_at": max(s["finished_at"] for s in ran.values()),
         "shards": [{"id": s["id"], **{k: ran[s["id"]][k] for k in ("outcome", "passed", "total", "duration_ms")}}
                    for s in shards if s["id"] in ran],

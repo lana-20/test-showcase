@@ -16,12 +16,8 @@ public final class ProductScreen extends Screen {
 
     public ProductScreen addToCart(int quantity) {
         Allure.step("Add " + quantity + " to the cart", () -> {
-            for (int i = 1; i < quantity; i++) {
-                tap("qtyPlus");
-            }
-            expectText("qtyValue", String.valueOf(quantity));
-            tap("addToCart");
-            visible(rid("addedNotice"));
+            raiseQuantity(quantity);
+            add();
         });
         return this;
     }
@@ -31,15 +27,25 @@ public final class ProductScreen extends Screen {
         return addToCart(quantity);
     }
 
+    /** From 1, which a product opens with. */
+    public void raiseQuantity(int to) {
+        for (int i = 1; i < to; i++) {
+            tap("qtyPlus");
+        }
+        expectText("qtyValue", String.valueOf(to));
+    }
+
+    public void expectNoMore() {
+        expectDisabled("qtyPlus");
+    }
+
+    public void add() {
+        tap("addToCart");
+        visible(rid("addedNotice"));
+    }
+
     public CatalogScreen backToCatalog() {
         tap("backBtn");
         return new CatalogScreen(driver).waitShown();
-    }
-
-    /** The tab, not the notice's View cart: the notice leaves after a moment. */
-    public CartScreen viewCart() {
-        tap("tab_cart");
-        visible(rid("cartList"));
-        return new CartScreen(driver);
     }
 }
