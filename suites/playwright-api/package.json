@@ -1,0 +1,13 @@
+{
+  "name": "showcase-playwright-api",
+  "private": true,
+  "description": "Playwright API tests against the Morpho Market store API",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "allure-js-commons": "3.15.0",
+    "allure-playwright": "3.15.0"
+  }
+}

@@ -142,7 +142,7 @@ def main() -> int:
     summary = []
     parent_of = {x["id"]: s["id"] for s in config["suites"] for x in s.get("extra", [])}
     # A public copy of the demo app, for cloud browsers that cannot reach a CI runner.
-    shutil.copytree(REPO / "demo-app", args.out / "demo", ignore=shutil.ignore_patterns("serve.mjs", "*.test.mjs", "pricing-cases.json"))
+    shutil.copytree(REPO / "demo-app", args.out / "demo", ignore=shutil.ignore_patterns("serve.mjs", "api", "*.test.mjs", "pricing-cases.json"))
 
     for rid, title, optional in report_ids(config):
         results = args.collected / "allure-results" / rid

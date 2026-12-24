@@ -154,7 +154,7 @@ their MCP servers are their only agent-facing surface here.
 
 `demo-app/shop/` is a web version of [Morpho Market](https://github.com/mobiumdev/morpho-market) (Apache-2.0): the
 same products, prices, discount codes and test IDs as the app. It is plain HTML, CSS and JavaScript, with no build
-and no backend, and keeps the cart and the orders in the browser's `localStorage`. Its arithmetic is checked against
+and needs no backend: it keeps the cart and the orders in the browser's `localStorage`. Its arithmetic is checked against
 the app's own pricing cases.
 
 ```sh
@@ -164,6 +164,21 @@ node demo-app/serve.mjs                 # http://127.0.0.1:8080/shop/
 
 It can also carry bugs on purpose. `/shop/?bugs=tax-before-discount` charges too much tax; `store.js` lists them all.
 `SHOP_BUGS=tax-before-discount ci/run-playwright.sh` runs a suite on a broken store, where it must fail.
+
+### The store's API
+
+`node demo-app/serve.mjs` also serves a REST API at `/api/`: products, accounts, sessions, a cart and orders. Its
+rules are the web store's own `store.js`, so both price an order the same way. It keeps everything in memory. The web
+store doesn't call it, and the public copy on GitHub Pages doesn't include it.
+
+[`suites/playwright-api/`](suites/playwright-api/) tests it with Playwright and no browser: the same purchase as the
+suites, the store's pricing cases, who may see what, refused carts and cards, and an order sent twice. It isn't one of
+the seventeen suites, which run the purchase and nothing else, and CI doesn't run it yet.
+
+```sh
+ci/run-playwright-api.sh                             # starts the store itself; set DEMO_URL to use another server
+SHOP_BUGS=declined-succeeds ci/run-playwright-api.sh # a broken store: the tests must fail
+```
 
 ### The Android app under test
 
